@@ -24,7 +24,8 @@ HTML = 'index.html'
 FRAME, FRAME_CHAMP, ROWS, COLS = 64, 128, 4, 4
 FACTIONS = {'djinn': 'djinn', 'verdant': 'verdant', 'mutant': 'mutant', 'mutants': 'mutant', 'knight': 'knight',
             'knights': 'knight', 'magic_knights': 'knight', 'goblin': 'goblin', 'goblins': 'goblin', 'undead': 'undead',
-            'auto': 'auto', 'automaton': 'auto', 'automatons': 'auto', 'dragon': 'dragon', 'dragons': 'dragon'}
+            'auto': 'auto', 'automaton': 'auto', 'automatons': 'auto', 'dragon': 'dragon', 'dragons': 'dragon',
+            'demon': 'demon', 'demons': 'demon', 'frost': 'frost', 'everwinter': 'frost', 'void': 'void'}
 
 def units():
     """unit key, faction, role, name, air flag for every unit, read from the game's TYPES table"""
@@ -166,6 +167,7 @@ def main():
                 if isinstance(ov, dict):
                     if 'mz' in ov: e['mz'] = ov['mz']
                     if 'hit' in ov: e['hit'] = int(ov['hit'])
+                    if 'ax' in ov: e['ax'] = float(ov['ax'])  # feet x, for sheets whose body isn't centred (Frost Hydra)
                 else: e['mz'] = ov
             man[id] = dict(src=os.path.basename(f), air=u['air'], clean=True, **e)  # used as-is: no copy in OUT
         else:

@@ -59,6 +59,60 @@
   ],
   "src": "auto_aero_drone_t3.png"
  },
+ "apr1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 108,
+  "mz": [
+   121.2,
+   91.2
+  ],
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_cryo_embalmer_t1.png"
+ },
+ "apr2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 1,
+  "ih": 119,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_cryo_embalmer_t2.png"
+ },
+ "apr3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 117,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_cryo_embalmer_t3.png"
+ },
  "arc1": {
   "F": 128,
   "air": false,
@@ -1046,6 +1100,63 @@
   ],
   "src": "auto_drone_swarm_t3.png"
  },
+ "far1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 118,
+  "mz": [
+   123.9,
+   43.9
+  ],
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_rimewitch_t1.png"
+ },
+ "far2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 123,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_rimewitch_t2.png"
+ },
+ "far3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 123,
+  "mz": [
+   121.8,
+   40.1
+  ],
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_rimewitch_t3.png"
+ },
  "fcl1": {
   "F": 128,
   "air": false,
@@ -1165,6 +1276,168 @@
    4
   ],
   "src": "goblin_flak_truck_t3.png"
+ },
+ "fow1": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 112.0,
+  "hit": 2,
+  "ih": 106,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_aurora_serpent_t1.png"
+ },
+ "fow2": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 112.5,
+  "hit": 1,
+  "ih": 108,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_aurora_serpent_t2.png"
+ },
+ "fow3": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 120.0,
+  "hit": 2,
+  "ih": 121,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_aurora_serpent_t3.png"
+ },
+ "fqn1": {
+  "F": 320,
+  "air": false,
+  "ax": 91.0,
+  "clean": true,
+  "fy": 317.0,
+  "hit": 2,
+  "ih": 115,
+  "mz": [
+   277,
+   249
+  ],
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_frost_hydra_t1.png"
+ },
+ "fqn2": {
+  "F": 320,
+  "air": false,
+  "ax": 95.0,
+  "clean": true,
+  "fy": 317.0,
+  "hit": 2,
+  "ih": 133,
+  "mz": [
+   274,
+   231
+  ],
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_frost_hydra_t2.png"
+ },
+ "fqn3": {
+  "F": 320,
+  "air": false,
+  "ax": 96.0,
+  "clean": true,
+  "fy": 317.0,
+  "hit": 2,
+  "ih": 158,
+  "mz": [
+   272,
+   206
+  ],
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_frost_hydra_t3.png"
+ },
+ "fsp1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 1,
+  "ih": 94,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_rime_wolves_t1.png"
+ },
+ "fsp2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 0,
+  "ih": 106,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_rime_wolves_t2.png"
+ },
+ "fsp3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 1,
+  "ih": 112,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_rime_wolves_t3.png"
  },
  "gbc1": {
   "F": 128,
@@ -1517,6 +1790,57 @@
   ],
   "src": "knight_gryphon_rider_t3.png"
  },
+ "gwn1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 1,
+  "ih": 115,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "frost_frost_troll_t1.png"
+ },
+ "gwn2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 0,
+  "ih": 116,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "frost_frost_troll_t2.png"
+ },
+ "gwn3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 0,
+  "ih": 117,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "frost_frost_troll_t3.png"
+ },
  "gyr1": {
   "F": 128,
   "air": true,
@@ -1687,6 +2011,57 @@
    4
   ],
   "src": "dragon_harpoon_crew_t3.png"
+ },
+ "igl1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 3,
+  "ih": 105,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_war_mammoth_t1.png"
+ },
+ "igl2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 3,
+  "ih": 111,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_war_mammoth_t2.png"
+ },
+ "igl3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 0,
+  "ih": 112,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_war_mammoth_t3.png"
  },
  "irb1": {
   "F": 128,
@@ -2662,6 +3037,57 @@
   ],
   "src": "knight_paladin_t3.png"
  },
+ "pnt1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 116,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_skate_assassin_t1.png"
+ },
+ "pnt2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 1,
+  "ih": 113,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_skate_assassin_t2.png"
+ },
+ "pnt3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 122,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_skate_assassin_t3.png"
+ },
  "prs1": {
   "F": 128,
   "air": false,
@@ -3192,6 +3618,57 @@
    4
   ],
   "src": "dragon_ember_shaman_t3.png"
+ },
+ "sht1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 118,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_winter_matriarch_t1.png"
+ },
+ "sht2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 118,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_winter_matriarch_t2.png"
+ },
+ "sht3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 120,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_winter_matriarch_t3.png"
  },
  "skl1": {
   "F": 128,
