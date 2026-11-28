@@ -5,6 +5,8 @@
 # Each file is one row of 4 equal frames (played at 12 fps in game), transparent or on solid magenta:
 #   goblin_bomber.png  4 x 300x210, faces right (mirrored in game when it flies left)
 #   meteor.png         4 x 306x346, falls toward the bottom-right
+#   judgment_ring_open.png / judgment_ring_shatter.png  the Fallen Host's halo opening / breaking apart (4 frames each)
+#   judgment_spear.png  4-frame loop, pointing down; judgment_impact.png  4 frames, bottom-anchored
 # Per sheet the tool records the frame size and an anchor in frame pixels:
 #   bomber: the centre of the plane (the union of all frames' opaque pixels)
 #   meteor: the centre of the dark rock (the hit point), plus the art's flight angle (tail -> rock), so the game can turn
@@ -13,7 +15,12 @@ import base64, io, json, math, os, re
 from PIL import Image
 
 SRC, HTML = 'art/wish_fx/drops', 'index.html'
-SHEETS = {'bomber': 'goblin_bomber.png', 'meteor': 'meteor.png'}
+SHEETS = {'bomber': 'goblin_bomber.png', 'meteor': 'meteor.png',
+          'judg_open': 'judgment_ring_open.png', 'judg_spear': 'judgment_spear.png',
+          'judg_impact': 'judgment_impact.png', 'judg_shatter': 'judgment_ring_shatter.png'}
+# anchor per sheet: 'rock' = the meteor's rock + flight angle, 'tip' = bottom-most point (a spear pointing down),
+# 'bottom' = bottom centre (ground effects), default = centre of the drawn box
+ANCHOR = {'meteor': 'rock', 'judg_spear': 'tip', 'judg_impact': 'bottom'}
 
 
 def clean(im):
@@ -26,8 +33,8 @@ def clean(im):
     return im
 
 
-def measure(im, n, rock):
-    fw, fh = im.width // n, im.height; px = im.load()
+def measure(im, n, mode):
+    fw, fh = im.width // n, im.height; px = im.load(); rock = mode == 'rock'
     xs = ys = cnt = 0; rx = ry = rc = 0; x0, y0, x1, y1 = fw, fh, -1, -1
     for f in range(n):
         for y in range(fh):
@@ -41,6 +48,11 @@ def measure(im, n, rock):
     if rock and rc:
         cx, cy = rx / rc, ry / rc; o['ax'], o['ay'] = round(cx, 1), round(cy, 1)
         o['ang'] = round(math.atan2(cy - ys / cnt, cx - xs / cnt), 4)   # from the whole sprite's centre to the rock
+    elif mode == 'tip':
+        bx = [x for f in range(n) for x in range(fw) if px[f * fw + x, y1][3] >= 128]
+        o['ax'], o['ay'] = round(sum(bx) / len(bx), 1) if bx else fw / 2, y1
+    elif mode == 'bottom':
+        o['ax'], o['ay'] = fw / 2, y1
     else:
         o['ax'], o['ay'] = round((x0 + x1) / 2, 1), round((y0 + y1) / 2, 1)
     return o
@@ -49,7 +61,7 @@ def measure(im, n, rock):
 def main():
     out = {}
     for key, fn in SHEETS.items():
-        im = clean(Image.open(os.path.join(SRC, fn))); o = measure(im, 4, key == 'meteor')
+        im = clean(Image.open(os.path.join(SRC, fn))); o = measure(im, 4, ANCHOR.get(key))
         b = io.BytesIO(); im.save(b, 'WEBP', lossless=True, method=6)
         o['d'] = 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode(); out[key] = o
         print('%-7s %d frames %dx%d  anchor %s,%s%s  %d KB' % (key, o['n'], o['fw'], o['fh'], o['ax'], o['ay'],
