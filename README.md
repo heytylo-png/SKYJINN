@@ -58,11 +58,11 @@ Store pages and installability:
 - **Ranks:**
   - Melee units pass through ranged allies.
   - A unit blocked for 0.6 s sidesteps into the freer neighbouring row.
-- **Faction stats:** `FACMOD` multipliers were re-tuned per faction. With the Everwinter Court added (hp ×1.3, dmg ×1.25), Magic Knights damage went to ×0.93 and Verdant to hp ×1.01, dmg ×0.965. Over 2,592 simulated matches (two runs of 3 reps, every ordered pair, 3 maps, Normal and Hard), every faction wins 46.7–54.9%: Djinn 47.7, Verdant 48.1, Mutants 51.2, Knights 48.6, Goblins 49.7, Undead 46.7, Automatons 54.9, Dragons 51.2, Everwinter 51.9.
+- **Faction stats:** `FACMOD` multipliers were re-tuned per faction for ten factions: Djinn 1.04/1.01, Verdant 1.02/0.972, Undead 1.28/1.185, Automatons dmg 0.96, Knights dmg 0.93, Dragons dmg 1.24, Everwinter 1.32/1.27 and the Fallen Host 0.835/0.835 (hp/dmg). Over 3,240 simulated matches (6 reps, every ordered pair, 3 maps, Normal and Hard), every faction wins 43–57%: Djinn 53.1, Verdant 49.4, Mutants 50.0, Knights 51.7, Goblins 46.0, Undead 45.2, Automatons 49.5, Dragons 48.0, Everwinter 51.4, Fallen Host 55.7.
 - **Simulator:**
   - `window.__sky.sim(faction, diff, true, enemy, map)` runs one AI-vs-AI match headless.
   - `node tools/simrun.js <reps> out.json` runs every ordered faction pair on all 3 maps at Normal and Hard, 4 browsers in parallel.
-  - `FOCUS=<faction> node tools/simrun.js <reps> out.json` runs only the pairs one faction plays in. Use it to tune a new faction quickly; one rep of all nine factions (432 matches) takes about 4–5 min.
+  - `FOCUS=<faction> node tools/simrun.js <reps> out.json` runs only the pairs one faction plays in. Use it to tune a new faction quickly; one rep of all ten factions (540 matches) takes about 5–6 min.
   - `python3 tools/simstat.py out.json` prints the summary.
   - Target search, rank blocking and separation scan x-sorted lists, which keeps big late-game armies fast.
 
@@ -236,10 +236,13 @@ The tenth faction (id `demon`). It is locked at first and costs 12 crowns.
 
 - **Martyrdom (trait):** every Fallen unit bursts into hellfire when it dies. Enemies within 32 px take 18 damage and burn for 2 s (`MARTYR_DMG`, `MARTYR_R`).
 - **Hellfire Nova (champion, every 6 s):** 45 damage and 3 s of burning to nearby enemies.
-- **Brand of the Fallen (wish):** every enemy within 100 px takes 50 damage, burns for 4 s and takes +25% damage for 6 s (`BRAND`, `BRAND_T`). Branded units smoulder.
-  - No effect sheet was delivered, so it is drawn with the code effects: shock rings, a blast, scorch and rising embers.
+- **Judgment of the Fallen (wish):** it is built from parts in `art/wish_fx/drops/` (`judgment_*.png`), embedded by `tools/wishdrops.py`, so nothing clips. All parts play at 0.35× (`JUDG_S`) and 12 fps.
+  - **Halo:** `judgment_ring_open` is drawn at the target x, centred on the top edge of the screen, so only its lower half shows. It opens over 0.3 s, then holds.
+  - **Spears:** for 2.5 s, a `judgment_spear` spawns every 0.12 s at a random x within 100 px. Each starts above the screen and falls straight down at 900 px/s to a random ground depth.
+  - **Impacts:** each landing plays `judgment_impact` there, hurts enemies within 24 px for 22 damage plus 2 s of burning, and shakes the screen by 2.
+  - **End:** `judgment_ring_shatter` plays above the screen top, then the halo is removed.
 - **Sheets:** `art/sheets/src/demon_<unit>_t<tier>.png`, cleaned 128 px sheets with 4 or 5 frames per row. The champion's file is `demon_archangel_t*.png`. The Choir Archon and Burning Herald fly.
-- **Emblem and wish icon:** `art/ui/emblem_demon.png` and `art/ui/wish_demon.png` are **placeholders** built from crops of the Archangel and the tower's fire frame. Replace them with the real art and run `python3 tools/ui.py`.
+- **Emblem and wish icon:** `art/ui/emblem_demon.png` and `art/ui/wish_demon.png`.
 - **Tower:** `tower_demon.png` is animated: 5×4 frames of 256 px.
   - Rows 1–2 loop at 6 fps while idle.
   - Row 3 plays once at 12 fps each time the tower fires.
@@ -430,7 +433,7 @@ Drawn projectiles come from `art/projectiles/proj_<sheet>.png`: four 256×256 sh
 | `acid_rain` | Mutant Acid Rain | |
 | `emp` | Automaton EMP Blast | |
 | `airstrike` | Goblin Airstrike | the sheet draws the bombs and blasts; damage is unchanged |
-| `divine_judgment` | Knight Divine Judgment | |
+| `divine_judgment` | Knight Divine Judgment | the pillars' top rows are stretched up past the top of the screen (`WFX_UP`), so their cut edge never shows |
 | `shield_dome` | Shield Dome (all factions) | a 20% teal ellipse on the ground behind units |
 | `meteor_shower` | Dragon Meteor Shower | the sheet draws the meteors and impacts; the meteors still hit as before |
 | `plague_of_bones` | Undead Plague of Bones | the 6 skeletons rise one by one during the loop frames |
