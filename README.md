@@ -186,11 +186,11 @@ Drawn sprite sheets (idle, walk, attack, death) done for all eight factions. Pai
 | **Frost Elves** (`frost`) | Frost Sprite ×3, Glacier Warden, Frost Archer (hits air), Snow Panther Rider, Frost Owl Rider, Shard Thrower, Ice Golem (lobbed boulder), Aurora Priestess (heal + small shield) | Frost Queen: freezes nearby enemies 1.5s | Frostbite: hits slow 15% for 2s; 3 stacks freeze 1s (champions immune) | **Blizzard**: 50% slow + damage for 5s |
 | **Void Beasts** (`void`) | Voidling ×3, Abyss Hulk, Eye Stalker (beam, hits air), Rift Stalker (blinks to the backline every 8s), Void Ray, Tentacle Maw, Gravity Well (splash that drags enemies together), Void Shepherd (shields, even at full HP) | The Devourer: pulls nearby enemies in and bites | Once per unit at 50% HP: blink 40px back, untargetable 1s; kills heal the killer 15% | **Black Hole**: pulls enemies in for 3s, then bursts |
 
-Their art is a placeholder until the sprite sheets arrive.
+Demons and Frost Elves still use placeholder art. **Void Beasts (The Starless) have their own drawn sheets** (`art/sheets/src/void_<key>_t<tier>.png`, 5 frames per row except Rift Stalker t1/t3 with 4) and their own tower (`art/towers/src/tower_void.png`). Its shot origins in `TOWER_DATA.void.top` are set by hand to `[29,32,46,140]`, because `tools/towers.py` mistakes the violet crystal for smoke; re-apply them after re-running that tool. The void emblem and wish icon are still borrowed.
 - `ART_ALIAS` maps each new unit to an existing unit's sheets.
 - `FAC_ALIAS` borrows a tower and emblem for each new faction.
 - Everything borrowed is recoloured with that faction's `TINT` (grey → sepia → hue shift) when it loads.
-- To swap in real art, embed the new sheets under the new unit keys (e.g. `imp1`) and remove that key from `ART_ALIAS`.
+- To swap in real art, embed the new sheets under the new unit keys (e.g. `imp1`). A unit's own sheets always win over the alias; the alias still lends the single sprite and its height.
 
 Balance (`FACMOD` re-tuned with `tools/simrun.js`): 1,980 AI-vs-AI matches; every faction wins 45.8–55.6%; average match length 4.69 min; 82% end by base destruction.
 
