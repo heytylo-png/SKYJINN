@@ -59,6 +59,57 @@
   ],
   "src": "auto_aero_drone_t3.png"
  },
+ "afd1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 1,
+  "ih": 121,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "demon_fallen_archangel_t1.png"
+ },
+ "afd2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 1,
+  "ih": 119,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "demon_fallen_archangel_t2.png"
+ },
+ "afd3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 3,
+  "ih": 118,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "demon_fallen_archangel_t3.png"
+ },
  "apr1": {
   "F": 128,
   "air": false,
@@ -515,6 +566,57 @@
   ],
   "src": "undead_bone_archer_t3.png"
  },
+ "bpr1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 1,
+  "ih": 118,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "demon_flame_sister_t1.png"
+ },
+ "bpr2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 0,
+  "ih": 118,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "demon_flame_sister_t2.png"
+ },
+ "bpr3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 0,
+  "ih": 119,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "demon_flame_sister_t3.png"
+ },
  "brd1": {
   "F": 128,
   "air": false,
@@ -571,6 +673,57 @@
    4
   ],
   "src": "mutant_brood_mother_t3.png"
+ },
+ "bsp1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 116,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "demon_chainwarden_t1.png"
+ },
+ "bsp2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 1,
+  "ih": 116,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "demon_chainwarden_t2.png"
+ },
+ "bsp3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 120,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "demon_chainwarden_t3.png"
  },
  "cat1": {
   "F": 128,
@@ -1901,6 +2054,162 @@
   ],
   "src": "goblin_gyrocopter_t3.png"
  },
+ "hcs1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 117.0,
+  "hit": 2,
+  "ih": 114,
+  "mz": [
+   124.4,
+   66.2
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "demon_choir_archon_t1.png"
+ },
+ "hcs2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 117.0,
+  "hit": 0,
+  "ih": 117,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "demon_choir_archon_t2.png"
+ },
+ "hcs3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 121.0,
+  "hit": 0,
+  "ih": 121,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "demon_choir_archon_t3.png"
+ },
+ "hfe1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 116,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "demon_brimstone_censer_t1.png"
+ },
+ "hfe2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 119,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "demon_brimstone_censer_t2.png"
+ },
+ "hfe3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 0,
+  "ih": 118,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "demon_brimstone_censer_t3.png"
+ },
+ "hhd1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 0,
+  "ih": 93,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "demon_blade_seraph_t1.png"
+ },
+ "hhd2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 95,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "demon_blade_seraph_t2.png"
+ },
+ "hhd3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 92,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "demon_blade_seraph_t3.png"
+ },
  "hnd1": {
   "F": 128,
   "air": false,
@@ -2062,6 +2371,60 @@
    4
   ],
   "src": "frost_war_mammoth_t3.png"
+ },
+ "imp1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 3,
+  "ih": 115,
+  "mz": [
+   122.5,
+   98.9
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "demon_cinderlings_t1.png"
+ },
+ "imp2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 0,
+  "ih": 114,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "demon_cinderlings_t2.png"
+ },
+ "imp3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 0,
+  "ih": 115,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "demon_cinderlings_t3.png"
  },
  "irb1": {
   "F": 128,
@@ -3036,6 +3399,60 @@
    4
   ],
   "src": "knight_paladin_t3.png"
+ },
+ "pbr1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 116,
+  "mz": [
+   125.8,
+   96.8
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "demon_penitent_colossus_t1.png"
+ },
+ "pbr2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 1,
+  "ih": 117,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "demon_penitent_colossus_t2.png"
+ },
+ "pbr3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 1,
+  "ih": 118,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "demon_penitent_colossus_t3.png"
  },
  "pnt1": {
   "F": 128,
@@ -4482,6 +4899,57 @@
    4
   ],
   "src": "djinn_brass_warden_t3.png"
+ },
+ "wfn1": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 100.0,
+  "hit": 1,
+  "ih": 97,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "demon_burning_herald_t1.png"
+ },
+ "wfn2": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 96.0,
+  "hit": 0,
+  "ih": 95,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "demon_burning_herald_t2.png"
+ },
+ "wfn3": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 93.5,
+  "hit": 3,
+  "ih": 94,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "demon_burning_herald_t3.png"
  },
  "wra1": {
   "F": 128,
