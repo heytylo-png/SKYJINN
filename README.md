@@ -193,7 +193,7 @@ Art import: `python3 tools/import_factions.py <unzipped packs>` copies the drops
   target, and its attack is a drawn frost beam (mouth, mid strip, impact).
 - Still borrowed: the Starless emblem (the Undead emblem, recoloured violet) and its wish icon (an emoji) until they arrive.
 
-Balance (`FACMOD` re-tuned with `tools/simrun.js`): 1,980 AI-vs-AI matches; every faction wins 45.8–55.6%; average match length 4.69 min; 82% end by base destruction.
+Balance (`FACMOD`, checked with `tools/simrun.js` after the art and wish swap): 1,320 AI-vs-AI matches; every faction wins 45.4–55.4%; average match length 4.65 min; 84% end by base destruction.
 
 ## Layout
 - `index.html` — the full game
