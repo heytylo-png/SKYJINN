@@ -1482,17 +1482,13 @@
   "src": "frost_aurora_serpent_t3.png"
  },
  "fqn1": {
-  "F": 320,
+  "F": 128,
   "air": false,
-  "ax": 99.0,
-  "clean": true,
-  "fy": 317.0,
-  "hit": 2,
-  "ih": 157,
-  "mz": [
-   233,
-   157
-  ],
+  "ax": 64.0,
+  "fy": 127,
+  "hit": 1,
+  "ih": 87,
+  "mz": null,
   "n": [
    4,
    4,
@@ -1502,17 +1498,13 @@
   "src": "frost_frost_hydra_t1.png"
  },
  "fqn2": {
-  "F": 320,
+  "F": 128,
   "air": false,
-  "ax": 105.0,
-  "clean": true,
-  "fy": 317.0,
-  "hit": 2,
-  "ih": 153,
-  "mz": [
-   228,
-   161
-  ],
+  "ax": 64.0,
+  "fy": 127,
+  "hit": 1,
+  "ih": 95,
+  "mz": null,
   "n": [
    4,
    4,
@@ -1522,17 +1514,13 @@
   "src": "frost_frost_hydra_t2.png"
  },
  "fqn3": {
-  "F": 320,
+  "F": 128,
   "air": false,
-  "ax": 104.0,
-  "clean": true,
-  "fy": 317.0,
-  "hit": 2,
-  "ih": 163,
-  "mz": [
-   226,
-   151
-  ],
+  "ax": 64.0,
+  "fy": 127,
+  "hit": 1,
+  "ih": 96,
+  "mz": null,
   "n": [
    4,
    4,
