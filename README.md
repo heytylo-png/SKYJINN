@@ -195,7 +195,7 @@ Art import: `python3 tools/import_factions.py <unzipped packs>` copies the drops
   lightning breath (`frost_sht_t4`) with three lightning beams (`HYD_EVERY`, visual only). Mouth points are `HYD_M`.
 - Still borrowed: the Starless emblem (the Undead emblem, recoloured violet) and its wish icon (an emoji) until they arrive.
 
-Balance (`FACMOD`, checked with `tools/simrun.js` after the art and wish swap): 1,320 AI-vs-AI matches; every faction wins 45.4–55.4%; average match length 4.65 min; 84% end by base destruction.
+Balance (`FACMOD`, tuned with `tools/balance.py` on the 11 factions): 11,832 AI-vs-AI matches pooled over three runs; every faction wins 47.4–52.3% (Everwinter 47.4, Starless 48.2, Automatons 48.6, Djinn 49.0, Goblins 49.6, Mutants 49.7, Dragons 50.0, Fallen Host 51.5, Knights 51.7, Verdant 51.8, Undead 52.3); average match length 4.7 min. Single 8-rep runs swing about ±2 points per faction, so smaller gaps are noise.
 
 ## Layout
 - `index.html` — the full game
