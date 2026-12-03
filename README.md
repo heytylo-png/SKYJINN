@@ -191,7 +191,7 @@ Art import: `python3 tools/import_factions.py <unzipped packs>` copies the drops
 - Animated towers (Fallen, Everwinter, Starless): rows idle / hurt / burning loop by HP, the collapse row plays once at 0 HP.
 - The Frost Hydra is assembled at runtime: body sheet + a neck piece and head (`art/fx/parts`) chosen and tilted toward its
   target, and its attack is a drawn frost beam (mouth, mid strip, impact).
-- Still borrowed: the Starless emblem (the Undead emblem, recoloured violet) and its wish icon (an emoji) until they arrive.
+- The Starless have their own emblem (`emblem_void.png`) and wish icon (`wish_void.png`).
 
 Balance (`FACMOD`, checked with `tools/simrun.js` after the art and wish swap): 1,320 AI-vs-AI matches; every faction wins 45.4–55.4%; average match length 4.65 min; 84% end by base destruction.
 
