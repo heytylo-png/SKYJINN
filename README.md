@@ -58,7 +58,7 @@ Store pages and installability:
 - **Ranks:**
   - Melee units pass through ranged allies.
   - A unit blocked for 0.6 s sidesteps into the freer neighbouring row.
-- **Faction stats:** `FACMOD` multipliers were re-tuned per faction for ten factions, with beam attacks and beam-end impacts: Djinn 1.04/1.01, Verdant 1.04/0.985, Undead 1.28/1.185, Automatons dmg 0.90, Knights dmg 0.93, Dragons dmg 1.24, Everwinter 1.31/1.25 and the Fallen Host 0.81/0.81 (hp/dmg). Over 3,240 simulated matches (6 reps, every ordered pair, 3 maps, Normal and Hard), every faction wins 43–57%: Djinn 49.2, Verdant 51.7, Mutants 45.4, Knights 53.4, Goblins 48.8, Undead 48.1, Automatons 53.7, Dragons 50.2, Everwinter 47.4, Fallen Host 52.2. The weapon-shot animations that came after are cosmetic.
+- **Faction stats:** `FACMOD` multipliers were re-tuned per faction for ten factions: Djinn 1.04/1.01, Verdant 1.04/0.985, Undead 1.28/1.185, Automatons dmg 0.90, Knights dmg 0.93, Dragons dmg 1.24, Everwinter 1.31/1.25 and the Fallen Host 0.81/0.81 (hp/dmg). Over 3,240 simulated matches with the per-unit attack sheets (6 reps, every ordered pair, 3 maps, Normal and Hard), every faction wins 43–57%: Djinn 50.5, Verdant 48.3, Mutants 52.2, Knights 49.7, Goblins 49.5, Undead 50.0, Automatons 53.9, Dragons 48.1, Everwinter 51.7, Fallen Host 46.1. The animated towers are cosmetic.
 - **Simulator:**
   - `window.__sky.sim(faction, diff, true, enemy, map)` runs one AI-vs-AI match headless.
   - `node tools/simrun.js <reps> out.json` runs every ordered faction pair on all 3 maps at Normal and Hard, 4 browsers in parallel.
