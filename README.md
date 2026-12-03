@@ -445,6 +445,24 @@ Some ranged attacks are beams instead of projectiles. Each beam type has a 3-par
 
 The mapping is `BEAM_UNIT`, `BEAM_TIER` and `BEAM_TOWER` in `index.html`. Impact sheets exist for frost, hellfire, holy, electric and spirit. `beam_impact_fire.png` (orange) is embedded nowhere yet, and void has no impact sheet.
 
+## Animated weapon shots
+A small pixel weapon-FX pack lives in `art/shots/src/<name>_<w>x<h>.png`: grids of w×h frames, all pointing right. `python3 tools/shots.py` embeds it as `SHOT_DATA`.
+- **Measurements:** frame count, the anchor at the muzzle (the left edge of the art, or the centre for plasma) and, for `laser_charge`, the frame where the charge launches.
+- **Frame rates:** taken from the pack's GIFs.
+- **Plasma colour:** recoloured from green to the Automatons' cyan.
+
+| Sheet | Used by | How |
+|---|---|---|
+| `gunshot` | Grunt Squad | muzzle flash on each shot, turned toward the target (`SHOT_MUZ`) |
+| `gunshot_rifle` | Sniper, Warboss gatling | muzzle flash |
+| `handgun` | Dirt Bike Raider | flash at the shotgun on each hit (`SHOT_MEL`) |
+| `flame_continously` | Kobold Pack, Raptor Rider | flame jet at the weapon on each hit |
+| `flames_pulse` | Ancient Wyrm | its breath ability, replacing the drawn cone (`BREATH_S` 2.4) |
+| `plasma` | Drone Swarm, Aero Drone, Interceptor | frames 1–3 loop as the bolt in flight, the rest play as the impact (`SHOT_PROJ`) |
+| `laser_charge` | Rail Cannon | the charge gathers at the muzzle in the last 0.5 s before it fires its beam (`RAIL_CHARGE`) |
+
+The code-drawn muzzle burst still plays for every other shooter.
+
 ## Faction power effects
 `art/wish_fx/wish_fx_<name>.png`: 1024×1024, a 4×4 grid of 256×256 frames read left to right, top to bottom. `python3 tools/wishfx.py` embeds them as `WFX_DATA`, along with each sheet's drawn width and base line measured from its loop frames.
 
