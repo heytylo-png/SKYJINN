@@ -270,12 +270,10 @@ The ninth faction (id `frost`). It is locked at first and costs 12 crowns, like 
 - **Tower:** `art/towers/src/frames/tower_frost_4x4.png` is the delivered 4×4 animation. `art/towers/src/tower_frost.png` packs frames 1 (intact), 13 (cracked), 14 (breaking) and 16 (rubble) into the standard 2×2 states.
 - **Emblem and wish icon:** `art/ui/emblem_frost.png` and `art/ui/wish_frost.png`.
 
-**Glacial Hydra.** The body is an ordinary unit sheet (`frost_hydra_t1.png`). `drawHydra` assembles three necks and heads on it at the socket ring on its back, and `tools/hydra.py` embeds those parts (`art/hydra/src/`) as `HYDRA_DATA`.
-- **Socket:** its position per body frame is `HY_SOCK`. On the attack frames the necks lift with the rearing body (`HY_LIFT`), and on the death row they droop and fade.
-- **Necks:** neck 1 runs flat, neck 2 rises and neck 3 rises steeply, at base angles `HY_NECK` −5°/22°/48°. Each sways on its own, and a head sits on each neck's far ring.
-- **Heads:** a head opens while it fires and is half open just before an attack. Otherwise it is closed.
-- **Basic attack:** the heads take turns firing a frost beam: an instant hit, drawn from the open mouth to the target. The beam is the `frost_beam_mouth` burst, a tiled `frost_beam_mid` and a `frost_beam_impact` at the target, all at 12 fps.
-- **Ability (every 6 s):** all three heads fire at enemies up to 150 px ahead, for 32 damage plus a 1.2 s freeze.
+**Glacial Hydra.** The champion gains a head each time it ascends at 8 and 20 kills. Each tier has its own magenta sheet: `frost_hydra_t1.png` (1 head), `_t2` (2 heads) and `_t3` (3 heads), normalized to 128 px frames by `tools/sheets.py`.
+- **Attack:** the frost beam (`BEAM_UNIT.hyd`), fired from the mouth on attack frame 3. The mouth position on that frame was measured from the drawn breath and stored as `mz` in `sheets.json`.
+- **Ability (every 6 s):** frost beams hit up to 3 enemies up to 150 px ahead, for 32 damage plus a 1.2 s freeze.
+- **Spare art:** an alternative three-headed sheet with electric breath is kept in `art/incoming/frost_hydra_electric_3heads.png`.
 
 **Absolute Zero (wish).** `wish_fx_absolute_zero.png` uses the standard faction-power format. It is tiled as 3 evenly spaced, overlapping copies across the area (`WFX_TILE`), so the art covers the whole area without visible edges, and all three play in step.
 - **Freeze:** while the loop frames play (1.6 s), every enemy within 105 px is frozen solid, fliers included, along with anything that walks in.
@@ -432,13 +430,13 @@ Some ranged attacks are beams instead of projectiles. Each beam type has a 3-par
 
 | Type | Used by |
 |---|---|
-| `frost` | Aurora Serpent, Rimewitch from tier 3 (sheet assembled from the Hydra's `frost_beam_*` parts) |
+| `frost` | Glacial Hydra, Aurora Serpent, Rimewitch from tier 3 (sheet assembled from the earlier Hydra rig's beam parts) |
 | `hellfire` | Choir Archon, Burning Herald, The Fallen Archangel (now a ranged champion, range 70) |
 | `holy` | Sun Trebuchet from tier 2, Magic Knights tower shots |
 | `electric` | Arc Gunner, Rail Cannon |
 | `void` | embedded, no unit yet |
 
-The mapping is `BEAM_UNIT`, `BEAM_TIER` and `BEAM_TOWER` in `index.html`. The Glacial Hydra keeps its own head-by-head frost beams (`hbeam`). There is no `spirit` sheet yet, so the Sparkcaster, Storm Coil, Wraith and Lich King still fire projectiles. Add `beam_spirit.png` and a `BEAM_UNIT` entry to switch them.
+The mapping is `BEAM_UNIT`, `BEAM_TIER` and `BEAM_TOWER` in `index.html`. There is no `spirit` sheet yet, so the Sparkcaster, Storm Coil, Wraith and Lich King still fire projectiles. Add `beam_spirit.png` and a `BEAM_UNIT` entry to switch them.
 
 ## Faction power effects
 `art/wish_fx/wish_fx_<name>.png`: 1024×1024, a 4×4 grid of 256×256 frames read left to right, top to bottom. `python3 tools/wishfx.py` embeds them as `WFX_DATA`, along with each sheet's drawn width and base line measured from its loop frames.

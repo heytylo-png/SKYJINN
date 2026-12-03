@@ -12,7 +12,7 @@
 #   m   middle section: the opaque x span of a tile (x0, x1) and the beam's centre line y
 #   i   impact anchor: bottom centre of the drawn burst
 # A sheet is stored downscaled by K, so the coordinates are multiplied by K in the game.
-# beam_frost.png is assembled from the Glacial Hydra's frost_beam_mouth / mid / impact (art/hydra/src) when missing.
+# beam_frost.png was assembled from the earlier Glacial Hydra rig's frost_beam_mouth / mid / impact parts.
 import base64, io, json, os, re, glob
 import numpy as np
 from PIL import Image
