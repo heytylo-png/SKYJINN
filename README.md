@@ -318,6 +318,20 @@ Desert Ruins, Sky Bridge and Volcanic Wastes are drawn from three layers in `art
 - **Faction emblems** (`emblem_<faction>.png`): shown on the faction picker buttons, on the Campaign stage cards (the opponent's emblem), and beside each side's label in the AI vs AI HUD.
 - **Wish buttons**: the Wish button shows `wish_<faction>.png` for the player's faction, and the Shield button shows `wish_shield.png`. Icons are greyed and dim while charging, and turn full colour with a pulse when ready.
 
+## Beam-end impacts
+When a magic shot lands, a beam-end impact plays on the target's body: the end of the beam slams in and bursts outward. The strips are `art/fx/beam_impact_<element>.png` (4 frames of 256×192, contact point at (104, 96)). `python3 tools/beamfx.py` embeds them as `BIMP_DATA`, and `tools/beam_impact_cut.py` cuts them from the generated magenta sheets. Each impact plays for 0.3 s, rotated to the shot and drawn on top.
+
+| Element | Units |
+|---|---|
+| spirit | Sparkcaster, Skyskiff, Storm Coil, Wraith, Lich King; Djinn and Undead tower shots |
+| electric | Drone Swarm, Arc Gunner, Aero Drone, Interceptor, Rail Cannon; Automaton tower shots |
+| holy | Gryphon Rider; Knight tower shots |
+| hellfire | Choir Archon; Fallen Host tower shots |
+| hellfire2 (rune-shield variant) | Burning Herald |
+| frost | Rimewitch, Aurora Serpent, Frost Hydra (replaces its old beam-end sprite), Winter Matriarch; Everwinter tower shots |
+
+Lobbed shots, arrows, bile, fire breath and goblin weapons keep their own hit effects. The Starless have no impact strip yet.
+
 ## Projectiles
 Drawn projectiles come from `art/projectiles/proj_<sheet>.png`: four 256×256 sheets, each a 4×4 grid of 64×64 cells. Each row is one projectile with 4 looping frames, all pointing right. `python3 tools/projectiles.py` embeds them as `PROJ_DATA`.
 
