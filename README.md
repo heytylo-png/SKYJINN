@@ -419,6 +419,27 @@ Drawn projectiles come from `art/projectiles/proj_<sheet>.png`: four 256×256 sh
 - **Unchanged**: Goblin guns (Grunt Squad, Sniper, Flak Truck, Junk Tank, the Warboss's gatling) keep their tracer lines. Vine Lasher, Mothwing and Gryphon Rider shots keep their drawn shapes.
 - **Mapping**: `PROJ_SPR` in `index.html` maps each unit to its sheet and row.
 
+## Beam attacks
+Some ranged attacks are beams instead of projectiles. Each beam type has a 3-part sheet, `art/beams/src/beam_<type>.png`: 3 rows of 4 frames on magenta, all pointing right. `python3 tools/beams.py` embeds them as `BEAM_DATA`.
+- **Rows:** row 1 is the start burst, row 2 is the middle and row 3 is the impact.
+- **Measurements:** the tool records the start burst's origin (its white-hot core), each middle tile's span and centre line, and the impact's bottom-centre.
+- **Drawing (`drawBeams`):**
+  - The start burst sits on the attacker's muzzle.
+  - The middle is tiled out to the target, and the whole beam is rotated to the target angle.
+  - The impact stands on the ground at the target.
+  - Beams play at 14 fps and show for 0.4 s per attack (`BEAM_T`).
+- **Damage:** beams hit instantly, and splash units (the Rail Cannon) still splash at the target.
+
+| Type | Used by |
+|---|---|
+| `frost` | Aurora Serpent, Rimewitch from tier 3 (sheet assembled from the Hydra's `frost_beam_*` parts) |
+| `hellfire` | Choir Archon, Burning Herald, The Fallen Archangel (now a ranged champion, range 70) |
+| `holy` | Sun Trebuchet from tier 2, Magic Knights tower shots |
+| `electric` | Arc Gunner, Rail Cannon |
+| `void` | embedded, no unit yet |
+
+The mapping is `BEAM_UNIT`, `BEAM_TIER` and `BEAM_TOWER` in `index.html`. The Glacial Hydra keeps its own head-by-head frost beams (`hbeam`). There is no `spirit` sheet yet, so the Sparkcaster, Storm Coil, Wraith and Lich King still fire projectiles. Add `beam_spirit.png` and a `BEAM_UNIT` entry to switch them.
+
 ## Faction power effects
 `art/wish_fx/wish_fx_<name>.png`: 1024×1024, a 4×4 grid of 256×256 frames read left to right, top to bottom. `python3 tools/wishfx.py` embeds them as `WFX_DATA`, along with each sheet's drawn width and base line measured from its loop frames.
 
