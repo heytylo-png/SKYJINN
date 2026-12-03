@@ -58,7 +58,7 @@ Store pages and installability:
 - **Ranks:**
   - Melee units pass through ranged allies.
   - A unit blocked for 0.6 s sidesteps into the freer neighbouring row.
-- **Faction stats:** `FACMOD` multipliers were re-tuned per faction for ten factions: Djinn 1.04/1.01, Verdant 1.02/0.972, Undead 1.28/1.185, Automatons dmg 0.96, Knights dmg 0.93, Dragons dmg 1.24, Everwinter 1.32/1.27 and the Fallen Host 0.835/0.835 (hp/dmg). Over 3,240 simulated matches (6 reps, every ordered pair, 3 maps, Normal and Hard), every faction wins 43–57%: Djinn 53.1, Verdant 49.4, Mutants 50.0, Knights 51.7, Goblins 46.0, Undead 45.2, Automatons 49.5, Dragons 48.0, Everwinter 51.4, Fallen Host 55.7.
+- **Faction stats:** `FACMOD` multipliers were re-tuned per faction for ten factions, with beam attacks: Djinn 1.04/1.01, Verdant 1.02/0.972, Undead 1.28/1.185, Automatons dmg 0.92, Knights dmg 0.93, Dragons dmg 1.24, Everwinter 1.31/1.25 and the Fallen Host 0.81/0.81 (hp/dmg). Over 3,240 simulated matches (6 reps, every ordered pair, 3 maps, Normal and Hard), every faction wins 43–57%: Djinn 49.5, Verdant 49.5, Mutants 50.0, Knights 52.9, Goblins 44.9, Undead 45.5, Automatons 51.9, Dragons 51.1, Everwinter 54.2, Fallen Host 50.5.
 - **Simulator:**
   - `window.__sky.sim(faction, diff, true, enemy, map)` runs one AI-vs-AI match headless.
   - `node tools/simrun.js <reps> out.json` runs every ordered faction pair on all 3 maps at Normal and Hard, 4 browsers in parallel.
