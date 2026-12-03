@@ -436,14 +436,51 @@ Some ranged attacks are beams instead of projectiles. Each beam type has a 3-par
 
 | Type | Used by |
 |---|---|
-| `frost` | Glacial Hydra, Aurora Serpent, Rimewitch from tier 3 (sheet assembled from the earlier Hydra rig's beam parts) |
-| `hellfire` | Choir Archon, Burning Herald, The Fallen Archangel (now a ranged champion, range 70) |
+| `frost` | Glacial Hydra (sheet assembled from the earlier Hydra rig's beam parts) |
+| `hellfire` | The Fallen Archangel (a ranged champion, range 70) |
 | `holy` | Sun Trebuchet from tier 2, Magic Knights tower shots |
-| `electric` | Arc Gunner, Rail Cannon |
+| `electric` | none now (the Arc Gunner and Rail Cannon use their attack sheets) |
 | `spirit` | Sparkcaster, Storm Coil (Djinn), Wraith, Lich King (Undead). No beam sheet was delivered, so `tools/beams.py` derives it from `beam_electric.png` by turning blue to teal. |
 | `void` | embedded, no unit yet (the Starless) |
 
 The mapping is `BEAM_UNIT`, `BEAM_TIER` and `BEAM_TOWER` in `index.html`. Impact sheets exist for frost, hellfire, holy, electric and spirit. `beam_impact_fire.png` (orange) is embedded nowhere yet, and void has no impact sheet.
+
+## Per-unit attack sheets
+`art/attacks/atk_<faction>_<unit>.png` are 768×576 transparent sheets: 3 rows of 4 frames, 192 px cells. `attacks.json` gives each file's unit key and kind. `python3 tools/attacks.py` embeds them as `ATK_DATA` (WebP) and measures each sheet's row-2 head point, its middle-strip band and its row-3 bottom-centre.
+
+**Projectile units (`proj`):**
+- Row 1 is the muzzle flash: it plays once at 16 fps, with the cell's left-middle (0, 96) on the muzzle, turned to the shot.
+- Row 2 is the projectile in flight: it loops at 12 fps, turned to the heading, with the head on the projectile. It replaces that unit's old projectile sprite or drawn bolt.
+- Row 3 is the impact: it plays once at 14 fps, with the cell centre on the contact point (the body, on the shooter's side), above the target.
+- The Choir Archon, Rimewitch, Aurora Serpent, Winter Matriarch and Gryphon Rider impacts are ground eruptions: their bottom-centre sits on the target's feet.
+- The Gyrocopter, Warboss Mega-Mech and Flak Truck play the muzzle flash on every shot and scatter 2–3 impacts slightly apart.
+- A 192 px cell is 40 world px (`ATK_PS`), so bolts are about the size of the old projectile sprites.
+
+**Beam units (`beam`):** the Arc Gunner, Drone Swarm, Aero Drone and Rail Cannon fire photon beams.
+- Row 1 is a muzzle flare.
+- Row 2 is tiled from the muzzle to the contact point and turned to the angle. Its strip is 26 world px tall (the Rail Cannon's 40).
+- Row 3 is the impact, with its contact point at x = 96.
+- A beam shows for 0.25 s per shot (the Rail Cannon's 0.4 s) and fades over its last frame.
+- **Hit timing is unchanged:**
+  - The Arc Gunner and Rail Cannon already hit instantly.
+  - The Drone Swarm and Aero Drone keep their bolt, hidden, so the damage still lands when it arrives.
+
+| Key | Sheet |
+|---|---|
+| `grt` `jtk` `snp` `gyr` `flk` `gbc` | `atk_goblin_grunt_squad`, `_junk_tank`, `_sniper`, `_gyrocopter`, `_flak_truck`, `_warboss_mega_mech` |
+| `cha` `bhd` `chw` | `atk_demon_choir_archon`, `_burning_herald`, `_chainwarden` |
+| `rwt` `aur` `mat` | `atk_frost_rimewitch`, `_aurora_serpent`, `_winter_matriarch` |
+| `gry` | `atk_knight_gryphon_rider` |
+| `vin` (`vin3` from tier 3) | `atk_verdant_vine_lasher` (`_alt`) |
+| `arc` `drn` `aer` `rai` | `atk_auto_arc_gunner`, `_drone_swarm`, `_aero_drone`, `_rail_cannon` (beams) |
+| `tmw` | `atk_void_grasper` (embedded, no unit yet) |
+
+Some keys in `attacks.json` (`hcs`, `wfn`, `bsp`, `far`, `fow`, `fqn`) are translated to the game's keys in `tools/attacks.py` (`KEYMAP`). These units left the shared tables:
+- the Choir Archon, Burning Herald, Aurora Serpent and tier-3 Rimewitch left the beams
+- the Drone Swarm and Aero Drone left the plasma bolts
+- the Grunt Squad, Sniper and Warboss left the gunshot flashes
+
+The Mothwing and Interceptor have no sheet yet and keep their old effects.
 
 ## Animated weapon shots
 A small pixel weapon-FX pack lives in `art/shots/src/<name>_<w>x<h>.png`: grids of w×h frames, all pointing right. `python3 tools/shots.py` embeds it as `SHOT_DATA`.
@@ -453,12 +490,11 @@ A small pixel weapon-FX pack lives in `art/shots/src/<name>_<w>x<h>.png`: grids 
 
 | Sheet | Used by | How |
 |---|---|---|
-| `gunshot` | Grunt Squad | muzzle flash on each shot, turned toward the target (`SHOT_MUZ`) |
-| `gunshot_rifle` | Sniper, Warboss gatling | muzzle flash |
+| `gunshot`, `gunshot_rifle` | none now (the Grunt Squad, Sniper and Warboss use their attack sheets) | |
 | `handgun` | Dirt Bike Raider | flash at the shotgun on each hit (`SHOT_MEL`) |
 | `flame_continously` | Kobold Pack, Raptor Rider | flame jet at the weapon on each hit |
 | `flames_pulse` | Ancient Wyrm | its breath ability, replacing the drawn cone (`BREATH_S` 2.4) |
-| `plasma` | Drone Swarm, Aero Drone, Interceptor | frames 1–3 loop as the bolt in flight, the rest play as the impact (`SHOT_PROJ`) |
+| `plasma` | Interceptor | frames 1–3 loop as the bolt in flight, the rest play as the impact (`SHOT_PROJ`) |
 | `laser_charge` | Rail Cannon | the charge gathers at the muzzle in the last 0.5 s before it fires its beam (`RAIL_CHARGE`) |
 
 The code-drawn muzzle burst still plays for every other shooter.
