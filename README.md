@@ -355,9 +355,9 @@ Drawn projectiles come from `art/projectiles/proj_<sheet>.png`: four 256×256 sh
 Every faction power keeps its short screen flash; the old vector drawings, runes and rings are no longer drawn.
 
 ## Pixel effects (PVFX)
-41 pixel effects live in `art/pvfx/fx/<family>_<effect>/`, each a `sprite-sheet.png` plus a `manifest.json` with every frame's sheet rect, duration in ms, pivot and loop mode. `python3 tools/pvfx.py` embeds every sheet as lossless WebP, with a compact frame table (`[x, y, w, h, ms]` per frame, plus the pivot and a loop flag), as `PVFX_DATA`. Frames play at their exact rects and durations, anchored at the pivot, with image smoothing off.
+42 pixel effects live in `art/pvfx/fx/<family>_<effect>/`, each a `sprite-sheet.png` plus a `manifest.json` with every frame's sheet rect, duration in ms, pivot and loop mode. `python3 tools/pvfx.py` embeds every sheet as lossless WebP, with a compact frame table (`[x, y, w, h, ms]` per frame, plus the pivot and a loop flag), as `PVFX_DATA`. Frames play at their exact rects and durations, anchored at the pivot, with image smoothing off (except the painted `ui_coin-pickup`, `ui_gem-pickup` and `ui_level-up`).
 
-`pvfx(name, x, y, {loop, follow: unit})` starts a one-shot effect. Effects are drawn at a fixed pixel density that matches the game art (`PV_K`, 0.3–0.6 world px per pixel). One-shots are depth-sorted with the other effects, with at most 60 live at once. Effects that don't match the art at a useful size are switched off in `PV_OFF` until they are redrawn; the sizes needed are in `art/pvfx/REGENERATE.md`. Status auras are drawn from each unit's state for as long as the status lasts, and only stun stars and the shield bubble are on for now:
+`pvfx(name, x, y, {loop, follow: unit})` starts a one-shot effect. Effects are drawn at a fixed pixel density that matches the game art (`PV_K`, 0.3–0.6 world px per pixel). One-shots are depth-sorted with the other effects, with at most 60 live at once. The wish warning ring and the shockwave ring are stretched to the wish's or ability's actual radius instead. Unused effects (`status_bleeding`, `ui_heal-plus`) are switched off in `PV_OFF`; `art/pvfx/REGENERATE.md` lists what is on and the sizes needed for the rest. Status auras are drawn from each unit's state for as long as the status lasts:
 
 | Status | Effect |
 |---|---|
@@ -371,7 +371,7 @@ Every faction power keeps its short screen flash; the old vector drawings, runes
 | Holy Rage | haste |
 | support shields | shield-bubble |
 
-Hits, deaths, champion abilities, wish telegraphs, dust, heals, lifesteal, skeleton raising, map ambience (Desert Ruins, Volcanic Wastes, Sky Bridge) and the gold, gem and level-up UI moments use the rest. All of this is visual only: no stat or timing changes, and nothing runs in the sim. Ambience is skipped when the system asks for reduced motion.
+Hits, deaths, champion abilities, wish telegraphs, dust, heals, lifesteal, skeleton raising, map ambience (Desert Ruins, Volcanic Wastes, Sky Bridge) and champion ascension use the rest. The gold counter, the end-of-match gem reward, unit upgrades and Forge rows play the smooth painted `ui_` effects as 48–60 CSS px DOM overlays; ascension in battle keeps the pixel `ui_level-up-pixel`. All of this is visual only: no stat or timing changes, and nothing runs in the sim. Ambience is skipped when the system asks for reduced motion.
 
 Effects: PVFX Foundry (CC0). See `art/pvfx/LICENSE_PVFX_CC0.txt`.
 
