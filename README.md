@@ -274,13 +274,14 @@ Drawn effect sheets live in `art/fx/src/` (4×4 on magenta). `python3 tools/fx.p
 | `fx_explosions.png` | explosion, debris, fire, smoke |
 | `fx_hits_a.png` | Mutant blood, Dragon fire, Undead ghost, Automaton lightning |
 | `fx_hits_b.png` | Knight holy, Verdant sap, Djinn sand, Goblin shrapnel |
+| `fx_hits_c.png` | Fallen: chain swing, hook impact, wing slash, fire burst (built by `tools/fallen.py`) |
 | `fx_impacts.png` | blood, spark, dust, crystal |
 | `decals_ground.png` | 16 stills: blood, scorch, rubble, bile (4 each) |
 
 Row names and blending are set in `SHEETS` in `tools/fx.py`: additive for fire, magic, electric and holy rows, normal for blood, dust, smoke and debris (the explosion's last frame is smoke, so it's drawn normally).
 
 **In the game** (`FX_FPS`, `FX_MAX`, `DECAL_FADE`, `DECAL_MAX` in `index.html`): each effect plays once at 14 fps with its base at the target's feet, then is removed; at most 90 play at once.
-- Every hit plays the attacker's faction row on the target, flipped to face away from the attacker. Hits on a shielded unit play `crystal`; base-tower shots play `spark`.
+- Every hit plays the attacker's faction row on the target, flipped to face away from the attacker. Fallen Host hits play the fire burst (`hit_demon`); the Chainwarden's hook and the Blade Seraph's wing slash have their own rows (`HIT_UNIT`), and the Chainwarden whirls its chain as it throws. Hits on a shielded unit play `crystal`; base-tower shots play `spark`.
 - Siege splash hits and airstrike bombs play `explosion` (fire-type siege plays `fire`), meteors add `smoke`, and each leaves a scorch decal.
 - Deaths play an effect and leave a decal by what the unit is made of (`MATERIAL` and `MAT_UNIT`): flesh → blood, Mutants → bile, machines → explosion and rubble, golems → debris and rubble, Undead → ghost and rubble, plants (Verdant) and spirits → their effect, no decal. Fliers leave no decal.
 - Decals use a random variant and random horizontal flip, draw beneath units, fade out over 8 s, and at most 40 stay on the ground (oldest removed first).
@@ -319,7 +320,7 @@ Desert Ruins, Sky Bridge and Volcanic Wastes are drawn from three layers in `art
 - **Wish buttons**: the Wish button shows `wish_<faction>.png` for the player's faction, and the Shield button shows `wish_shield.png`. Icons are greyed and dim while charging, and turn full colour with a pulse when ready.
 
 ## Projectiles
-Drawn projectiles come from `art/projectiles/proj_<sheet>.png`: four 256×256 sheets, each a 4×4 grid of 64×64 cells. Each row is one projectile with 4 looping frames, all pointing right. `python3 tools/projectiles.py` embeds them as `PROJ_DATA`.
+Drawn projectiles come from `art/projectiles/proj_<sheet>.png`: five 256×256 sheets, each a 4×4 grid of 64×64 cells. Each row is one projectile with 4 looping frames, all pointing right. `python3 tools/projectiles.py` embeds them as `PROJ_DATA`.
 
 | Sheet | Row 1 | Row 2 | Row 3 | Row 4 |
 |---|---|---|---|---|
@@ -327,6 +328,9 @@ Drawn projectiles come from `art/projectiles/proj_<sheet>.png`: four 256×256 sh
 | `magic` | fireball (Firecaller, Wyvern, Ancient Wyrm) | spirit bolt (Sparkcaster, Storm Coil, Skyskiff, Wraith, Lich King) | plasma (Arc Gunner, Aero Drone, Drone Swarm, Interceptor, Rail Cannon) | holy orb (Sun Trebuchet T2–3, Knight tower shots) |
 | `siege` | boulder (Corpse Catapult, Sun Trebuchet T1) | lava rock (Magma Golem) | rune shell (Rune Mortar) | rocket (Rocket Battery, Gyrocopter, Warboss barrage) |
 | `organic` | bile glob (Acid Spitter, Gore Wing, Bile Cannon) | bone spine (Spine Hurler) | sap blob (Sap Gunner) | seed pod (Grove Catapult) |
+| `fallen` | chain hook (Chainwarden) | fire bolts (Choir Archon, Burning Herald) | | |
+
+**Fallen Host effects**: `art/fx/fallen/chain_hook.png` and `flame_wing.png` are two drawn sheets (4 frames × 3 rows on magenta). `python3 tools/fallen.py` cuts them into `art/fx/src/fx_hits_c.png` (swing, impacts and slash, for `tools/fx.py`) and `art/projectiles/proj_fallen.png` (the flying hook and fire bolts, looping their grown frames, tip at the same spot as the other projectiles, for `tools/projectiles.py`). Run all three after changing a source.
 
 - **Animation and rotation**: frames loop at 12 fps (`PROJ_FPS`). Each projectile is rotated to its flight angle. Lobbed shots follow the arc, and bent shots (Interceptor, Bone Ballista, Skyward Arbalest) follow the bend. A shot flying left is flipped so it stays right side up.
 - **Size and blending**: drawn at half the unit sprite scale (`PROJ_SCALE`), with the head on the target. The magic sheet is drawn additively.

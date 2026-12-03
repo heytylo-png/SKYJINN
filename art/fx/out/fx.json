@@ -162,6 +162,60 @@
     ]
    }
   ],
+  "fx_hits_c": [
+   {
+    "name": "fallen_chain",
+    "y": 0,
+    "w": 112,
+    "h": 95,
+    "n": 4,
+    "blend": [
+     "normal",
+     "normal",
+     "normal",
+     "normal"
+    ]
+   },
+   {
+    "name": "fallen_hook",
+    "y": 95,
+    "w": 112,
+    "h": 94,
+    "n": 4,
+    "blend": [
+     "normal",
+     "normal",
+     "normal",
+     "normal"
+    ]
+   },
+   {
+    "name": "fallen_slash",
+    "y": 189,
+    "w": 112,
+    "h": 92,
+    "n": 4,
+    "blend": [
+     "normal",
+     "normal",
+     "normal",
+     "normal"
+    ]
+   },
+   {
+    "name": "hit_demon",
+    "y": 281,
+    "w": 112,
+    "h": 98,
+    "n": 4,
+    "blend": [
+     "add",
+     "add",
+     "normal",
+     "normal"
+    ]
+   }
+  ],
   "fx_impacts": [
    {
     "name": "blood",
