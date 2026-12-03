@@ -4,11 +4,11 @@
 #
 # For each faction, both hp and dmg are scaled by 1 + GAIN * (50 - win%) / 100, capped at MAX_STEP per round. A faction's
 # power grows with roughly hp x dmg, so a small step on both moves its win rate a lot; GAIN is per faction where the
-# simulator showed one faction reacting much more strongly (the Fallen Host). Factions within DEAD of 50% are left alone.
+# simulator showed one faction reacting much more strongly (none at the moment). Factions within DEAD of 50% are left alone.
 import json, re, sys
 
 HTML = 'index.html'
-GAIN = {'demon': 0.06}; GAIN_DEFAULT = 0.15
+GAIN = {}; GAIN_DEFAULT = 0.28   # about 3.5 win-rate points per 1% on both hp and dmg (measured)
 MAX_STEP, DEAD = 0.03, 1.0
 
 
