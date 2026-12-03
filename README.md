@@ -427,6 +427,12 @@ Some ranged attacks are beams instead of projectiles. Each beam type has a 3-par
   - The impact stands on the ground at the target.
   - Beams play at 14 fps and show for 0.4 s per attack (`BEAM_T`).
 - **Damage:** beams hit instantly, and splash units (the Rail Cannon) still splash at the target.
+- **Contact:** the middle section stops at the target's front edge, at body-centre height (`beamEnd`). Against a base it stops at the tower's front face.
+- **Beam-end impact:** `beam_impact_<type>.png` is 1 row of 4 frames, embedded with its beam as `imp`. It is drawn centred on the contact point, above the target, rotated to the beam angle, at `IMP_S`.
+  - Frame 1 plays on contact, frames 2–3 loop while the beam is held, and frame 4 plays as it ends.
+  - The contact point is each frame's white-hot core.
+- **Hit reaction:** a beam flashes its target white for 2 frames and knocks it back 2 px (`beamKick`).
+- **Ground eruption:** the beam sheet's row 3 now plays only for area beams (splash), under the target. That covers the Rail Cannon and the Knights' tower shots.
 
 | Type | Used by |
 |---|---|
@@ -434,9 +440,10 @@ Some ranged attacks are beams instead of projectiles. Each beam type has a 3-par
 | `hellfire` | Choir Archon, Burning Herald, The Fallen Archangel (now a ranged champion, range 70) |
 | `holy` | Sun Trebuchet from tier 2, Magic Knights tower shots |
 | `electric` | Arc Gunner, Rail Cannon |
-| `void` | embedded, no unit yet |
+| `spirit` | Sparkcaster, Storm Coil (Djinn), Wraith, Lich King (Undead). No beam sheet was delivered, so `tools/beams.py` derives it from `beam_electric.png` by turning blue to teal. |
+| `void` | embedded, no unit yet (the Starless) |
 
-The mapping is `BEAM_UNIT`, `BEAM_TIER` and `BEAM_TOWER` in `index.html`. There is no `spirit` sheet yet, so the Sparkcaster, Storm Coil, Wraith and Lich King still fire projectiles. Add `beam_spirit.png` and a `BEAM_UNIT` entry to switch them.
+The mapping is `BEAM_UNIT`, `BEAM_TIER` and `BEAM_TOWER` in `index.html`. Impact sheets exist for frost, hellfire, holy, electric and spirit. `beam_impact_fire.png` (orange) is embedded nowhere yet, and void has no impact sheet.
 
 ## Faction power effects
 `art/wish_fx/wish_fx_<name>.png`: 1024×1024, a 4×4 grid of 256×256 frames read left to right, top to bottom. `python3 tools/wishfx.py` embeds them as `WFX_DATA`, along with each sheet's drawn width and base line measured from its loop frames.
