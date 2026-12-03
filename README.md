@@ -522,13 +522,20 @@ The code-drawn muzzle burst still plays for every other shooter.
 Every faction power keeps its short screen flash; the old vector drawings, runes and rings are no longer drawn.
 
 ## Faction towers
-Each side's Sky Anchor is drawn from `art/towers/src/tower_<faction>.png` (512×512, a 2×2 grid of 256×256 states, base bottom-centre). `python3 tools/towers.py` measures each state's base line and the top of the structure (ignoring the painted smoke), then embeds them in `index.html` as `TOWER_DATA`.
+Each side's Sky Anchor is drawn from `art/towers/src/tower_<faction>.png`. `python3 tools/towers.py` measures each state's base line and the top of the structure (ignoring painted smoke), and embeds the sheets in `index.html` as `TOWER_DATA`.
 
-- **State by base HP**: top-left above 66%, top-right 33–66%, bottom-left 1–33%, bottom-right at 0 (destroyed).
-- **Breaking**: when a tower drops to a worse state, three `debris` bursts (`fx_explosions` row 2) play over it, and the tower and screen shake briefly (`towerBreak`).
-- **Drawing**: the enemy tower is mirrored. All towers share one scale (`TOWER_H`, 138 world px for full-height art), so they keep their drawn proportions.
-- **Shots**: the tower's shot starts just below the top of its current state's art (`towerShotY`).
-- **End screen**: shows both towers in their final state, so the loser's is rubble.
+- **Animated towers** (Djinn, Verdant, Mutants, Knights, Goblins, Undead, Automatons, Dragons): 1280×1024 sheets of 5×4 frames, each 256 px, all on one baseline. `TOWER_DATA` records `F` 256 and `n` [5,5,5,5].
+  - Row 1 is idle (above 66% HP), row 2 damaged (33–66%) and row 3 burning (below 33%). The row for the current state loops at 8 fps, so a tower never freezes on a still frame.
+  - Row 4 plays the collapse once at 8 fps when the base falls, then holds the rubble.
+  - The shot origin is the intact structure's top for the three live states. Damage adds smoke and flames above the tower, not height.
+- **The Fallen Host's tower** uses the same 5×4 grid with a different layout: rows 1–2 idle, row 3 plays each time it fires, row 4 destruction (`FIRE_ROWS` in `tools/towers.py`).
+- **Everwinter Court:** a 2×2 sheet of four HP states (top-left above 66%, top-right 33–66%, bottom-left 1–33%, bottom-right destroyed).
+- **Size:** `TOWER_SIZE` multiplies the shared scale (`TOWER_H`) per faction: demon 0.85, frost 0.85, void 0.8, all others 1. The newer towers are drawn a little smaller so they look less pixelated.
+  - It applies through `towerScale` to drawing, the shot origin (`towerShotY`) and the state-change debris.
+  - It also applies to the hit face beams aim at (`beamEnd`) and the final-kill debris and zoom.
+- **Breaking:** when a tower drops to a worse state, three `debris` bursts play over it, and the tower and screen shake briefly (`towerBreak`).
+- **Drawing:** the enemy tower is mirrored.
+- **End screen:** shows both towers in their final state, so the loser's is rubble.
 
 ## Match end
 A match lasts 6 minutes. The last minute is overtime (`OVERTIME` in `index.html`): the home-defence bonus is off and bases take double damage. If both bases still have the same HP at the time limit, the side whose front line has pushed further wins, then the side with more kills; only then is it a draw. A campaign win decided this way earns 1 star.
