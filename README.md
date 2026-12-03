@@ -354,6 +354,27 @@ Drawn projectiles come from `art/projectiles/proj_<sheet>.png`: four 256×256 sh
 
 Every faction power keeps its short screen flash; the old vector drawings, runes and rings are no longer drawn.
 
+## Pixel effects (PVFX)
+41 pixel effects live in `art/pvfx/fx/<family>_<effect>/`, each a `sprite-sheet.png` plus a `manifest.json` with every frame's sheet rect, duration in ms, pivot and loop mode. `python3 tools/pvfx.py` embeds every sheet as lossless WebP, with a compact frame table (`[x, y, w, h, ms]` per frame, plus the pivot and a loop flag), as `PVFX_DATA`. Frames play at their exact rects and durations, anchored at the pivot, with image smoothing off.
+
+`pvfx(name, x, y, {scale, loop, follow: unit})` starts a one-shot effect. The default scale is 2 CSS px per sheet pixel, and AoE markers are drawn at 3× or sized to the wish radius. One-shots are depth-sorted with the other effects, with at most 60 live at once. Status auras are drawn from each unit's state for as long as the status lasts:
+
+| Status | Effect |
+|---|---|
+| burning | burning-aura |
+| frozen | frozen-chill |
+| acid | poisoned |
+| stun | stun-stars |
+| chill or slow | slowed |
+| auto or electric hits | electrified (0.6 s) |
+| damage buff | blessed |
+| Holy Rage | haste |
+| support shields | shield-bubble |
+
+Hits, deaths, champion abilities, wish telegraphs, dust, heals, lifesteal, skeleton raising, map ambience (Desert Ruins, Volcanic Wastes, Sky Bridge) and the gold, gem and level-up UI moments use the rest. All of this is visual only: no stat or timing changes, and nothing runs in the sim. Ambience is skipped when the system asks for reduced motion.
+
+Effects: PVFX Foundry (CC0). See `art/pvfx/LICENSE_PVFX_CC0.txt`.
+
 ## Faction towers
 Each side's Sky Anchor is drawn from `art/towers/src/tower_<faction>.png` (512×512, a 2×2 grid of 256×256 states, base bottom-centre). `python3 tools/towers.py` measures each state's base line and the top of the structure (ignoring the painted smoke), then embeds them in `index.html` as `TOWER_DATA`.
 
