@@ -4290,10 +4290,13 @@
   "air": false,
   "ax": 64.0,
   "clean": true,
-  "fy": 125.0,
-  "hit": 0,
-  "ih": 93,
-  "mz": null,
+  "fy": 126.0,
+  "hit": 2,
+  "ih": 90,
+  "mz": [
+   94,
+   65
+  ],
   "n": [
    4,
    4,
@@ -4301,6 +4304,66 @@
    4
   ],
   "src": "frost_sht_t1.png"
+ },
+ "sht2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 126.0,
+  "hit": 2,
+  "ih": 96,
+  "mz": [
+   63,
+   46
+  ],
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_sht_t2.png"
+ },
+ "sht3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 126.0,
+  "hit": 2,
+  "ih": 97,
+  "mz": [
+   60,
+   47
+  ],
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_sht_t3.png"
+ },
+ "sht4": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 126.0,
+  "hit": 2,
+  "ih": 97,
+  "mz": [
+   68,
+   66
+  ],
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_sht_t4.png"
  },
  "skl1": {
   "F": 128,

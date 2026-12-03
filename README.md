@@ -189,8 +189,10 @@ Drawn sprite sheets (idle, walk, attack, death) done for all eleven factions. Pa
 Art import: `python3 tools/import_factions.py <unzipped packs>` copies the drops into the art folders, then `tools/sheets.py`,
 `embed_sheets.py`, `embed.py`, `towers.py`, `ui.py`, `wishfx.py` and `parts.py` embed them.
 - Animated towers (Fallen, Everwinter, Starless): rows idle / hurt / burning loop by HP, the collapse row plays once at 0 HP.
-- The Frost Hydra is assembled at runtime: body sheet + a neck piece and head (`art/fx/parts`) chosen and tilted toward its
-  target, and its attack is a drawn frost beam (mouth, mid strip, impact).
+- The Frost Hydra has drawn sheets with one, two and three heads for tiers 1–3 (`art/sheets/hydra/`, cleaned to 128 px
+  frames by `python3 tools/hydra.py`, then `tools/sheets.py` and `tools/embed_sheets.py`). Its attack is a frost beam (mouth,
+  mid strip, impact) from each breathing head: two at tier 2. Every 4th attack of a tier-3 hydra plays the three-headed
+  lightning breath (`frost_sht_t4`) with three lightning beams (`HYD_EVERY`, visual only). Mouth points are `HYD_M`.
 - Still borrowed: the Starless emblem (the Undead emblem, recoloured violet) and its wish icon (an emoji) until they arrive.
 
 Balance (`FACMOD`, checked with `tools/simrun.js` after the art and wish swap): 1,320 AI-vs-AI matches; every faction wins 45.4–55.4%; average match length 4.65 min; 84% end by base destruction.
