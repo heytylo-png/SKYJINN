@@ -8,7 +8,7 @@
 import json, re, sys
 
 HTML = 'index.html'
-GAIN = {}; GAIN_DEFAULT = 0.28   # about 3.5 win-rate points per 1% on both hp and dmg (measured)
+GAIN = {}; GAIN_DEFAULT = 0.14   # half of the measured ~3.5 points per 1% on both hp and dmg: single runs are noisy (about +-4 points)
 MAX_STEP, DEAD = 0.03, 1.0
 
 
