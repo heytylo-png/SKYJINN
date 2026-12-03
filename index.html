@@ -1169,8 +1169,8 @@ function gore(u){const g=GORE[u.T.fac];if(!g||G.sim)return;const y=bodyY(u),big=
   const m=big?5:3;for(let i=0;i<m&&roomP();i++)G.parts.push({x:u.x+rnd(-5,5),y:y+rnd(-6,4),vx:rnd(-40,40)+dir*12,vy:-rnd(40,big?110:85),g:420,life:rnd(1.6,2.4),max:2.4,c:g.ch[i%g.ch.length],s:rnd(2,big?4.5:3.2),a:1,leaf:1,rot:rnd(0,6),vr:rnd(-16,16),fl:Math.min(fl,GY[1])+rnd(-3,3)});
   if(big)shake(3)}
 function dissolve(u){const y=bodyY(u);gore(u);deathFx(u);
-  if(!G.sim){const gy=u.T.air?GY[0]+(GY[1]-GY[0])*Math.max(0,Math.min(1,(u.y-AYB[0])/Math.max(1,AYB[1]-AYB[0]))):u.y+1;pvfx('impacts_death-poof',u.x,u.T.air?u.y+6:u.y+1,{scale:1.2,z:depthOf(u)-0.5});
-    if(u.T.air||u.T.role==='tank'||u.T.champ)pvfx('smoke_dust-puff',u.x,gy,{scale:1.5,z:gy+0.01,dl:u.T.air?0.45:0.25})}
+  if(!G.sim){const gy=u.T.air?GY[0]+(GY[1]-GY[0])*Math.max(0,Math.min(1,(u.y-AYB[0])/Math.max(1,AYB[1]-AYB[0]))):u.y+1;pvfx('impacts_death-poof',u.x,u.T.air?u.y+6:u.y+1,{z:depthOf(u)-0.5});
+    if(u.T.air||u.T.role==='tank'||u.T.champ)pvfx('smoke_dust-puff',u.x,gy,{z:gy+0.01,dl:u.T.air?0.45:0.25})}
   if(G.corpses.length<70)G.corpses.push({u:{...u,moving:false,flash:0,atk:0,eng:0,mir:0,age:9,sa:9},t:0,d:sheetOf(u.k,u.tier)?1.4:poseOf(u.k,u.tier)?1.8:u.T.air?0.7:0.55});
   if(u.T.fac==='mutant'){acidSplash(u.x,y,7);for(let i=0;i<4&&roomP();i++)G.parts.push({x:u.x+rnd(-5,5),y:y+rnd(-5,5),vx:rnd(-25,25),vy:-rnd(15,50),g:200,life:rnd(0.4,0.7),max:0.7,c:i%2?FLESH2:FLESH,s:rnd(2,3.5),a:1})}
   else if(u.T.fac==='undead'){for(let i=0;i<8&&roomP();i++)G.parts.push({x:u.x+rnd(-6,6),y:y+rnd(-6,6),vx:rnd(-50,50),vy:-rnd(30,80),g:220,life:rnd(0.4,0.7),max:0.7,c:BONEW,s:rnd(1.4,2.6),a:1,leaf:1,rot:rnd(0,6),vr:rnd(-14,14)});for(let i=0;i<5&&roomP();i++)G.parts.push({x:u.x,y,vx:rnd(-10,10),vy:-rnd(20,45),g:-10,life:0.8,max:0.8,c:GHOST,s:2,a:0.6})}
@@ -1195,7 +1195,7 @@ const ASC=[8,20];
 function champKill(side,u){G.ck[side]++;const nt=1+ASC.filter(n=>G.ck[side]>=n).length;if(nt<=u.tier)return;
   const r=(1+0.3*(nt-1))/(1+0.3*(u.tier-1));u.max*=r;u.base*=r;u.dmg*=r;u.hp=Math.min(u.max,u.hp*r+u.max*0.25);u.tier=nt;G.tier[side][u.k]=nt;if(side===0&&!G.sim)tierIcons(u.k);
   G.fx.push({t:'ring',x:u.x,y:bodyY(u),r:34,life:0.8,max:0.8,c:GOLD});sparks(u.x,bodyY(u),14,GOLD);snd('shield',u.x);
-  if(!G.sim){pvfx('status_power-up-aura',u.x,0,{follow:u,life:1.2,loop:1,scale:2.4,z:depthOf(u)+0.01});pvfx('ui_level-up',u.x,0,{follow:u,at:'head',scale:1.5,z:depthOf(u)+0.02});pvfx('impacts_shockwave-ring',u.x,u.T.air?(GY[0]+GY[1])/2:u.y+1,{scale:3})}
+  if(!G.sim){pvfx('status_power-up-aura',u.x,0,{follow:u,life:1.2,loop:1,z:depthOf(u)+0.01});pvfx('ui_level-up',u.x,0,{follow:u,at:'head',z:depthOf(u)+0.02});pvfx('impacts_shockwave-ring',u.x,u.T.air?(GY[0]+GY[1])/2:u.y+1)}
   if(side===0&&!G.sim&&!G.spec)toast(`👑 ${u.T.name} ascends! (Tier ${nt})`)}
 function hurt(side,k,dmg,e,src){
   const T=TYPES[k]||WISHT;let m=1;if(e.untT>0)return;
@@ -1208,7 +1208,7 @@ function hurt(side,k,dmg,e,src){
   if(e.T.fac==='dragon'&&T.proj&&k!=='zone')m*=0.85;
   let dd=dmg*m;const dd0=dd;if(e.shMax>0){if(e.sh>0){const ab=Math.min(e.sh,dd);e.sh-=ab;dd-=ab;e.shHit=0.15;if(!G.sim)snd('shield',e.x)}e.shT=3}
   if(e.tsh>0){const ab=Math.min(e.tsh,dd);e.tsh-=ab;dd-=ab}   // aurora / void shields from supports
-  if(!G.sim&&k!=='acid'&&k!=='burn'&&(dd<dd0||m<1&&shielded(e.side,e.x))&&!(e.bgT>G.time)){e.bgT=G.time+0.4;pvfx('impacts_block-guard',e.x,bodyY(e),{scale:1.3})}   // a shield soaked it
+  if(!G.sim&&k!=='acid'&&k!=='burn'&&(dd<dd0||m<1&&shielded(e.side,e.x))&&!(e.bgT>G.time)){e.bgT=G.time+0.4;pvfx('impacts_block-guard',e.x,bodyY(e))}   // a shield soaked it
   e.hp-=dd;
   if(src&&!src.dead&&dd>0&&G._ll&&G._ll[src.side].length){for(const pr of G._ll[src.side])if(!pr.dead&&Math.abs(pr.x-src.x)<=pr.T.range){src.hp=Math.min(src.max,src.hp+dd*pr.T.lifelink);if(!G.sim)pvSoul(src);break}}   // Blood Priestess
   if(T.fac==='frost'&&k!=='zone'&&k!=='burn'&&k!=='acid'&&!e.dead){e.supT=Math.max(e.supT||0,2);e.fs=(e.fs||0)+1;e.fsT=2;   // Frostbite
@@ -1223,7 +1223,7 @@ function hurt(side,k,dmg,e,src){
   if(T.fac==='goblin'&&k!=='zone')e.supT=1;
   if(e.hp<=0&&!e.dead&&e.T.undying&&!e.revived){e.revived=1;e.hp=e.max*0.4;e.burnT=0;e.acidS=0;G.fx.push({t:'ring',x:e.x,y:bodyY(e),r:22,life:0.6,max:0.6,c:GHOST});for(let i=0;i<10&&roomP();i++)G.parts.push({x:e.x+rnd(-8,8),y:bodyY(e)+rnd(-8,8),vx:rnd(-10,10),vy:-rnd(20,50),g:-10,life:0.8,max:0.8,c:GHOST,s:2,a:0.8});snd('shield',e.x);return}
   if(e.hp<=0&&!e.dead&&G.fac[side]==='undead'&&!e.T.champ&&k!=='zone'&&G.units.length<220&&(G.units.some(n=>n.side===side&&!n.dead&&n.T.raise&&Math.abs(n.x-e.x)<=110)||Math.random()<0.25)){
-    const sk=mkUnit(side,'skl');sk.x=e.x;sk.y=Math.max(GY[0],Math.min(GY[1],e.y));sk.cd=0.6;G.units.push(sk);G.fx.push({t:'ring',x:e.x,y:sk.y,r:12,life:0.5,max:0.5,c:GHOST});pvfx('shadow_grave-rise',sk.x,sk.y+1,{scale:1.5,z:sk.y+0.01})}
+    const sk=mkUnit(side,'skl');sk.x=e.x;sk.y=Math.max(GY[0],Math.min(GY[1],e.y));sk.cd=0.6;G.units.push(sk);G.fx.push({t:'ring',x:e.x,y:sk.y,r:12,life:0.5,max:0.5,c:GHOST});pvfx('shadow_grave-rise',sk.x,sk.y+1,{z:sk.y+0.01})}
   if(e.hp<=0&&!e.dead){e.dead=true;G.kills[side]++;G.gold[side]+=Math.max(1,Math.round(e.T.cost/e.T.spawn*0.1))*(T.fac==='goblin'?1.5:1);dissolve(e);snd(e.T.champ?'explosion_big':matOf(e)==='machine'?'explosion':'die',e.x);
     if(src&&src.T.fac==='void'&&!src.dead)src.hp=Math.min(src.max,src.hp+src.max*0.15);   // Devour
     if(e.T.fac==='demon'){const bd=e.max*0.2;for(const f of G.units)if(f.side!==e.side&&!f.dead&&!f.T.air&&Math.hypot(f.x-e.x,(f.y-e.y)*0.6)<=30)hurt(e.side,'zone',bd,f);   // Death Burst
@@ -1238,7 +1238,7 @@ function hurt(side,k,dmg,e,src){
 }
 const LATE=240,LATE_K=[2,3],BREACH=60,EARLY=150,EARLY_K=0.6,SD_PRESS=1.5;   // EARLY: fortified bases (half damage) until the armies exist   // from minute 4 bases take +50% damage; the last minute (OVERTIME, sudden death) +100%
 function hitAnchor(side,k,dmg){const T=TYPES[k];let m=(T&&T.anchorMult)||1;if(T&&T.champ)m*=1.5;const b=1-side;if(shielded(b,BX[b]))m*=0.3;
-  if(G.time>=OVERTIME)m*=LATE_K[1];else if(G.time>=LATE)m*=LATE_K[0];else if(G.time<EARLY)m*=EARLY_K;G.anchor[b]=Math.max(0,G.anchor[b]-dmg*m);G.bshake[b]=0.18;sparks(BX[b],BY-20+rnd(-20,20),4,PAL[side].glow);if(!G.sim&&!(G.pvbT&&G.pvbT[b]>G.time)){(G.pvbT||(G.pvbT=[0,0]))[b]=G.time+0.2;pvfx('impacts_metal-clang',BX[b]+rnd(-10,10),BY-20+rnd(-25,15),{scale:1.6})}snd('base',BX[b]);if(b===0)shake(1.5)}
+  if(G.time>=OVERTIME)m*=LATE_K[1];else if(G.time>=LATE)m*=LATE_K[0];else if(G.time<EARLY)m*=EARLY_K;G.anchor[b]=Math.max(0,G.anchor[b]-dmg*m);G.bshake[b]=0.18;sparks(BX[b],BY-20+rnd(-20,20),4,PAL[side].glow);if(!G.sim&&!(G.pvbT&&G.pvbT[b]>G.time)){(G.pvbT||(G.pvbT=[0,0]))[b]=G.time+0.2;pvfx('impacts_metal-clang',BX[b]+rnd(-10,10),BY-20+rnd(-25,15))}snd('base',BX[b]);if(b===0)shake(1.5)}
 function dealHit(side,k,dmg,tgt,isA,x,y,src){
   const T=TYPES[k];if(isA)hitAnchor(side,k,dmg);
   if((T.fire||k==='met'&&!wfxOn('meteor_shower'))&&!G.sim)emberBurst(x,y-6,T.lob||k==='met'?10:5,50);
@@ -1268,14 +1268,14 @@ function attack(u,tgt,isA){
   else{if(!G.sim)snd(u.k==='nec'?'zap':'slash',u.x);dealHit(u.side,u.k,d,tgt,isA,tx,ty,u);if(!G.sim&&!dm)slashFx(u,isA?null:tgt,tx,ty)}
 }
 function champAbility(u,dir){
-  const T=u.T,x=u.x,y=u.y;if(!G.sim)pvfx('impacts_shockwave-ring',x,T.air?(GY[0]+GY[1])/2:y+1,{scale:3,z:T.air?(GY[0]+GY[1])/2:y+0.01});
+  const T=u.T,x=u.x,y=u.y;if(!G.sim)pvfx('impacts_shockwave-ring',x,T.air?(GY[0]+GY[1])/2:y+1,{z:T.air?(GY[0]+GY[1])/2:y+0.01});
   if(T.ability==='hellring'){for(const e of G.units)if(e.side!==u.side&&!e.dead&&Math.hypot(e.x-x,(e.y-y)*0.6)<90){hurt(u.side,'afd',45,e,u);e.burnT=3;e.burnSrc=u.side}
     if(!G.sim){for(const r of [40,70,95])G.fx.push({t:'ring',x,y,r,life:0.5,max:0.5,c:r>60?'#ff6a2a':'#ffd27a'});for(let i=0;i<24&&roomP();i++){const a=i/24*6.283;G.parts.push({x:x+Math.cos(a)*30,y:y+Math.sin(a)*10,vx:Math.cos(a)*120,vy:Math.sin(a)*40-20,g:0,life:0.5,max:0.5,c:i%2?FIRE:'#ffd27a',s:2.2,a:0.9})}}snd('explosion',x);shake(3);return}
   if(T.ability==='freeze'){for(const e of G.units)if(e.side!==u.side&&!e.dead&&!e.T.champ&&Math.hypot(e.x-x,(e.y-y)*0.6)<100){e.stunT=Math.max(e.stunT||0,1.5);e.frz=1;hurt(u.side,'fqn',20,e,u)}
     if(!G.sim){G.fx.push({t:'ring',x,y,r:100,life:0.5,max:0.5,c:'#bff4ff'});G.fx.push({t:'ring',x,y,r:60,life:0.4,max:0.4,c:'#ffffff'});for(let i=0;i<20&&roomP();i++)G.parts.push({x:x+rnd(-90,90),y:y-rnd(0,40),vx:rnd(-10,10),vy:-rnd(10,30),g:-5,life:0.9,max:0.9,c:i%2?'#bff4ff':'#ffffff',s:1.8,a:0.9})}snd('shield',x);return}
-  if(T.ability==='devour'){for(const e of G.units)if(e.side!==u.side&&!e.dead&&!e.T.air&&Math.abs(e.x-x)<120){if(!e.T.champ){e.x+=(x+dir*14-e.x)*0.6;e.y+=(y-e.y)*0.4;if(!G.sim)pvfx('smoke_dust-puff',e.x,e.y+1,{scale:1.2,z:e.y+0.01})}hurt(u.side,'dvr',40,e,u)}
+  if(T.ability==='devour'){for(const e of G.units)if(e.side!==u.side&&!e.dead&&!e.T.air&&Math.abs(e.x-x)<120){if(!e.T.champ){e.x+=(x+dir*14-e.x)*0.6;e.y+=(y-e.y)*0.4;if(!G.sim)pvfx('smoke_dust-puff',e.x,e.y+1,{z:e.y+0.01})}hurt(u.side,'dvr',40,e,u)}
     if(!G.sim){G.fx.push({t:'ring',x,y,r:120,life:0.45,max:0.45,c:'#b48cff'});G.fx.push({t:'ring',x,y,r:40,life:0.3,max:0.3,c:'#2a1046'});for(let i=0;i<18&&roomP();i++){const a=rnd(0,6.283),R=rnd(60,110);G.parts.push({x:x+Math.cos(a)*R,y:y-10+Math.sin(a)*R*0.4,vx:-Math.cos(a)*R*2,vy:-Math.sin(a)*R*0.8,g:0,life:0.45,max:0.45,c:'#b48cff',s:2,a:0.8})}}snd('emp',x);shake(3);return}
-  if(T.ability==='storm'){for(const e of G.units)if(e.side!==u.side&&!e.dead&&Math.abs(e.x-x)<80&&Math.abs(e.y-y)<60){hurt(u.side,'djc',50*(1+u.g),e,u);if(!e.T.champ){e.x+=dir*28;if(!G.sim&&!e.T.air)pvfx('smoke_dust-puff',e.x,e.y+1,{scale:1.2,z:e.y+0.01})}}
+  if(T.ability==='storm'){for(const e of G.units)if(e.side!==u.side&&!e.dead&&Math.abs(e.x-x)<80&&Math.abs(e.y-y)<60){hurt(u.side,'djc',50*(1+u.g),e,u);if(!e.T.champ){e.x+=dir*28;if(!G.sim&&!e.T.air)pvfx('smoke_dust-puff',e.x,e.y+1,{z:e.y+0.01})}}
     G.fx.push({t:'ring',x,y,r:80,life:0.6,max:0.6,c:'#f2d9a8'});G.fx.push({t:'ring',x,y,r:50,life:0.45,max:0.45,c:PAL[u.side].glow});puff(x,y-10,22,'#e2c391',120);shake(4);snd('explosion',x)}
   else if(T.ability==='root'){for(const e of G.units)if(e.side!==u.side&&!e.dead&&Math.abs(e.x-x)<80)hurt(u.side,'vec',45*(1+u.g),e,u);
     {let hn=0;for(const a of G.units)if(a.side===u.side&&!a.dead&&Math.abs(a.x-x)<100){a.hp=Math.min(a.max,a.hp+60);if(hn++<5)pvHeal(a,1)}}
@@ -1407,7 +1407,7 @@ function updUnit(u,dt){
       if(!G.sim){G.fx.push({t:'ring',x:ox,y:u.y,r:12,life:0.35,max:0.35,c:'#b48cff'});G.fx.push({t:'ring',x:u.x,y:u.y,r:14,life:0.35,max:0.35,c:'#b48cff'})}}}
   if(best){
     const d=dist(u,best),reach=Math.max(T.range+T.r+best.T.r,T.air||best.T.air?0:(bodyW(u)+bodyW(best))*0.5*0.9+T.range*0.5);
-    if(d<=reach){u.eng=1;if(!G.sim&&(u.k==='snp'||u.k==='rai')&&u.cd<=0.3&&u.cd>0&&u.lk!==best){u.lk=best;pvfx('telegraphs_lock-on-reticle',best.x,0,{follow:best,at:'body',dur:0.3,scale:1.4,z:depthOf(best)+0.02})}if(u.cd<=0)attack(u,best,false)}
+    if(d<=reach){u.eng=1;if(!G.sim&&(u.k==='snp'||u.k==='rai')&&u.cd<=0.3&&u.cd>0&&u.lk!==best){u.lk=best;pvfx('telegraphs_lock-on-reticle',best.x,0,{follow:best,at:'body',dur:0.3,z:depthOf(best)+0.02})}if(u.cd<=0)attack(u,best,false)}
     else if(T.air||!blockedAhead(u,Math.sign(best.x-u.x)||dir)||(sideStep(u,dt),false)){u.blk=0;const dx=best.x-u.x,dy=T.air||best.T.air?0:(best.y-u.y),L=Math.hypot(dx,dy)||1,s=spd*dt;u.x+=dx/L*s;u.y+=dy/L*s*0.35;u.moving=true}
   }else{
     if(Math.abs(u.x-eb)<=T.range+34){u.eng=1;if(u.cd<=0)attack(u,null,true);u.brT=(u.brT||0)+dt;if(u.brT>=3&&!u.breach){u.breach=1;hitAnchor(u.side,'breach',BREACH)}}   // breach
@@ -1436,7 +1436,7 @@ function update(dt){zArm();
   G.time+=dt;G.waveT-=dt;if(G.waveT<=0)nextWave();
   laneLists();for(const u of G.units)if(!u.dead)updUnit(u,dt);
   for(const s of [0,1]){let sp=0;for(const u of G.units)if(u.side===s)sp+=SUP[u.T.role];G.sup[s]=sp;G.relT[s]-=dt;
-    while(G.queue[s].length&&G.relT[s]<=0){const k=G.queue[s][0],c=SUP[TYPES[k].role];if(sp+c>CAP)break;G.queue[s].shift();const nu=mkUnit(s,k);G.units.push(nu);if(!G.sim&&!nu.T.air)pvfx('smoke_landing-dust',nu.x,nu.y+1,{scale:1.2,z:nu.y+0.01});sp+=c;G.sup[s]=sp;G.relT[s]=0.06}}
+    while(G.queue[s].length&&G.relT[s]<=0){const k=G.queue[s][0],c=SUP[TYPES[k].role];if(sp+c>CAP)break;G.queue[s].shift();const nu=mkUnit(s,k);G.units.push(nu);if(!G.sim&&!nu.T.air)pvfx('smoke_landing-dust',nu.x,nu.y+1,{z:nu.y+0.01});sp+=c;G.sup[s]=sp;G.relT[s]=0.06}}
   separate();
   for(const s of [0,1]){G.tcd[s]-=dt;if(G.tcd[s]>0)continue;let best=null,bd=TOWER.range;
     for(const e of G.units)if(e.side!==s&&!e.dead){const d=Math.abs(e.x-BX[s]);if(d<bd){bd=d;best=e}}
@@ -1607,36 +1607,47 @@ const LOWFX=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)')
 for(const k in PVFX_DATA){const D=PVFX_DATA[k];D.T=D.f.reduce((a,f)=>a+f[4],0);const im=new Image();im.onload=()=>{PVX[k]=im};im.src=D.d}
 const PV_DIVE=new Set(['lan','cav','rap','stg','bik','hnd','hhd','pnt']),PV_METAL=new Set(['sen','pal','jtk']),PV_ELEC=new Set(['coil','spk']);
 const PV_WR={demon:95,frost:105,void:115};
+// Pixel density: world px per sheet pixel. The game's art runs 0.25-0.6 (unit sheets 0.25-0.58, maps 0.42, towers 0.56),
+// so every effect is drawn inside that range at a size that suits its job. Effects that would need chunkier pixels to
+// cover their area, and every overlay on the (much finer) HTML UI, are switched off until they are redrawn larger:
+// their hooks stay, so a regenerated sheet only needs tools/pvfx.py and a removal from PV_OFF.
+const PV_K={'impacts_hit-spark':0.3,'impacts_crit-hit':0.35,'impacts_metal-clang':0.47,'impacts_magic-hit':0.5,'impacts_block-guard':0.46,'impacts_death-poof':0.5,
+  'telegraphs_lock-on-reticle':0.57,'smoke_landing-dust':0.42,'movement_skid-dust':0.55,'movement_footstep-puff':0.6,'smoke_dust-puff':0.39,
+  'holy_holy-heal':0.57,'holy_shield-bubble':0.6,'shadow_grave-rise':0.51,'shadow_soul-harvest':0.38,'status_stun-stars':0.51,
+  'ui_buff-arrow':0.45,'ui_debuff-arrow':0.45,'ui_level-up':0.5},PV_AMBK=0.45;
+const PV_OFF=new Set(['impacts_shockwave-ring','telegraphs_aoe-circle-warn','telegraphs_meteor-shadow','status_power-up-aura','nature_bloom-heal',
+  'status_burning-aura','status_frozen-chill','status_poisoned','status_slowed','status_electrified','status_blessed','status_haste','status_bleeding',
+  'ui_coin-pickup','ui_gem-pickup','ui_heal-plus']);   // ui_level-up stays for the in-battle ascension, off on the HTML UI
 // one frame of effect n at ms into its clip, pivot at (x,y); k = world px per sheet px
 function pvDraw(c,n,ms,x,y,k,a,rot,loop,fl){const D=PVFX_DATA[n],im=PVX[n];if(!im||a<=0)return;
   let m=loop?ms%D.T:Math.min(Math.max(0,ms),D.T-1),i=0;while(i<D.f.length-1&&m>=D.f[i][4]){m-=D.f[i][4];i++}
   const F=D.f[i];c.save();c.imageSmoothingEnabled=false;c.globalAlpha=a;c.translate(x,y);if(fl)c.scale(-1,1);if(rot)c.rotate(rot);
   c.drawImage(im,F[0],F[1],F[2],F[3],-D.p[0]*k,-D.p[1]*k,F[2]*k,F[3]*k);c.restore()}
-// pvfx(name, x, y, {scale (CSS px per sheet px, default 2), w (world width instead of scale), loop, life (s), dur (play the
+// pvfx(name, x, y, {w (world width; otherwise the density in PV_K), loop, life (s), dur (play the
 //   clip in this many s), follow: unit, at: 'feet'|'body'|'head', alpha, rot, flip, z, dl (delay)})
-function pvfx(n,x,y,o={}){const D=PVFX_DATA[n];if(!G||G.sim||!D||(G.pvn||0)>=PV_MAX)return null;
+function pvfx(n,x,y,o={}){const D=PVFX_DATA[n];if(!G||G.sim||!D||PV_OFF.has(n)||(G.pvn||0)>=PV_MAX)return null;
   const loop=o.loop!=null?!!o.loop:!!D.l&&!!o.life,life=o.life||o.dur||D.T/1000;
-  const f={t:'pv',n,x,y,life,max:life,sc:o.scale||2,w:o.w||0,loop,fol:o.follow||null,at:o.at||null,ox:o.ox||0,oy:o.oy||0,rot:o.rot||0,fl:!!o.flip,a:o.alpha==null?1:o.alpha,sp:o.dur?D.T/1000/o.dur:1};
+  const f={t:'pv',n,x,y,life,max:life,px:PV_K[n]||0.5,w:o.w||0,loop,fol:o.follow||null,at:o.at||null,ox:o.ox||0,oy:o.oy||0,rot:o.rot||0,fl:!!o.flip,a:o.alpha==null?1:o.alpha,sp:o.dur?D.T/1000/o.dur:1};
   if(o.z!=null)f.z=o.z;if(o.dl)f.dl=o.dl;G.pvn=(G.pvn||0)+1;G.fx.push(f);return f}
 function pvAt(u,at){return at==='head'?u.y-htOf(u)*(1+u.g*0.3)*(1+u.ev*0.09)-4:at==='body'?bodyY(u):u.T.air?u.y+6:u.y+1}
-function pvK(f){return f.w?f.w/PVFX_DATA[f.n].f[0][2]:f.sc/V.s}
+function pvK(f){return f.w?f.w/PVFX_DATA[f.n].f[0][2]:f.px}
 function drawPv(f){if(f.fol&&!f.fol.dead){f.x=f.fol.x+f.ox;f.y=pvAt(f.fol,f.at)+f.oy}
   const fade=f.loop?Math.min(1,f.life/0.15):1;pvDraw(ctx,f.n,(f.max-f.life)*1000*f.sp,f.x,f.y,pvK(f),f.a*fade,f.rot,f.loop,f.fl)}
 // a hit lands on unit e (from hurt): spark / crit / clang / magic, at most one every 0.12 s per unit
 function pvHit(k,e,src,T){if(!G||G.sim||e.pvT>G.time)return;e.pvT=G.time+0.12;const x=e.x+rnd(-3,3),y=bodyY(e)+rnd(-4,4);
-  if(PV_METAL.has(e.k))pvfx('impacts_metal-clang',x,y,{scale:1.5});
-  else if(src&&src.T.champ)pvfx('impacts_crit-hit',x,y,{scale:1.5});
-  else if(!T.proj&&src)pvfx('impacts_hit-spark',x,y,{scale:1.2,rot:rnd(0,6.283)});
-  else if(T.proj&&!T.lob&&!FXROW['hit_'+T.fac])pvfx('impacts_magic-hit',x,y,{scale:1.4})}   // casters whose faction has no drawn impact
+  if(PV_METAL.has(e.k))pvfx('impacts_metal-clang',x,y);
+  else if(src&&src.T.champ)pvfx('impacts_crit-hit',x,y);
+  else if(!T.proj&&src)pvfx('impacts_hit-spark',x,y,{rot:rnd(0,6.283)});
+  else if(T.proj&&!T.lob&&!FXROW['hit_'+T.fac])pvfx('impacts_magic-hit',x,y)}   // casters whose faction has no drawn impact
 function pvHeal(a,nature){if(!G||G.sim||a.hlT>G.time)return;a.hlT=G.time+0.6;pvfx(nature?'nature_bloom-heal':'holy_holy-heal',a.x,0,{follow:a,scale:1.3,z:depthOf(a)+0.01})}
-function pvSoul(u){if(!G||G.sim||u.slT>G.time)return;u.slT=G.time+0.7;pvfx('shadow_soul-harvest',u.x,0,{follow:u,at:'body',scale:1,z:depthOf(u)+0.01})}
+function pvSoul(u){if(!G||G.sim||u.slT>G.time)return;u.slT=G.time+0.7;pvfx('shadow_soul-harvest',u.x,0,{follow:u,at:'body',z:depthOf(u)+0.01})}
 // dust from moving units: divers skid when a charge stops; tanks and champions puff a footstep every stride
 function pvMove(u,was,dt){const T=u.T;if(G.sim||T.air)return;const dir=u.side?-1:1;
-  if(PV_DIVE.has(u.k)&&was&&!u.moving&&!(u.skT>G.time)){u.skT=G.time+1.2;pvfx('movement_skid-dust',u.x-dir*4,u.y+1,{scale:1.3,loop:false,flip:u.side===1,z:u.y+0.01})}
-  if((T.role==='tank'||T.champ)&&u.moving){u.stp=(u.stp||0)+T.speed*dt;if(u.stp>=(T.champ?26:20)){u.stp=0;pvfx('movement_footstep-puff',u.x-dir*5,u.y+1,{scale:1.3,alpha:0.45,flip:u.side===1,z:u.y-0.01})}}}
+  if(PV_DIVE.has(u.k)&&was&&!u.moving&&!(u.skT>G.time)){u.skT=G.time+1.2;pvfx('movement_skid-dust',u.x-dir*4,u.y+1,{loop:false,flip:u.side===1,z:u.y+0.01})}
+  if((T.role==='tank'||T.champ)&&u.moving){u.stp=(u.stp||0)+T.speed*dt;if(u.stp>=(T.champ?26:20)){u.stp=0;pvfx('movement_footstep-puff',u.x-dir*5,u.y+1,{alpha:0.45,flip:u.side===1,z:u.y-0.01})}}}
 // status auras, drawn from the unit's state each frame (back: under the body; front: over it), plus a buff / debuff
 // arrow the moment one is applied
-function unitPv(u,t,back){if(!G||G.sim||(G._pvb|0)<=0)return;const T=u.T,h=htOf(u),sz=Math.max(0.7,Math.min(1.3,Math.sqrt(h/40))),k=1.5*sz/V.s,ms=(t+u.ph)*1000,feet=pvAt(u,'feet'),fl=u.side===1;
+function unitPv(u,t,back){if(!G||G.sim||(G._pvb|0)<=0)return;const T=u.T,h=htOf(u),ms=(t+u.ph)*1000,feet=pvAt(u,'feet'),fl=u.side===1;
   const slow=!u.frz&&(u.supT>0||u.chillT>0),stun=u.stunT>0,el=u.elT>G.time,buff=u.buffT>0||rage(u);
   const L=[];
   if(back){if(u.buffT>0)L.push(['status_blessed',feet,1]);if(rage(u))L.push(['status_haste',feet,1]);if(slow)L.push(['status_slowed',feet,1])}
@@ -1644,22 +1655,22 @@ function unitPv(u,t,back){if(!G||G.sim||(G._pvb|0)<=0)return;const T=u.T,h=htOf(
     if(u.burnT>0)L.push(['status_burning-aura',feet,1]);if(u.acidS>0)L.push(['status_poisoned',feet,1]);if(el)L.push(['status_electrified',feet,1]);
     if((u.tsh||0)>1||u.rpT>G.time&&u.sh>1)L.push(['holy_shield-bubble',feet,1]);
     const bm=buff?1:0,dm=(u.burnT>0||u.acidS>0||stun||slow||el)?1:0;   // newly applied (not every frame of a lasting one)
-    if(bm&&!u._pb&&!(u.baT>G.time)){u.baT=G.time+1.5;pvfx('ui_buff-arrow',u.x,0,{follow:u,at:'head',scale:1})}
-    if(dm&&!u._pd&&!(u.daT>G.time)){u.daT=G.time+1.5;pvfx('ui_debuff-arrow',u.x,0,{follow:u,at:'head',scale:1})}
+    if(bm&&!u._pb&&!(u.baT>G.time)){u.baT=G.time+1.5;pvfx('ui_buff-arrow',u.x,0,{follow:u,at:'head'})}
+    if(dm&&!u._pd&&!(u.daT>G.time)){u.daT=G.time+1.5;pvfx('ui_debuff-arrow',u.x,0,{follow:u,at:'head'})}
     u._pb=bm;u._pd=dm}
-  for(const [n,y,s] of L){if(G._pvb<=0)return;G._pvb--;pvDraw(ctx,n,ms,u.x,y,k*s,0.9,0,1,fl&&n==='status_haste')}}
+  for(const [n,y] of L){if(PV_OFF.has(n))continue;if(G._pvb<=0)return;G._pvb--;pvDraw(ctx,n,ms,u.x,y,PV_K[n]||0.5,0.9,0,1,fl&&n==='status_haste')}}
 // map ambience: a few looping copies across the screen, low opacity, drifting with the camera
-// [effect, copies (0 = tile the screen from y0 down), scale, alpha, y (fraction of the screen height)]
+// [effect, copies (0 = tile the screen from y0 down), (unused), alpha, y (fraction of the screen height)]; drawn at PV_AMBK
 const PV_AMB={dunes:[['ambient_sandstorm',0,3,0.2,0.3]],volcano:[['ambient_rising-embers',5,2.5,0.5,0.78]],bridge:[['ambient_magic-motes',5,2.5,0.45,0.5]],
   frost:[['ambient_snowfall',0,3,0.45,0]],verdant:[['ambient_falling-leaves',0,3,0.45,0],['ambient_fireflies',4,2.5,0.5,0.72]]};
 function drawAmbience(t){if(!G||G.sim||LOWFX)return;const A=PV_AMB[G.map];if(!A)return;const {w,h,dpr}=V;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
-  for(const [n,c,sc,a,yf] of A){const D=PVFX_DATA[n],W=D.f[0][2]*sc,span=w+W;
+  for(const [n,c,,a,yf] of A){if(PV_OFF.has(n))continue;const D=PVFX_DATA[n],sc=PV_AMBK*V.s,W=D.f[0][2]*sc,span=w+W;
     if(!c){const Hh=D.f[0][3]*sc,ox=-((cam.x*V.s*0.35)%W+W)%W;for(let y=h*yf;y<h;y+=Hh)for(let x=ox;x<w;x+=W)pvDraw(ctx,n,t*1000,x+D.p[0]*sc,y+D.p[1]*sc,sc,a,0,1);continue}
     for(let i=0;i<c;i++){const x=((i+0.5)*span/c-cam.x*V.s*0.35)%span,xx=(x<0?x+span:x)-W/2,y=h*yf+((i*37)%3-1)*h*0.08;
       pvDraw(ctx,n,t*1000+i*D.T/c,xx,y,sc,a,0,1,i%2===1)}}
   ctx.restore()}
 // effects on the HTML UI (gold counter, Forge, upgrade button, gem reward): a small pixel canvas laid over the element
-function pvEl(n,el,o={}){const D=PVFX_DATA[n];if(!D||!el||LAB)return;const r=el.getBoundingClientRect();if(!r.width)return;
+function pvEl(n,el,o={}){const D=PVFX_DATA[n];if(!D||!el||LAB||PV_OFF.has(n)||n==='ui_level-up')return;const r=el.getBoundingClientRect();if(!r.width)return;
   const sc=o.scale||2,F=D.f[0],c=document.createElement('canvas'),dpr=window.devicePixelRatio||1;c.width=F[2]*sc*dpr;c.height=F[3]*sc*dpr;
   c.style.cssText=`position:fixed;pointer-events:none;z-index:9999;width:${F[2]*sc}px;height:${F[3]*sc}px;left:${r.left+r.width*(o.fx??0.5)-D.p[0]*sc}px;top:${r.top+r.height*(o.fy??0.5)-D.p[1]*sc}px`;
   document.body.appendChild(c);const g=c.getContext('2d'),t0=performance.now();
@@ -1680,7 +1691,7 @@ function drawTowerArt(c,k,st,side){const im=TWI[k],D=TOWER_DATA[k];if(!im||!D)re
     c.drawImage(im,f*F,st*F,F,F,-128*s,-D.bot[st]*s+4,256*s,256*s);return true}
   c.drawImage(im,q*256,r*256,256,256,-128*s,-D.bot[st]*s+4,256*s,256*s);return true}
 // a tower dropping to a worse state: debris bursts over the tower and a short shake
-function towerBreak(side,st){if(G.sim)return;if(st===3){(G.tbT||(G.tbT=[0,0]))[side]=G.time;pvfx('impacts_shockwave-ring',BX[side],BASEY()+2,{scale:4})}const k=G.fac[side],D=TOWER_DATA[k],s=D?towerScale(k):0.55,h=D?(D.bot[st-1]-D.top[st-1])*s:120,dir=side?-1:1;
+function towerBreak(side,st){if(G.sim)return;if(st===3){(G.tbT||(G.tbT=[0,0]))[side]=G.time;pvfx('impacts_shockwave-ring',BX[side],BASEY()+2)}const k=G.fac[side],D=TOWER_DATA[k],s=D?towerScale(k):0.55,h=D?(D.bot[st-1]-D.top[st-1])*s:120,dir=side?-1:1;
   for(let i=0;i<3;i++)sfx('debris',BX[side]+dir*rnd(-22,22),BASEY()-h*(0.15+i*0.3),h*rnd(0.45,0.6),Math.random()<0.5,i*0.08);
   G.bshake[side]=0.6;shake(2.5);snd('explosion_big',BX[side])}
 const BASEI={};for(const k in BASE_SRC){const im=new Image();im.onload=()=>{BASEI[k]=im};im.src=BASE_SRC[k]}

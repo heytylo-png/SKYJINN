@@ -357,7 +357,7 @@ Every faction power keeps its short screen flash; the old vector drawings, runes
 ## Pixel effects (PVFX)
 41 pixel effects live in `art/pvfx/fx/<family>_<effect>/`, each a `sprite-sheet.png` plus a `manifest.json` with every frame's sheet rect, duration in ms, pivot and loop mode. `python3 tools/pvfx.py` embeds every sheet as lossless WebP, with a compact frame table (`[x, y, w, h, ms]` per frame, plus the pivot and a loop flag), as `PVFX_DATA`. Frames play at their exact rects and durations, anchored at the pivot, with image smoothing off.
 
-`pvfx(name, x, y, {scale, loop, follow: unit})` starts a one-shot effect. The default scale is 2 CSS px per sheet pixel, and AoE markers are drawn at 3× or sized to the wish radius. One-shots are depth-sorted with the other effects, with at most 60 live at once. Status auras are drawn from each unit's state for as long as the status lasts:
+`pvfx(name, x, y, {loop, follow: unit})` starts a one-shot effect. Effects are drawn at a fixed pixel density that matches the game art (`PV_K`, 0.3–0.6 world px per pixel). One-shots are depth-sorted with the other effects, with at most 60 live at once. Effects that don't match the art at a useful size are switched off in `PV_OFF` until they are redrawn; the sizes needed are in `art/pvfx/REGENERATE.md`. Status auras are drawn from each unit's state for as long as the status lasts, and only stun stars and the shield bubble are on for now:
 
 | Status | Effect |
 |---|---|
