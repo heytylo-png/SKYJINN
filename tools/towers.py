@@ -45,6 +45,15 @@ def main():
                 if F != CELL: cell = np.asarray(Image.fromarray(cell).resize((CELL, CELL), Image.LANCZOS))
                 ys = np.nonzero((cell[..., 3] > 40).any(1))[0]
                 bot.append(int(ys.max()) if len(ys) else CELL - 4); top.append(int(ys.min()) if len(ys) else CELL // 2)
+            # shot origin: the intact structure's top (median over row 1) for the three live states; damage rows add smoke
+            # and flames above the tower, not height
+            t0 = []
+            for c in range(n[0]):
+                cell = a[0:F, c * F:(c + 1) * F]
+                if F != CELL: cell = np.asarray(Image.fromarray(cell).resize((CELL, CELL), Image.LANCZOS))
+                ys = np.nonzero((cell[..., 3] > 40).any(1))[0]
+                if len(ys): t0.append(int(ys.min()))
+            if t0: top[:3] = [int(np.median(t0))] * 3
             extra = dict(F=F, n=n)
         b = io.BytesIO(); im.save(b, 'WEBP', quality=86, alpha_quality=95, method=6)
         out[fac] = dict(d='data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode(), top=top, bot=bot, **extra)
