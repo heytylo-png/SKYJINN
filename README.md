@@ -357,6 +357,7 @@ Drawn projectiles come from `art/projectiles/proj_<sheet>.png`: five 256×256 sh
 | `shield_dome` | Shield Dome (all factions) | a 20% teal ellipse on the ground behind units |
 | `meteor_shower` | Dragon Meteor Shower | the sheet draws the meteors and impacts; the meteors still hit as before |
 | `plague_of_bones` | Undead Plague of Bones | the 6 skeletons rise one by one during the loop frames |
+| `black_hole` | Starless Black Hole | its own layout: 5×3 frames of 256 px, centred on the core at (128,128) (`GRID` in `tools/wishfx.py`). Drawn at the pull point, above the ground and below units, scaled so the disk spans 2× the pull radius (about 230 world px). Row 1 opens over the first 0.5 s, row 2 loops at 8 fps until the burst, and row 3 (collapse and shockwave) plays at 10 fps from the burst, outliving the zone, with a light shake on the shockwave. The old gradient stays as the fallback until the sheet decodes. |
 
 Every faction power keeps its short screen flash; the old vector drawings, runes and rings are no longer drawn.
 

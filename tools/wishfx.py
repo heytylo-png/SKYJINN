@@ -11,12 +11,24 @@ import numpy as np
 from PIL import Image
 
 SRC, HTML, CELL = 'art/wish_fx', 'index.html', 256
+# Grid sheets drawn around a centre instead of standing on the ground: name -> (columns, rows). The tool records the
+# grid, the centre (cx, cy) and the width of the drawn disk on row 2 (disk), so the game can scale it to the area.
+#   black_hole: row 1 open (once), row 2 hold (loop), row 3 collapse + shockwave (once), centred on the core at (128, 128)
+GRID = {'black_hole': (5, 3)}
 
 def main():
     out = {}
     for f in sorted(glob.glob(os.path.join(SRC, 'wish_fx_*.png'))):
         name = re.match(r'wish_fx_(\w+)\.png', os.path.basename(f)).group(1)
         im = Image.open(f).convert('RGBA'); a = np.asarray(im)[..., 3] > 40
+        if name in GRID:
+            C, R = GRID[name]; w = []
+            for c in range(C):
+                xs = np.nonzero(a[CELL:2 * CELL, c * CELL:(c + 1) * CELL].any(0))[0]
+                if len(xs): w.append(int(xs.max() - xs.min() + 1))
+            b = io.BytesIO(); im.save(b, 'WEBP', quality=88, alpha_quality=100, method=6)
+            out[name] = dict(d='data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode(), grid=[C, R], cx=CELL // 2, cy=CELL // 2, disk=int(np.median(w)))
+            print('%-16s grid %dx%d, disk %d px  %d KB' % (name, C, R, out[name]['disk'], len(b.getvalue()) // 1024)); continue
         xs0, xs1, ys1 = [], [], []
         for i in range(4, 12):                     # the loop frames define the effect's footprint
             r, c = divmod(i, 4); cell = a[r * CELL:(r + 1) * CELL, c * CELL:(c + 1) * CELL]
