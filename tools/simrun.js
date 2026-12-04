@@ -9,4 +9,4 @@ const jobs=[];for(let r=0;r<reps;r++)for(const a of F)for(const b of F)if(a!==b)
      const r=await p.evaluate(B=>B.map(([a,b,m,d])=>{const x=window.__sky.sim(a,d,true,b,m);return {a,b,m,d,win:x.win,why:x.why,t:x.t,an:x.a.map(v=>Math.round(v)),w:x.w}}),batch);res.push(...r);
      fs.writeFileSync(outF,JSON.stringify(res));if(res.length%60<6)process.stderr.write(res.length+'/'+jobs.length+' '+((Date.now()-t0)/1000|0)+'s\n')}
    await br.close()};
- await Promise.all([worker(),worker(),worker(),worker()]);fs.writeFileSync(outF,JSON.stringify(res));console.log('done',res.length,((Date.now()-t0)/1000|0)+'s')})();
+ await Promise.all(Array.from({length:+process.env.WORKERS||4},worker));fs.writeFileSync(outF,JSON.stringify(res));console.log('done',res.length,((Date.now()-t0)/1000|0)+'s')})();
