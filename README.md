@@ -105,9 +105,9 @@ Store pages and installability:
   - teal wisps for Plague of Bones
   - teal sparkles on the Shield Dome, which stays a single centred copy
 
-**Airstrike and Meteor Shower** no longer loop their sheets over the area. The bomb and the meteor are cut out of their sheets and fall for real. Each impact plays the sheet's ground explosion once, on landing, which is also when the damage happens.
-- **Airstrike:** a Gyrocopter bomber flies in from off-screen just under the HUD. It drops a bomb every 26 world px while over the target, leading for the forward carry. Each bomb arcs down to a random lane depth, then blasts within 30 px.
-- **Meteor Shower:** meteors start high above the view, 150 px back, and fly in at 250 px/s. A pulsing orange glow marks each landing spot until the meteor hits.
+**Airstrike and Meteor Shower** use their own 4-frame sprite sheets in `art/wish_fx/drops/`: `goblin_bomber.png` (300×210 frames, faces right) and `meteor.png` (306×346 frames, falls toward the bottom-right). `python3 tools/wishdrops.py` embeds them as `DROP_DATA` and measures the meteor's rock and its drawn flight angle. Both play at 12 fps.
+- **Airstrike:** the bomber (`BOMBER_S` 0.28×) crosses the whole screen high up, from off-screen to off-screen, mirrored when it flies left. It drops bombs over the target that arc down and blast where they land.
+- **Meteor Shower:** each meteor (`METEOR_S` 0.22×) spawns above the top of the screen and flies diagonally to its ground target, along the art's own angle (mirrored for the enemy). A glow marks each landing spot.
 
 **Readability.**
 - Every unit sprite has a 1px dark outline: a cached silhouette of its sheet, drawn 1 screen px out in four directions.
@@ -195,7 +195,7 @@ Art import: `python3 tools/import_factions.py <unzipped packs>` copies the drops
   lightning breath (`frost_sht_t4`) with three lightning beams (`HYD_EVERY`, visual only). Mouth points are `HYD_M`.
 - Still borrowed: the Starless emblem (the Undead emblem, recoloured violet) and its wish icon (an emoji) until they arrive.
 
-Balance (`FACMOD`, checked with `tools/simrun.js` after the art and wish swap): 1,320 AI-vs-AI matches; every faction wins 45.4–55.4%; average match length 4.65 min; 84% end by base destruction.
+Balance (`FACMOD`, tuned with `tools/balance.py` on the 11 factions): 11,832 AI-vs-AI matches pooled over three runs; every faction wins 47.4–52.3% (Everwinter 47.4, Starless 48.2, Automatons 48.6, Djinn 49.0, Goblins 49.6, Mutants 49.7, Dragons 50.0, Fallen Host 51.5, Knights 51.7, Verdant 51.8, Undead 52.3); average match length 4.7 min. Single 8-rep runs swing about ±2 points per faction, so smaller gaps are noise.
 
 ## Layout
 - `index.html` — the full game
@@ -339,6 +339,68 @@ Drawn projectiles come from `art/projectiles/proj_<sheet>.png`: five 256×256 sh
 - **Unchanged**: Goblin guns (Grunt Squad, Sniper, Flak Truck, Junk Tank, the Warboss's gatling) keep their tracer lines. Vine Lasher, Mothwing and Gryphon Rider shots keep their drawn shapes.
 - **Mapping**: `PROJ_SPR` in `index.html` maps each unit to its sheet and row.
 
+## Polish pass
+All these screens use the pixel UI kit.
+
+**Tutorial.** The first ⚔ PLAY starts a short guided match as the Djinn on Easy. It covers buying a unit, holding its card to upgrade it, buying income and casting a wish.
+- **Skip** on the coach panel ends the guide; the match carries on as a normal game.
+- It is shown once (`skyjinn-tut` in localStorage) and can be replayed from Settings.
+
+**Juice** (`HITSTOP`, `DNUM_MIN`, `SLOWMO`, `ZOOM`):
+- **Hit-stop:** a 60 ms freeze on champion hits and on base hits of 25+ damage, at most once every 0.45 s.
+- **Damage numbers:** every hit over 40 floats a number. They can be turned off in Settings.
+- **Coin pops:** a coin and `+N` jump from each enemy your units kill.
+- **Final base kill:** 1.5 s of 0.3× slow motion while the camera zooms 1.6× onto the falling base, then the end screen.
+
+**End screen.** Shows kills, units lost, gold earned and damage to base, plus the MVP: the unit type that dealt the most damage, with its sprite.
+- Buttons: Rematch, Campaign and Menu, plus Next stage ▶ after a campaign win, which opens that stage's briefing.
+
+**Campaign world map.** Each faction has a winding path of 6 stage nodes over the world art. The travelled part is gold, the next stage pulses and the boss stage wears a crown.
+- Tapping a stage opens its briefing: a 2-line story intro (`STORY`, written for all 11 factions), the opponent, the map and the stars so far.
+
+**Settings** (`skyjinn-settings`):
+- music and SFX volume sliders
+- game speed: 1×, 1.5× or 2×
+- damage numbers on or off
+- fullscreen
+- replay tutorial
+- reset progress, behind a confirm dialog. It clears stars, crowns, unlocks, tints, gems and Forge upgrades, and keeps settings.
+
+The pause menu also opens Settings, without the tutorial and reset buttons.
+
+**Progression** (`skyjinn-meta`):
+- **Crowns:** 1 per campaign ★, plus 5 for conquering a faction's campaign.
+- **Factions:** Djinn, Verdant, Mutants and Knights start unlocked. The other seven cost 12 crowns each. A faction with campaign progress stays unlocked.
+- **Unit tints:** Frost, Ember, Venom, Royal, Gilded and Shadow cost 4–10 crowns. They are baked into the player's sheets and icons (`TINTS`), and AI vs AI ignores them.
+
+## Per-unit attack sheets
+`art/attacks/atk_<faction>_<unit>.png` are 768×576 sheets: 3 rows of 4 frames, 192 px cells. `attacks.json` gives each file's unit key and kind. `python3 tools/attacks.py` embeds them as `ATK_DATA`.
+- **Projectile units:**
+  - Row 1 is the muzzle flash (16 fps, left-middle on the muzzle, turned to the shot).
+  - Row 2 is the bolt in flight (12 fps loop, the head on the projectile).
+  - Row 3 is the impact (14 fps, centred on the target's body).
+  - The Choir Archon, Rimewitch, Aurora Serpent, Winter Matriarch and Gryphon Rider impacts are ground eruptions at the target's feet.
+  - The Gyrocopter, Warboss and Flak Truck scatter 2–3 impacts.
+  - A cell is 40 world px.
+- **Beam units** (Arc Gunner, Drone Swarm, Aero Drone, Rail Cannon):
+  - The flare, a strip tiled to the target's body (26 px, the Rail Cannon's 40) and the impact show for 0.25 s (the Rail Cannon's 0.4 s).
+  - The bolt stays hidden, so damage lands exactly when it did.
+- **Coverage:** every listed unit has its sheet, including the Void Grasper, and the Vine Lasher uses the `_alt` sheet from tier 3. The Mothwing and Interceptor have no sheet yet.
+
+## Beams and weapon shots
+**Beams** (`tools/beams.py`, `art/beams/src/`): spirit for the Sparkcaster, Storm Coil, Wraith and Lich King, and holy for the Sun Trebuchet from tier 2 and the Knights' tower shots.
+- **Drawing:** the start burst sits on the muzzle, the middle is tiled to the target's front edge at body-centre height, and the beam-end impact is drawn over the target along the beam. The impact plays frame 1 on contact, loops frames 2–3, then plays frame 4.
+- **Area beams:** the Trebuchet and the tower also get the ground eruption.
+- **Hit reaction:** a beam flashes its target for 2 frames and knocks it back 2 px. The bolt stays hidden, so damage timing is unchanged.
+- **Spirit sheet:** it is derived from the electric beam sheet (blue turned to teal), since no spirit beam sheet was drawn.
+
+**Weapon shots** (`tools/shots.py`, `art/shots/src/`):
+- flame jets on Kobold and Raptor hits
+- a handgun flash on the Dirt Bike Raider
+- `flames_pulse` for the Ancient Wyrm's breath
+- plasma bolts and bursts for the Interceptor
+- the Rail Cannon's charge-up at its muzzle just before it fires
+
 ## Faction power effects
 `art/wish_fx/wish_fx_<name>.png`: 1024×1024, a 4×4 grid of 256×256 frames read left to right, top to bottom. `python3 tools/wishfx.py` embeds them as `WFX_DATA`, along with each sheet's drawn width and base line measured from its loop frames.
 
@@ -383,13 +445,19 @@ Hits, deaths, champion abilities, wish telegraphs, dust, heals, lifesteal, skele
 Effects: PVFX Foundry (CC0). See `art/pvfx/LICENSE_PVFX_CC0.txt`.
 
 ## Faction towers
-Each side's Sky Anchor is drawn from `art/towers/src/tower_<faction>.png` (512×512, a 2×2 grid of 256×256 states, base bottom-centre). `python3 tools/towers.py` measures each state's base line and the top of the structure (ignoring the painted smoke), then embeds them in `index.html` as `TOWER_DATA`.
+Each side's Sky Anchor is drawn from `art/towers/src/tower_<faction>.png`. `python3 tools/towers.py` measures each state's base line and the top of the structure, and embeds the sheets in `index.html` as `TOWER_DATA`.
 
-- **State by base HP**: top-left above 66%, top-right 33–66%, bottom-left 1–33%, bottom-right at 0 (destroyed).
-- **Breaking**: when a tower drops to a worse state, three `debris` bursts (`fx_explosions` row 2) play over it, and the tower and screen shake briefly (`towerBreak`).
-- **Drawing**: the enemy tower is mirrored. All towers share one scale (`TOWER_H`, 138 world px for full-height art), so they keep their drawn proportions.
-- **Shots**: the tower's shot starts just below the top of its current state's art (`towerShotY`).
-- **End screen**: shows both towers in their final state, so the loser's is rubble.
+- **Animated towers** (every faction except the Everwinter Court): 4 rows of square frames, for example 1280×1024 = 5×4 frames of 256 px, all on one baseline. `F` (frame size) and `n` (frames per row) tell the game how to read them.
+  - Row 1 is idle (above 66% HP), row 2 damaged (33–66%) and row 3 burning (below 33%). Each loops.
+  - Row 4 plays the collapse once when the base falls, then holds the rubble.
+  - For the three live states the shot origin is the intact structure's top (the median of row 1), since damage adds smoke and flames above the tower, not height.
+- **Everwinter Court:** a 2×2 sheet of four HP states (top-left above 66%, top-right 33–66%, bottom-left 1–33%, bottom-right destroyed).
+- **Size:** `TOWER_SIZE` multiplies the shared scale (`TOWER_H`) per faction: demon 0.85, frost 0.85, void 0.8, all others 1. The newer towers are drawn a little smaller so they look less pixelated.
+  - It applies through `towerScale` to drawing, the shot origin and the break debris.
+  - It also applies to the point beams and attack effects aim at, and to the final-kill debris and zoom.
+- **Breaking:** when a tower drops to a worse state, debris bursts play over it, and the tower and screen shake briefly (`towerBreak`).
+- **Drawing:** the enemy tower is mirrored.
+- **End screen:** shows both towers in their final state.
 
 ## Match end
 A match lasts 6 minutes. The last minute is overtime (`OVERTIME` in `index.html`): the home-defence bonus is off and bases take double damage. If both bases still have the same HP at the time limit, the side whose front line has pushed further wins, then the side with more kills; only then is it a draw. A campaign win decided this way earns 1 star.

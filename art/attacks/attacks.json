@@ -1,0 +1,142 @@
+[
+ {
+  "file": "atk_goblin_grunt_squad.png",
+  "faction": "goblin",
+  "unit": "grunt_squad",
+  "key": "grt",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_goblin_junk_tank.png",
+  "faction": "goblin",
+  "unit": "junk_tank",
+  "key": "jtk",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_goblin_sniper.png",
+  "faction": "goblin",
+  "unit": "sniper",
+  "key": "snp",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_demon_choir_archon.png",
+  "faction": "demon",
+  "unit": "choir_archon",
+  "key": "hcs",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_demon_burning_herald.png",
+  "faction": "demon",
+  "unit": "burning_herald",
+  "key": "wfn",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_goblin_gyrocopter.png",
+  "faction": "goblin",
+  "unit": "gyrocopter",
+  "key": "gyr",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_demon_chainwarden.png",
+  "faction": "demon",
+  "unit": "chainwarden",
+  "key": "bsp",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_goblin_flak_truck.png",
+  "faction": "goblin",
+  "unit": "flak_truck",
+  "key": "flk",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_frost_rimewitch.png",
+  "faction": "frost",
+  "unit": "rimewitch",
+  "key": "far",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_frost_aurora_serpent.png",
+  "faction": "frost",
+  "unit": "aurora_serpent",
+  "key": "fow",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_goblin_warboss_mega_mech.png",
+  "faction": "goblin",
+  "unit": "warboss_mega_mech",
+  "key": "gbc",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_frost_winter_matriarch.png",
+  "faction": "frost",
+  "unit": "winter_matriarch",
+  "key": "fqn",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_void_grasper.png",
+  "faction": "void",
+  "unit": "grasper",
+  "key": "tmw",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_knight_gryphon_rider.png",
+  "faction": "knight",
+  "unit": "gryphon_rider",
+  "key": "gry",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_verdant_vine_lasher.png",
+  "faction": "verdant",
+  "unit": "vine_lasher",
+  "key": "vin",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_verdant_vine_lasher_alt.png",
+  "faction": "verdant",
+  "unit": "vine_lasher_alt",
+  "key": "vin",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_auto_arc_gunner.png",
+  "faction": "auto",
+  "unit": "arc_gunner",
+  "key": "arc",
+  "kind": "beam"
+ },
+ {
+  "file": "atk_auto_drone_swarm.png",
+  "faction": "auto",
+  "unit": "drone_swarm",
+  "key": "drn",
+  "kind": "beam"
+ },
+ {
+  "file": "atk_auto_aero_drone.png",
+  "faction": "auto",
+  "unit": "aero_drone",
+  "key": "aer",
+  "kind": "beam"
+ },
+ {
+  "file": "atk_auto_rail_cannon.png",
+  "faction": "auto",
+  "unit": "rail_cannon",
+  "key": "rai",
+  "kind": "beam"
+ }
+]
