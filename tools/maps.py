@@ -11,8 +11,9 @@ SRC, HTML, LAYERS = 'art/maps/layers', 'index.html', ('sky', 'mid', 'ground')
 
 def b64(im, lossless):
     b = io.BytesIO()
-    if lossless: im.save(b, 'WEBP', lossless=True, method=6)          # crisp pixel edges on the layers units stand on
-    else: im.save(b, 'WEBP', quality=94, method=6)                    # the distant sky: lossy is invisible there
+    # mid and ground stay lossless: at q82 (even q95) the crisp pixel edges units stand on visibly soften
+    if lossless: im.save(b, 'WEBP', lossless=True, method=6)
+    else: im.save(b, 'WEBP', quality=82, method=6)                    # the distant sky: lossy q82 is invisible there
     return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode(), len(b.getvalue())
 
 def main():

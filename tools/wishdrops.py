@@ -58,7 +58,7 @@ def main():
     out = {}
     for key, fn in SHEETS.items():
         im = clean(Image.open(os.path.join(SRC, fn))); o = measure(im, 4, ANCHOR.get(key))
-        b = io.BytesIO(); im.save(b, 'WEBP', lossless=True, method=6)
+        b = io.BytesIO(); im.save(b, 'WEBP', quality=82, alpha_quality=90, method=6)   # lossy: keeps the game file small
         o['d'] = 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode(); out[key] = o
         print('%-7s %d frames %dx%d  anchor %s,%s%s  %d KB' % (key, o['n'], o['fw'], o['fh'], o['ax'], o['ay'],
               '  angle %.1f deg' % math.degrees(o['ang']) if 'ang' in o else '', len(b.getvalue()) // 1024))

@@ -86,12 +86,12 @@ def main():
     for f in sorted(g for g in glob.glob(os.path.join(SRC, 'beam_*.png')) if '_impact_' not in g and re.match(r'beam_(\w+)\.png', os.path.basename(g)).group(1) in USE):
         name = re.match(r'beam_(\w+)\.png', os.path.basename(f)).group(1); a = clean(f); e = measure(a)
         im = Image.fromarray(a, 'RGBA'); im = im.resize((round(im.width * K), round(im.height * K)), Image.LANCZOS)
-        b = io.BytesIO(); im.save(b, 'WEBP', quality=90, alpha_quality=100, method=6)
+        b = io.BytesIO(); im.save(b, 'WEBP', quality=82, alpha_quality=90, method=6)
         out[name] = dict(d='data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode(), k=K, **e)
         ip = os.path.join(SRC, 'beam_impact_%s.png' % name)
         if os.path.exists(ip):
             ia, ie = impact(ip); ii = Image.fromarray(ia, 'RGBA'); ii = ii.resize((round(ii.width * K), round(ii.height * K)), Image.LANCZOS)
-            bb = io.BytesIO(); ii.save(bb, 'WEBP', quality=90, alpha_quality=100, method=6)
+            bb = io.BytesIO(); ii.save(bb, 'WEBP', quality=82, alpha_quality=90, method=6)
             out[name]['imp'] = dict(d='data:image/webp;base64,' + base64.b64encode(bb.getvalue()).decode(), **ie); print('  + impact', ie['c'], 'band', ie['b'], 'vs', e['mb'])
         print('%-9s origin %s  tile x %d-%d y %.0f  impact %s  %d KB' % (name, [round(v) for v in e['o']], e['m'][0], e['m'][1], e['m'][2], [round(v) for v in e['i']], len(b.getvalue()) // 1024))
     s = open(HTML).read(); js = 'const BEAM_DATA=' + json.dumps(out, separators=(',', ':')) + ';\n'
