@@ -9,7 +9,8 @@
 #                 row 3 the impact (14 fps, cell centre on the contact point, or bottom-centre on the target's feet for
 #                 ground eruptions)
 #   kind "beam":  row 1 muzzle flare, row 2 a seamless middle tiled from the muzzle to the target, row 3 the impact with
-#                 the beam entering from the left (contact point at x = 96 of the cell)
+#                 the beam entering from the left (contact point at x = 96 of the cell). The tool makes row 2 loop
+#                 seamlessly and fades rows 1 and 3 into it (seamless_beam), so the beam shows no tile or cell edges.
 # attacks.json gives each file's unit key and kind; vine_lasher_alt becomes 'vin3' (the Vine Lasher's tier-3 effect).
 # Per sheet the tool records (cell pixels): the row-2 head point (h), the row-2 strip band (b: x0, x1, y0, y1), the
 # row-3 bottom-centre (g) for ground eruptions, plus the game-side settings below.
@@ -28,6 +29,28 @@ BEAM_H = {'rai': 40}                                    # beam middle strip heig
 INSTANT = set()                                         # every beam keeps its (hidden) bolt, so the hit lands when it always did
 
 
+def ramp(x, a, b):   # 0 at x <= a, 1 at x >= b (either direction)
+    return np.clip((x - a) / (b - a), 0, 1)
+
+
+def seamless_beam(a, b):
+    # a beam's middle (row 2) is tiled from the muzzle to the target: cross-fade each tile's end into its start so it
+    # loops with no seam and fill the whole cell with the loop; fade the muzzle flare (row 1) out to the right and the
+    # impact (row 3) in from the left (and out at its right edge, where the next frame's art starts), so both melt into the tiled middle instead of ending on a hard cell edge.
+    a = a.copy(); x0, x1, y0, y1 = b; W = x1 - x0; O = W // 4; P = W - O; x = np.arange(CELL)
+    w = ((np.arange(O) + 0.5) / O)[None, :, None]
+    for f in range(4):
+        c = a[CELL:2 * CELL, f * CELL:(f + 1) * CELL].astype(np.float64); al = c[..., 3:] / 255
+        pm = np.concatenate([c[..., :3] * al, al], -1)[:, x0:x1]
+        loop = pm[:, :P].copy(); loop[:, :O] = pm[:, P:] * (1 - w) + pm[:, :O] * w
+        full = loop[:, (x - x0) % P]; A = full[..., 3:]
+        rgb = np.where(A > 0, full[..., :3] / np.maximum(A, 1e-6), 0)
+        a[CELL:2 * CELL, f * CELL:(f + 1) * CELL] = np.concatenate([rgb, A * 255], -1).round().clip(0, 255).astype(np.uint8)
+        for r, k in ((0, 1 - ramp(x, CELL * 0.5, CELL * 0.95)), (2, ramp(x, 10, 70) * (1 - ramp(x, CELL - 16, CELL - 4)))):
+            cell = a[r * CELL:(r + 1) * CELL, f * CELL:(f + 1) * CELL, 3]; cell[:] = (cell * k[None, :]).round().astype(np.uint8)
+    return a, [x0, x0 + P, y0, y1]
+
+
 def main():
     J = json.load(open(os.path.join(SRC, 'attacks.json'))); out = {}
     for e in J:
@@ -44,6 +67,7 @@ def main():
         if e['kind'] == 'beam':
             o['t'] = BEAM_T.get(key, 0.25); o['bh'] = BEAM_H.get(key, 26)
             if key in INSTANT: o['instant'] = 1
+            a, o['b'] = seamless_beam(a, o['b'])
         o['d'] = save('atk_' + key, Image.fromarray(a, 'RGBA')); out[key] = o   # assets/atk_<key>.<hash>.webp, loaded with the unit's faction
         print('%-5s %-4s %-36s head %s  strip y %d-%d%s  %d KB' % (key, e['kind'], e['file'], o['h'], o['b'][2], o['b'][3],
               ' ground' if key in GROUND else ' scatter' if key in SCATTER else '', os.path.getsize(o['d']) // 1024))
