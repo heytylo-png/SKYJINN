@@ -1,4 +1,5 @@
-# Embed the faction towers (art/towers/src/tower_<faction>.png) in index.html as TOWER_DATA.
+# Write the faction towers (art/towers/src/tower_<faction>.png) to assets/tower_<faction>.<hash>.webp (lossy q82, loaded
+# when the faction is needed) and their metadata into index.html as TOWER_DATA.
 #
 #   python3 tools/towers.py
 #
@@ -10,9 +11,11 @@
 # measured top/bottom lines are given in 256 px units like the static towers.
 # For each state the tool measures the base line and the top of the structure (ignoring translucent smoke), which
 # the game uses for the tower's shot origin.
-import base64, io, json, os, re, glob
+import sys, base64, io, json, os, re, glob
 import numpy as np
 from PIL import Image
+sys.path.insert(0, os.path.dirname(__file__))
+from assets import save
 from scipy import ndimage
 
 SRC, HTML, CELL = 'art/towers/src', 'index.html', 256
@@ -55,9 +58,9 @@ def main():
                 if len(ys): t0.append(int(ys.min()))
             if t0: top[:3] = [int(np.median(t0))] * 3
             extra = dict(F=F, n=n)
-        b = io.BytesIO(); im.save(b, 'WEBP', quality=86, alpha_quality=95, method=6)
-        out[fac] = dict(d='data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode(), top=top, bot=bot, **extra)
-        print('%-8s tops %s base %s  %d KB' % (fac, top, bot, len(b.getvalue()) // 1024))
+        d = save('tower_' + fac, im)   # assets/tower_<faction>.<hash>.webp, loaded with the faction
+        out[fac] = dict(d=d, top=top, bot=bot, **extra)
+        print('%-8s tops %s base %s  %d KB' % (fac, top, bot, os.path.getsize(d) // 1024))
     s = open(HTML).read(); js = 'const TOWER_DATA=' + json.dumps(out, separators=(',', ':')) + ';\n'
     if 'const TOWER_DATA=' in s:
         s = re.sub(r'const TOWER_DATA=.*?;\n', lambda _: js, s, count=1, flags=re.S)

@@ -1,4 +1,5 @@
-# Embed the per-unit attack effect sheets (art/attacks/atk_<faction>_<unit>.png + attacks.json) in index.html as ATK_DATA.
+# Write the per-unit attack effect sheets (art/attacks/atk_<faction>_<unit>.png + attacks.json) to assets/atk_<key>.<hash>.webp
+# (lossy q82, loaded with the unit's faction) and their metadata into index.html as ATK_DATA.
 #
 #   python3 tools/attacks.py
 #
@@ -12,9 +13,11 @@
 # attacks.json gives each file's unit key and kind; vine_lasher_alt becomes 'vin3' (the Vine Lasher's tier-3 effect).
 # Per sheet the tool records (cell pixels): the row-2 head point (h), the row-2 strip band (b: x0, x1, y0, y1), the
 # row-3 bottom-centre (g) for ground eruptions, plus the game-side settings below.
-import base64, io, json, os, re
+import sys, base64, io, json, os, re
 import numpy as np
 from PIL import Image
+sys.path.insert(0, os.path.dirname(__file__))
+from assets import save
 
 SRC, HTML, CELL = 'art/attacks', 'index.html', 192
 KEYMAP = {}   # attacks.json uses the game's unit keys
@@ -41,10 +44,9 @@ def main():
         if e['kind'] == 'beam':
             o['t'] = BEAM_T.get(key, 0.25); o['bh'] = BEAM_H.get(key, 26)
             if key in INSTANT: o['instant'] = 1
-        im = Image.fromarray(a, 'RGBA'); b = io.BytesIO(); im.save(b, 'WEBP', quality=90, alpha_quality=100, method=6)
-        o['d'] = 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode(); out[key] = o
+        o['d'] = save('atk_' + key, Image.fromarray(a, 'RGBA')); out[key] = o   # assets/atk_<key>.<hash>.webp, loaded with the unit's faction
         print('%-5s %-4s %-36s head %s  strip y %d-%d%s  %d KB' % (key, e['kind'], e['file'], o['h'], o['b'][2], o['b'][3],
-              ' ground' if key in GROUND else ' scatter' if key in SCATTER else '', len(b.getvalue()) // 1024))
+              ' ground' if key in GROUND else ' scatter' if key in SCATTER else '', os.path.getsize(o['d']) // 1024))
     s = open(HTML).read(); js = 'const ATK_DATA=' + json.dumps(out, separators=(',', ':')) + ';\n'
     if 'const ATK_DATA=' in s: s = re.sub(r'const ATK_DATA=.*?;\n', lambda _: js, s, count=1, flags=re.S)
     else: s = s.replace('const TOWER_DATA=', js + 'const TOWER_DATA=', 1)
