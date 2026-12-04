@@ -46,7 +46,7 @@ def seamless_beam(a, b):
         full = loop[:, (x - x0) % P]; A = full[..., 3:]
         rgb = np.where(A > 0, full[..., :3] / np.maximum(A, 1e-6), 0)
         a[CELL:2 * CELL, f * CELL:(f + 1) * CELL] = np.concatenate([rgb, A * 255], -1).round().clip(0, 255).astype(np.uint8)
-        for r, k in ((0, 1 - ramp(x, CELL * 0.5, CELL * 0.95)), (2, ramp(x, 10, 70) * (1 - ramp(x, CELL - 16, CELL - 4)))):
+        for r, k in ((0, 1 - ramp(x, CELL * 0.45, CELL * 0.78)), (2, ramp(x, 10, 70) * (1 - ramp(x, CELL - 16, CELL - 4)))):
             cell = a[r * CELL:(r + 1) * CELL, f * CELL:(f + 1) * CELL, 3]; cell[:] = (cell * k[None, :]).round().astype(np.uint8)
     return a, [x0, x0 + P, y0, y1]
 

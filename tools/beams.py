@@ -126,7 +126,7 @@ def seamless_middle(a, e):
 def fade_start(a, e):
     # the start burst is drawn over the first middle tiles: fade its right part out so the beam leaving it is the tiled
     # middle, with no hard edge where the cell ends
-    fw, ox, h = e['fw'], e['o'][0], e['rh'][0]; x = np.arange(fw); r0, r1 = ox + 0.45 * (fw - ox), ox + 0.9 * (fw - ox)
+    fw, ox, h = e['fw'], e['o'][0], e['rh'][0]; x = np.arange(fw); r0, r1 = ox + 0.4 * (fw - ox), ox + 0.8 * (fw - ox)
     k = np.clip((r1 - x) / (r1 - r0), 0, 1)
     for f in range(4): a[:h, f * fw:(f + 1) * fw, 3] = (a[:h, f * fw:(f + 1) * fw, 3] * k[None, :]).round().astype(np.uint8)
 
