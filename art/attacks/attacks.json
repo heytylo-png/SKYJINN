@@ -138,5 +138,19 @@
   "unit": "rail_cannon",
   "key": "rai",
   "kind": "beam"
+ },
+ {
+  "file": "atk_auto_interceptor.png",
+  "faction": "auto",
+  "unit": "interceptor",
+  "key": "itc",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_verdant_mothwing.png",
+  "faction": "verdant",
+  "unit": "mothwing",
+  "key": "mth",
+  "kind": "proj"
  }
 ]
