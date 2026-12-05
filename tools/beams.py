@@ -17,7 +17,8 @@
 # Beam-end impacts: beam_impact_<type>.png, 1 row x 4 frames, the beam arriving from the left. Frame 1 hits, frames 2-3
 # loop while the beam is held, frame 4 plays when it ends. Per frame the tool records the white-hot core (the contact
 # point, imp.c) and the height of the incoming beam's bright band, so the game can match it to the beam's middle (imp.b vs mb).
-# beam_spirit.png (no sheet delivered) is derived from beam_electric.png by turning its blue to teal.
+# beam_spirit.png and beam_void.png (no sheets delivered) are derived from beam_electric.png by turning its blue to teal
+# and to violet (Starless).
 # beam_frost.png was assembled from the earlier Glacial Hydra rig's frost_beam_mouth / mid / impact parts.
 import base64, io, json, os, re, glob
 import numpy as np
@@ -25,7 +26,10 @@ from PIL import Image
 from scipy import ndimage
 
 SRC, HTML, K = 'art/beams/src', 'index.html', 0.5
-USE = {'spirit', 'holy'}   # beam types the game draws (electric is only the source of the spirit recolour)
+USE = {'spirit', 'holy', 'void'}   # beam types the game draws (electric is only the source of the spirit and void recolours)
+# Impact strips with their own frame count and a fixed contact point (cell pixels) instead of the measured white-hot core.
+# void: 12 cells of 256x192, contact (104, 96); frames 1-4 hit, 5-8 loop while the beam is held, 9-12 play as it fades.
+IMP = {'void': dict(n=12, c=(104, 96))}
 
 
 def clean(path):
@@ -52,21 +56,32 @@ def coreband(x):
     return int(r.max() - r.min() + 1) if len(r) else 1
 
 
-def impact(path):
-    a = clean(path); H, W = a.shape[:2]; fw = W // 4; hot = (a[..., 3] > 128) & (a[..., :3].min(-1) > 235); c = []
+def impact(path, name=None):
+    a = clean(path); H, W = a.shape[:2]
+    if name in IMP:
+        n, c = IMP[name]['n'], IMP[name]['c']; fw = W // n
+        return a, dict(fw=fw, fh=H, n=n, c=[list(c)] * n, b=coreband(a[:, 4:40]))
+    fw = W // 4; hot = (a[..., 3] > 128) & (a[..., :3].min(-1) > 235); c = []
     for f in range(4):
         col = hot[:, f * fw:(f + 1) * fw].sum(0); x = int(np.argmax(np.convolve(col, np.ones(25), 'same')))
         ys = np.nonzero(hot[:, f * fw + max(0, x - 12):f * fw + x + 12].any(1))[0]; c.append([x, float(np.median(ys)) if len(ys) else H / 2])
     return a, dict(fw=fw, fh=H, c=c, b=coreband(a[:, 4:40]))
 
 
-def spirit_sheet():
-    out, src = os.path.join(SRC, 'beam_spirit.png'), os.path.join(SRC, 'beam_electric.png')
+def recolour(name, shift, dark=1.0, hue=None):
+    out, src = os.path.join(SRC, 'beam_%s.png' % name), os.path.join(SRC, 'beam_electric.png')
     if os.path.exists(out) or not os.path.exists(src): return
     im = Image.open(src).convert('RGB'); a = np.asarray(im.convert('HSV')).copy()
     blue = (a[..., 1] > 60) & (a[..., 0] > 130) & (a[..., 0] < 185)     # blue / cyan hues
-    a[..., 0] = np.where(blue, (a[..., 0].astype(int) - 22) % 256, a[..., 0])
+    if hue is not None:   # set every coloured pixel to one hue (blue, cyan and the pale halo), keeping its value
+        blue = (a[..., 1] > 25) & (a[..., 0] > 100) & (a[..., 0] < 200); a[..., 1] = np.where(blue, np.maximum(a[..., 1], 150), a[..., 1])
+    a[..., 0] = np.where(blue, hue if hue is not None else (a[..., 0].astype(int) + shift) % 256, a[..., 0])
+    a[..., 2] = np.where(blue, (a[..., 2] * dark).astype(np.uint8), a[..., 2])
     Image.fromarray(a, 'HSV').convert('RGB').save(out); print('built', out)
+
+
+def spirit_sheet():
+    recolour('spirit', -22); recolour('void', 0, 0.8, hue=192)
 
 
 def measure(a):
@@ -142,7 +157,7 @@ def main():
         out[name] = dict(d='data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode(), k=K, **e)
         ip = os.path.join(SRC, 'beam_impact_%s.png' % name)
         if os.path.exists(ip):
-            ia, ie = impact(ip); ii = Image.fromarray(ia, 'RGBA'); ii = ii.resize((round(ii.width * K), round(ii.height * K)), Image.LANCZOS)
+            ia, ie = impact(ip, name); ii = Image.fromarray(ia, 'RGBA'); ii = ii.resize((round(ii.width * K), round(ii.height * K)), Image.LANCZOS)
             bb = io.BytesIO(); ii.save(bb, 'WEBP', quality=82, alpha_quality=90, method=6)
             out[name]['imp'] = dict(d='data:image/webp;base64,' + base64.b64encode(bb.getvalue()).decode(), **ie); print('  + impact', ie['c'], 'band', ie['b'], 'vs', e['mb'])
         print('%-9s origin %s  tile x %d-%d y %.0f  impact %s  %d KB' % (name, [round(v) for v in e['o']], e['m'][0], e['m'][1], e['m'][2], [round(v) for v in e['i']], len(b.getvalue()) // 1024))
