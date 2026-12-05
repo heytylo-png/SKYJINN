@@ -160,8 +160,8 @@ One `<audio>` element plays the music (loop, volume 0.5) and crossfades over 1 s
 - Projectile launches, by shooter:
   - `zap`: Sparkcaster, Storm Coil, Wraith, Lich, Necromancer casts, and tower shots.
   - `laser`: Drone Swarm, Arc Gunner, Aero Drone.
-  - `bolt`: Rail Cannon, Interceptor.
-  - `rocket`: Rocket Battery, Warboss and Gyrocopter rockets.
+  - `bolt`: Rail Cannon.
+  - `rocket`: Rocket Battery, Warboss and Gyrocopter rockets, and the Interceptor's missile. Three recorded launch variants (ignition thump, rising hiss, crackle, fly-off) at volume 0.25, with at least 0.12 s between plays so a Rocket Battery salvo stays readable.
   - Synth `gun`: Goblin rifles, gatlings, flak and the Junk Tank.
   - Other shooters are silent at launch; their impacts still play a sound.
 - `explosion`: lobbed and siege impacts, machine deaths, and most champion abilities and wishes.
