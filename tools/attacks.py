@@ -26,6 +26,7 @@ GROUND = {'hcs', 'far', 'fow', 'fqn', 'gry'}          # row-3 impacts that erupt
 SCATTER = {'gyr', 'gbc', 'flk'}                        # machine guns and flak: 2-3 impacts spread slightly apart
 BEAM_T = {'rai': 0.4}                                   # beam time per shot (default 0.25 s)
 BEAM_H = {'rai': 40}                                    # beam middle strip height in world px (default 26)
+LOCK = {'itc'}                                          # row 1 is a lock-on reticle: 0.3 s on the target before the shot, frames 3-4 are the launch flash
 INSTANT = set()                                         # every beam keeps its (hidden) bolt, so the hit lands when it always did
 
 
@@ -64,6 +65,7 @@ def main():
                  g=[float((xs3.min() + xs3.max()) / 2), int(ys3.max())])
         if key in GROUND: o['ground'] = 1
         if key in SCATTER: o['scatter'] = 1
+        if key in LOCK: o['lock'] = 1
         if e['kind'] == 'beam':
             o['t'] = BEAM_T.get(key, 0.25); o['bh'] = BEAM_H.get(key, 26)
             if key in INSTANT: o['instant'] = 1

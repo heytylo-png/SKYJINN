@@ -193,7 +193,6 @@ Art import: `python3 tools/import_factions.py <unzipped packs>` copies the drops
   frames by `python3 tools/hydra.py`, then `tools/sheets.py` and `tools/embed_sheets.py`). Its attack is a frost beam (mouth,
   mid strip, impact) from each breathing head: two at tier 2. Every 4th attack of a tier-3 hydra plays the three-headed
   lightning breath (`frost_sht_t4`) with three lightning beams (`HYD_EVERY`, visual only). Mouth points are `HYD_M`.
-- Still borrowed: the Starless emblem (the Undead emblem, recoloured violet) and its wish icon (an emoji) until they arrive.
 
 Balance (`FACMOD`, tuned with `tools/balance.py` on the 11 factions): 11,832 AI-vs-AI matches pooled over three runs; every faction wins 47.4–52.3% (Everwinter 47.4, Starless 48.2, Automatons 48.6, Djinn 49.0, Goblins 49.6, Mutants 49.7, Dragons 50.0, Fallen Host 51.5, Knights 51.7, Verdant 51.8, Undead 52.3); average match length 4.7 min. Single 8-rep runs swing about ±2 points per faction, so smaller gaps are noise.
 
@@ -331,7 +330,7 @@ Drawn projectiles come from `art/projectiles/proj_<sheet>.png`: five 256×256 sh
 | Sheet | Row 1 | Row 2 | Row 3 | Row 4 |
 |---|---|---|---|---|
 | `physical` | wooden arrow (Bone Archer T1–2) | gold rune arrow (Runebow Archer, Skyward Arbalest) | ghost arrow (Bone Archer T3, Bone Ballista) | chained harpoon (Harpoon Crew) |
-| `magic` | fireball (Firecaller, Wyvern, Ancient Wyrm) | spirit bolt (Sparkcaster, Storm Coil, Skyskiff, Wraith, Lich King) | plasma (Arc Gunner, Aero Drone, Drone Swarm, Interceptor, Rail Cannon) | holy orb (Sun Trebuchet T2–3, Knight tower shots) |
+| `magic` | fireball (Firecaller, Wyvern, Ancient Wyrm) | spirit bolt (Sparkcaster, Storm Coil, Skyskiff, Wraith, Lich King) | plasma (Arc Gunner, Aero Drone, Drone Swarm, Rail Cannon) | holy orb (Sun Trebuchet T2–3, Knight tower shots) |
 | `siege` | boulder (Corpse Catapult, Sun Trebuchet T1) | lava rock (Magma Golem) | rune shell (Rune Mortar) | rocket (Rocket Battery, Gyrocopter, Warboss barrage) |
 | `organic` | bile glob (Acid Spitter, Gore Wing, Bile Cannon) | bone spine (Spine Hurler) | sap blob (Sap Gunner) | seed pod (Grove Catapult) |
 | `fallen` | chain hook (Chainwarden) | fire bolts (Choir Archon, Burning Herald) | | |
@@ -389,20 +388,21 @@ The pause menu also opens Settings, without the tutorial and reset buttons.
 - **Beam units** (Arc Gunner, Drone Swarm, Aero Drone, Rail Cannon):
   - The flare, a strip tiled to the target's body (26 px, the Rail Cannon's 40) and the impact show for 0.25 s (the Rail Cannon's 0.4 s).
   - The bolt stays hidden, so damage lands exactly when it did.
-- **Coverage:** every listed unit has its sheet, including the Void Grasper, and the Vine Lasher uses the `_alt` sheet from tier 3. The Mothwing and Interceptor have no sheet yet.
+- **Coverage:** every listed unit has its sheet, including the Void Grasper, and the Vine Lasher uses the `_alt` sheet from tier 3. The Mothwing's sheet is a wing-flick puff, a pollen dart and a pollen cloud.
+- **Interceptor lock-on:** its row 1 is a lock-on reticle. Frames 1–2 sit on the target for the 0.3 s before the missile fires, frames 3–4 play as the launch flash on the muzzle, then the missile (row 2) flies along its launch curve and row 3 explodes on the hit (`LOCK` in `tools/attacks.py`).
 
 ## Beams and weapon shots
-**Beams** (`tools/beams.py`, `art/beams/src/`): spirit for the Sparkcaster, Storm Coil, Wraith and Lich King, and holy for the Sun Trebuchet from tier 2 and the Knights' tower shots.
+**Beams** (`tools/beams.py`, `art/beams/src/`): spirit for the Sparkcaster, Storm Coil, Wraith and Lich King, holy for the Sun Trebuchet from tier 2 and the Knights' tower shots, and void for the Void Seer, Night Wyrm, the Starless tower shots and The Devourer's pull (a void beam to each of up to 5 enemies it drags in).
 - **Drawing:** the start burst sits on the muzzle, the middle is tiled to the target's front edge at body-centre height, and the beam-end impact is drawn over the target along the beam. The impact plays frame 1 on contact, loops frames 2–3, then plays frame 4.
 - **Area beams:** the Trebuchet and the tower also get the ground eruption.
 - **Hit reaction:** a beam flashes its target for 2 frames and knocks it back 2 px. The bolt stays hidden, so damage timing is unchanged.
-- **Spirit sheet:** it is derived from the electric beam sheet (blue turned to teal), since no spirit beam sheet was drawn.
+- **Spirit and void sheets:** both are derived from the electric beam sheet (blue turned to teal, or to a darker violet), since no spirit or void beam body was drawn.
+- **Void impact** (`beam_impact_void.png`): 12 cells of 256x192 with the contact point at (104, 96) (`IMP` in `tools/beams.py`). It plays at 20 fps: frames 1–4 as the hit, 5–8 looped while the beam is held, 9–12 as the beam fades. A void beam shows for 0.6 s (`BEAM_LIFE`) so all three phases fit; damage timing is unchanged.
 
 **Weapon shots** (`tools/shots.py`, `art/shots/src/`):
 - flame jets on Kobold and Raptor hits
 - a handgun flash on the Dirt Bike Raider
 - `flames_pulse` for the Ancient Wyrm's breath
-- plasma bolts and bursts for the Interceptor
 - the Rail Cannon's charge-up at its muzzle just before it fires
 
 ## Faction power effects
