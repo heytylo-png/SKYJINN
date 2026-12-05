@@ -11,6 +11,8 @@
 #   o   start burst origin: the centre of the white-hot core on frame 1 (where the muzzle is)
 #   m   middle section: the opaque x span of a tile (x0, x1) and the beam's centre line y
 #   i   impact anchor: bottom centre of the drawn burst
+# The tool cleans each cell (own_cells), makes the middle loop seamlessly (seamless_middle) and fades the start burst
+# into the middle (fade_start).
 # A sheet is stored downscaled by K, so the coordinates are multiplied by K in the game.
 # Beam-end impacts: beam_impact_<type>.png, 1 row x 4 frames, the beam arriving from the left. Frame 1 hits, frames 2-3
 # loop while the beam is held, frame 4 plays when it ends. Per frame the tool records the white-hot core (the contact
@@ -21,6 +23,7 @@
 import base64, io, json, os, re, glob
 import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 SRC, HTML, K = 'art/beams/src', 'index.html', 0.5
 USE = {'spirit', 'holy', 'void'}   # beam types the game draws (electric is only the source of the spirit and void recolours)
@@ -96,17 +99,66 @@ def measure(a):
                 i=[float((band.min() + band.max()) / 2), bot])
 
 
+def own_cells(a):
+    # the art overflows its cells (a frame's burst reaches into the cell before it): keep in each cell only the shapes
+    # whose pixels are mostly in that cell, so no piece of a neighbouring frame shows up as a ring or a stray spark
+    H, W = a.shape[:2]; fw = W // 4; rh = [round(r * H / 3) for r in range(4)]
+    lab, n = ndimage.label(a[..., 3] > 0, structure=np.ones((3, 3)))
+    ys, xs = np.nonzero(lab); ids = lab[ys, xs]
+    cell = np.searchsorted(rh[1:], ys, side='right') * 4 + np.minimum(xs // fw, 3)
+    home = np.zeros(n + 1, int)
+    for c in range(12):
+        cnt = np.bincount(ids[cell == c], minlength=n + 1)
+        if c == 0: best = cnt
+        else: m = cnt > best; best = np.where(m, cnt, best); home = np.where(m, c, home)
+    keep = np.zeros_like(lab, bool); keep[ys, xs] = home[ids] == cell
+    out = a.copy(); out[~keep] = 0
+    return out
+
+
+def seamless_middle(a, e):
+    # the middle section is tiled along the beam: cross-fade each tile's end into its start so it loops with no seam,
+    # then fill the whole cell with the loop (resampling at the tile's edges then sees beam, not transparency)
+    fw, y0, h = e['fw'], e['ry'][1], e['rh'][1]; m0 = e['m'][0] + e['m'][0] % 2; W = (e['m'][1] - m0) // 2 * 2
+    O = W // 4 // 2 * 2; P = W - O
+    for f in range(4):
+        t = a[y0:y0 + h, f * fw + m0:f * fw + m0 + W].copy()
+        lab, n = ndimage.label(t[..., 3] > 0, structure=np.ones((3, 3)))     # drop sparks detached from the beam's band
+        if n > 1:
+            big = np.argmax(np.bincount(lab.ravel())[1:]) + 1; ys = np.nonzero((lab == big).any(1))[0]
+            for c, sl in enumerate(ndimage.find_objects(lab), 1):
+                cy = (sl[0].start + sl[0].stop) / 2
+                if c != big and not ys.min() <= cy <= ys.max(): t[lab == c] = 0
+        t = t.astype(np.float64); al = t[..., 3:] / 255; pm = np.concatenate([t[..., :3] * al, al], -1)
+        w = ((np.arange(O) + 0.5) / O)[None, :, None]
+        loop = pm[:, :P].copy(); loop[:, :O] = pm[:, P:] * (1 - w) + pm[:, :O] * w
+        cols = (np.arange(fw) - m0) % P; full = loop[:, cols]; A = full[..., 3:]
+        rgb = np.where(A > 0, full[..., :3] / np.maximum(A, 1e-6), 0)
+        a[y0:y0 + h, f * fw:(f + 1) * fw] = np.concatenate([rgb, A * 255], -1).round().clip(0, 255).astype(np.uint8)
+    e['m'] = [m0, m0 + P, e['m'][2]]
+
+
+def fade_start(a, e):
+    # the start burst is drawn over the first middle tiles: fade its right part out so the beam leaving it is the tiled
+    # middle, with no hard edge where the cell ends
+    fw, ox, h = e['fw'], e['o'][0], e['rh'][0]; x = np.arange(fw); r0, r1 = ox + 0.4 * (fw - ox), ox + 0.8 * (fw - ox)
+    k = np.clip((r1 - x) / (r1 - r0), 0, 1)
+    for f in range(4): a[:h, f * fw:(f + 1) * fw, 3] = (a[:h, f * fw:(f + 1) * fw, 3] * k[None, :]).round().astype(np.uint8)
+
+
 def main():
     os.makedirs(SRC, exist_ok=True); spirit_sheet(); out = {}
     for f in sorted(g for g in glob.glob(os.path.join(SRC, 'beam_*.png')) if '_impact_' not in g and re.match(r'beam_(\w+)\.png', os.path.basename(g)).group(1) in USE):
-        name = re.match(r'beam_(\w+)\.png', os.path.basename(f)).group(1); a = clean(f); e = measure(a)
+        name = re.match(r'beam_(\w+)\.png', os.path.basename(f)).group(1); a = own_cells(clean(f)); e = measure(a)
+        seamless_middle(a, e); fade_start(a, e)
+        for y in e['ry'][1:]: a[max(0, y - 3):y + 3] = 0     # clear the row borders: downscaling must not bleed one row into the next
         im = Image.fromarray(a, 'RGBA'); im = im.resize((round(im.width * K), round(im.height * K)), Image.LANCZOS)
-        b = io.BytesIO(); im.save(b, 'WEBP', quality=90, alpha_quality=100, method=6)
+        b = io.BytesIO(); im.save(b, 'WEBP', quality=82, alpha_quality=90, method=6)
         out[name] = dict(d='data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode(), k=K, **e)
         ip = os.path.join(SRC, 'beam_impact_%s.png' % name)
         if os.path.exists(ip):
             ia, ie = impact(ip, name); ii = Image.fromarray(ia, 'RGBA'); ii = ii.resize((round(ii.width * K), round(ii.height * K)), Image.LANCZOS)
-            bb = io.BytesIO(); ii.save(bb, 'WEBP', quality=90, alpha_quality=100, method=6)
+            bb = io.BytesIO(); ii.save(bb, 'WEBP', quality=82, alpha_quality=90, method=6)
             out[name]['imp'] = dict(d='data:image/webp;base64,' + base64.b64encode(bb.getvalue()).decode(), **ie); print('  + impact', ie['c'], 'band', ie['b'], 'vs', e['mb'])
         print('%-9s origin %s  tile x %d-%d y %.0f  impact %s  %d KB' % (name, [round(v) for v in e['o']], e['m'][0], e['m'][1], e['m'][2], [round(v) for v in e['i']], len(b.getvalue()) // 1024))
     s = open(HTML).read(); js = 'const BEAM_DATA=' + json.dumps(out, separators=(',', ':')) + ';\n'

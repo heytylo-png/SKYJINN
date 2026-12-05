@@ -207,27 +207,31 @@ Balance (`FACMOD`, tuned with `tools/balance.py` on the 11 factions): 11,832 AI-
 - `art/bases/` — the earlier single-image base art (used only if a tower sheet is missing)
 - `art/maps/layers/` — the battle maps: `<map>_sky/_mid/_ground.png` for Desert Ruins, Sky Bridge and Volcanic Wastes (`tools/maps.py`)
 - `tools/cut.py` — removes the magenta background and trims a sprite
-- `art/units/anim.json` — per-unit animation regions (wing flaps, flames, tails, cloth, wheels, glows)
-- `tools/embed.py` — re-embeds `art/units` (sprites, `meta.json`, `anim.json`) into `index.html` (run from repo root; needs Pillow). Sprites are embedded as lossless WebP
+- `tools/embed.py` — re-embeds `art/units/meta.json` (each unit's measured height, anchor and movement style) into `index.html` as `SPR_META`
 
 ## Animation
-Each unit is one painted pose. Motion comes from two layers:
+Each unit plays its drawn sheet (idle, walk, attack, death; see Unit sprite sheets below), plus:
 - **Whole-sprite motion** — movement style per unit (`mv` in `meta.json`: `hop` default, `stomp`, `gallop`, `crawl`, `roll`, `float`), attack wind-up and strike, hit knockback, and a death animation.
-- **Region warps** — `anim.json` marks parts of a sprite and how they move. The game bakes a 12-frame loop per sprite the first time it appears. The region format is documented above `prepReg` in `index.html`.
 - **Combat effects** — drawn in code, no art needed: melee slash arcs, muzzle bursts, spell charge-ups before each cast (units listed in `CAST`), impact sparks and blasts, hit recoil, footstep dust in time with the walk cycle, a shadow that shrinks when a unit leaves the ground, speed lines on divers, and a dust ring when a unit arrives.
 - **Faction powers** — each power has a cast flash, a ground rune, its own effect while active (tornado, vines, storm cloud, ground cracks, EMP rings and arcs, meteors, bombers with falling bombs, holy beam) and marks left on the ground. These are visual only: `wishFx`, `drawZone` and `blastFx` in `index.html`.
 - **Champion abilities and the shield** — champion specials get matching effects (`champFx`, including fire and acid cones), and the shield is a rising hex dome that ripples where it absorbs a hit.
 
-To preview, open `index.html#anim`. Options are separated by `;`, e.g. `index.html#anim=wyv,gry;t=2;s=move;z=4` (units, tier, state `idle|move|atk|die`, zoom). After editing `anim.json` or `meta.json`, run `python3 tools/embed.py`.
+To preview, open `index.html#anim`. Options are separated by `;`, e.g. `index.html#anim=wyv,gry;t=2;s=move;z=4` (units, tier, state `idle|move|atk|die`, zoom). After editing `meta.json`, run `python3 tools/embed.py`.
+
+## Game file size and faction art on demand
+`index.html` holds the code, sounds, maps, UI and shared effects (about 7 MB). Art that only one faction uses lives in
+`assets/` as lossy WebP files (q82, alpha q90): `sheets_<faction>` (all its unit sheets, `tools/embed_sheets.py`),
+`tower_<faction>` (`tools/towers.py`), `wfx_<wish>` (`tools/wishfx.py`) and `atk_<unit>` (`tools/attacks.py`). The tools
+write the files with a content hash in the name (`tools/assets.py`) and keep only the metadata in `index.html`. The
+game loads a faction's files the first time it is needed (`needFac`): when it is picked in the menu, when a match
+starts (the clock waits for both factions, showing "Loading art"), or when one of its unit icons is shown. The service
+worker caches each file on first use, so later visits and offline play load nothing.
 
 ## Install as an app
 `manifest.json`, `sw.js` and `icon-*.png` make the game installable (home-screen icon, fullscreen, works offline) when `index.html` is served from its own web address, e.g. GitHub Pages. The claude.ai artifact can't install because its frame blocks service workers. Bump `VERSION` in `sw.js` whenever `index.html` changes.
 
-## Champion poses
-`art/poses/src/` holds the drawn pose strips (idle, walk, attack, death on magenta). `python3 tools/poses.py` cuts them into frames + `art/poses/poses.json`; `python3 tools/embed_poses.py` embeds them in `index.html` as `SPR_POSE`. Champions with poses for a tier use them; other tiers keep their single painted sprite.
-
 ## Unit sprite sheets
-Drawn idle, walk, attack and death animation for any unit. When a unit has a sheet for its tier (or a lower tier), the game plays it instead of the single sprite, region warps and champion poses. Combat effects (slashes, muzzle bursts, dust) still apply.
+Drawn idle, walk, attack and death animation for any unit. Every unit has sheets; a tier without its own sheet uses the tier below. Combat effects (slashes, muzzle bursts, dust) still apply.
 
 **Making a sheet**
 - One PNG per unit per tier, named `<faction>_<unit>_t<tier>.png`, e.g. `mutant_leaper_t1.png` or `knight_grand_paladin_t1.png`. The unit part can be the full name with underscores, one distinctive word, or the 3-letter key (`lep`). Faction can be singular or plural (`mutant`, `mutants`, `auto`, `automatons`).
@@ -240,7 +244,7 @@ Drawn idle, walk, attack and death animation for any unit. When a unit has a she
 **Adding sheets**
 1. Put them in `art/sheets/src/`.
 2. `python3 tools/sheets.py` (for magenta sheets) keys out the magenta, trims each frame, scales the whole sheet by one factor so the unit never changes size, and normalizes to 64×64 frames (128×128 for champions), bottom-centre aligned with the feet on one baseline. Output: `art/sheets/out/<key><tier>.png` and `sheets.json`. It prints a warning if a row doesn't have 4 frames.
-3. `python3 tools/embed_sheets.py` embeds them into `index.html` as `SPR_SHEET` (lossy WebP).
+3. `python3 tools/embed_sheets.py` packs each faction's sheets into one file, `assets/sheets_<faction>.<hash>.webp` (lossy WebP q82, hard alpha), and writes their metadata into `index.html` as `SPR_SHEET` / `SHEET_FILE`.
 4. Check them with `index.html#anim=lep;s=atk` (states `idle`, `move`, `atk`, `die`), then bump `VERSION` in `sw.js`.
 
 **Fire glow and embers** (`FIRE_GLOW` in `index.html`, Dragons): bright fire pixels in each frame (flames, breath, fireballs, lava) get a soft orange halo baked into the frames once at match start, and small embers drift up from them, more on attack frames. Fire projectiles trail embers, fire impacts and meteors burst into them, and burning units shed them. Tunables: `FIRE_GLOW_ALPHA`, `FIRE_EMBER_RATE`, `FIRE_EMBER_ATK`.
@@ -292,7 +296,7 @@ Row names and blending are set in `SHEETS` in `tools/fx.py`: additive for fire, 
 **Size**: hit effects are capped at 34 px (0.75× the target's height), death effects at 54 px, and splash explosions at 1.2× the splash radius. Blood and acid sprays fly about half as far with fewer drops, so splatter stays around the unit.
 
 ## Battle maps
-Desert Ruins, Sky Bridge and Volcanic Wastes are drawn from three layers in `art/maps/layers/`: `<map>_sky.png` (opaque), `<map>_mid.png` and `<map>_ground.png` (transparent). All are 720 px tall and loop seamlessly left to right. `python3 tools/maps.py` embeds them in `index.html` as `MAP_LAYERS`: mid and ground lossless (crisp pixels), sky lossy.
+Desert Ruins, Sky Bridge and Volcanic Wastes are drawn from three layers in `art/maps/layers/`: `<map>_sky.png` (opaque), `<map>_mid.png` and `<map>_ground.png` (transparent). All are 720 px tall and loop seamlessly left to right. `python3 tools/maps.py` embeds them in `index.html` as `MAP_LAYERS`: mid and ground lossless (crisp pixels), sky lossy q82.
 
 - **Drawing**: each layer is scaled to the canvas height with nearest-neighbour scaling, then tiled across the screen with whole-pixel tile edges (no gaps). The order is sky, mid, ground, then the battle.
 - **Parallax**: sky scrolls at 0.05× the camera, mid at 0.45×, ground at 1× (`MAP_PAR`).
