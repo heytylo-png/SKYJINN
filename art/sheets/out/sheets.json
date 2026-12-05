@@ -1073,6 +1073,57 @@
   ],
   "src": "auto_colossus_prime_t3.png"
  },
+ "crn1": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 107.0,
+  "hit": 4,
+  "ih": 101,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_paper_crane_t1.png"
+ },
+ "crn2": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 116.0,
+  "hit": 1,
+  "ih": 109,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_paper_crane_t2.png"
+ },
+ "crn3": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 115.0,
+  "hit": 1,
+  "ih": 104,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_paper_crane_t3.png"
+ },
  "dgd1": {
   "F": 128,
   "air": false,
@@ -1579,6 +1630,117 @@
    4
   ],
   "src": "frost_rime_wolves_t3.png"
+ },
+ "fwm1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 3,
+  "ih": 116,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_firework_monk_t1.png"
+ },
+ "fwm2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 3,
+  "ih": 120,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_firework_monk_t2.png"
+ },
+ "fwm3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 0,
+  "ih": 118,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_firework_monk_t3.png"
+ },
+ "fxk1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 3,
+  "ih": 83,
+  "mz": [
+   117.3,
+   90.3
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_fox_kits_t1.png"
+ },
+ "fxk2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 3,
+  "ih": 84,
+  "mz": [
+   120.2,
+   88.6
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_fox_kits_t2.png"
+ },
+ "fxk3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 3,
+  "ih": 101,
+  "mz": [
+   120.2,
+   87.7
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_fox_kits_t3.png"
  },
  "gbc1": {
   "F": 128,
@@ -2360,6 +2522,57 @@
   ],
   "src": "frost_war_mammoth_t3.png"
  },
+ "ilu1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 0,
+  "ih": 117,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_illusionist_t1.png"
+ },
+ "ilu2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 0,
+  "ih": 117,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_illusionist_t2.png"
+ },
+ "ilu3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 0,
+  "ih": 121,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_illusionist_t3.png"
+ },
  "imp1": {
   "F": 128,
   "air": false,
@@ -2713,6 +2926,57 @@
    4
   ],
   "src": "dragon_kobold_pack_t3.png"
+ },
+ "kun1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 1,
+  "ih": 120,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_kunoichi_t1.png"
+ },
+ "kun2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 0,
+  "ih": 119,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_kunoichi_t2.png"
+ },
+ "kun3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 0,
+  "ih": 120,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_kunoichi_t3.png"
  },
  "lan1": {
   "F": 128,
@@ -3327,6 +3591,108 @@
    4
   ],
   "src": "undead_necromancer_t3.png"
+ },
+ "ntk1": {
+  "F": 192,
+  "air": false,
+  "ax": 96.0,
+  "clean": true,
+  "fy": 189.0,
+  "hit": 4,
+  "ih": 164,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_nine_tailed_kitsune_t1.png"
+ },
+ "ntk2": {
+  "F": 192,
+  "air": false,
+  "ax": 96.0,
+  "clean": true,
+  "fy": 189.0,
+  "hit": 0,
+  "ih": 174,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_nine_tailed_kitsune_t2.png"
+ },
+ "ntk3": {
+  "F": 192,
+  "air": false,
+  "ax": 96.0,
+  "clean": true,
+  "fy": 189.0,
+  "hit": 3,
+  "ih": 173,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_nine_tailed_kitsune_t3.png"
+ },
+ "oni1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 2,
+  "ih": 116,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_oni_bodyguard_t1.png"
+ },
+ "oni2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 3,
+  "ih": 118,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_oni_bodyguard_t2.png"
+ },
+ "oni3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 0,
+  "ih": 119,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_oni_bodyguard_t3.png"
  },
  "pal1": {
   "F": 128,
@@ -3964,6 +4330,60 @@
   ],
   "src": "auto_sentinel_t3.png"
  },
+ "shk1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 3,
+  "ih": 115,
+  "mz": [
+   115.8,
+   63.3
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_shuriken_thrower_t1.png"
+ },
+ "shk2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 0,
+  "ih": 116,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_shuriken_thrower_t2.png"
+ },
+ "shk3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 0,
+  "ih": 118,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_shuriken_thrower_t3.png"
+ },
  "shm1": {
   "F": 128,
   "air": false,
@@ -4023,6 +4443,57 @@
    4
   ],
   "src": "dragon_ember_shaman_t3.png"
+ },
+ "shn1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 0,
+  "ih": 118,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_shadow_ninja_t1.png"
+ },
+ "shn2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 0,
+  "ih": 118,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_shadow_ninja_t2.png"
+ },
+ "shn3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 0,
+  "ih": 119,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "kitsune_shadow_ninja_t3.png"
  },
  "sht1": {
   "F": 128,
