@@ -19,6 +19,7 @@ SHEETS = {
     'fx_explosions': [('explosion', [A, A, A, N]), ('debris', N), ('fire', A), ('smoke', N)],
     'fx_hits_a': [('hit_mutant', N), ('hit_dragon', A), ('hit_undead', A), ('hit_auto', A)],
     'fx_hits_b': [('hit_knight', A), ('hit_verdant', N), ('hit_djinn', N), ('hit_goblin', N)],
+    'fx_hits_c': [('fallen_chain', N), ('fallen_hook', N), ('fallen_slash', N), ('hit_demon', [A, A, N, N])],
     'fx_impacts': [('blood', N), ('spark', A), ('dust', N), ('crystal', A)],
 }
 DECAL_ROWS = ['blood', 'scorch', 'rubble', 'bile']

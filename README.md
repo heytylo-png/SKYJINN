@@ -105,9 +105,9 @@ Store pages and installability:
   - teal wisps for Plague of Bones
   - teal sparkles on the Shield Dome, which stays a single centred copy
 
-**Airstrike and Meteor Shower** no longer loop their sheets over the area. The bomb and the meteor are cut out of their sheets and fall for real. Each impact plays the sheet's ground explosion once, on landing, which is also when the damage happens.
-- **Airstrike:** a Gyrocopter bomber flies in from off-screen just under the HUD. It drops a bomb every 26 world px while over the target, leading for the forward carry. Each bomb arcs down to a random lane depth, then blasts within 30 px.
-- **Meteor Shower:** meteors start high above the view, 150 px back, and fly in at 250 px/s. A pulsing orange glow marks each landing spot until the meteor hits.
+**Airstrike and Meteor Shower** use their own 4-frame sprite sheets in `art/wish_fx/drops/`: `goblin_bomber.png` (300×210 frames, faces right) and `meteor.png` (306×346 frames, falls toward the bottom-right). `python3 tools/wishdrops.py` embeds them as `DROP_DATA` and measures the meteor's rock and its drawn flight angle. Both play at 12 fps.
+- **Airstrike:** the bomber (`BOMBER_S` 0.28×) crosses the whole screen high up, from off-screen to off-screen, mirrored when it flies left. It drops bombs over the target that arc down and blast where they land.
+- **Meteor Shower:** each meteor (`METEOR_S` 0.22×) spawns above the top of the screen and flies diagonally to its ground target, along the art's own angle (mirrored for the enemy). A glow marks each landing spot.
 
 **Readability.**
 - Every unit sprite has a 1px dark outline: a cached silhouette of its sheet, drawn 1 screen px out in four directions.
@@ -160,8 +160,8 @@ One `<audio>` element plays the music (loop, volume 0.5) and crossfades over 1 s
 - Projectile launches, by shooter:
   - `zap`: Sparkcaster, Storm Coil, Wraith, Lich, Necromancer casts, and tower shots.
   - `laser`: Drone Swarm, Arc Gunner, Aero Drone.
-  - `bolt`: Rail Cannon, Interceptor.
-  - `rocket`: Rocket Battery, Warboss and Gyrocopter rockets.
+  - `bolt`: Rail Cannon.
+  - `rocket`: Rocket Battery, Warboss and Gyrocopter rockets, and the Interceptor's missile. Three recorded launch variants (ignition thump, rising hiss, crackle, fly-off) at volume 0.25, with at least 0.12 s between plays so a Rocket Battery salvo stays readable.
   - Synth `gun`: Goblin rifles, gatlings, flak and the Junk Tank.
   - Other shooters are silent at launch; their impacts still play a sound.
 - `explosion`: lobbed and siege impacts, machine deaths, and most champion abilities and wishes.
@@ -174,25 +174,28 @@ One `<audio>` element plays the music (loop, volume 0.5) and crossfades over 1 s
 
 Only the synth `gun`, plus the death and lob-launch thumps, are still synthesized.
 
-## Factions (11)
-Djinn · Verdant · Mutants · Magic Knights · Goblins · Undead · Automatons · Dragons
+## Factions (12)
+Djinn · Verdant · Mutants · Magic Knights · Goblins · Undead · Automatons · Dragons · Fallen Host · Everwinter Court · Starless · Kitsune Clan
 
-Drawn sprite sheets (idle, walk, attack, death) done for all eight factions. Painted unit art done: Djinn, Verdant, Mutants, Magic Knights, Dragons, Goblins, Undead, Automatons. All eight factions are painted.
+Drawn sprite sheets (idle, walk, attack, death) done for all eleven factions. Painted unit art done for all of them.
 
-### New factions (placeholder art)
+### Fallen Host, Everwinter Court, Starless
 | Faction | Units | Champion (every 6s) | Traits | Wish |
 |---|---|---|---|---|
-| **Fallen Host** (`demon`) — painted | Cinderlings ×3, Penitent Colossus, Choir Archon (hits air, burns), Blade Seraph, Burning Herald, Chainwarden, Brimstone Censer (burning splash), Flame Sister (allies near her heal 25% of damage dealt) | Fallen Archangel: ring of hellfire | +25% damage, lose 1% max HP/s while fighting; explode on death for 20% max HP nearby | **Judgment**: burning halo + falling spears for 5s |
-| **Everwinter Court** (`frost`) — painted | Rime Wolves ×3, Frost Troll, Rimewitch (hits air), Skate Assassin, Aurora Serpent, Winter Matriarch, War Mammoth (lobbed boulder), Cryo Embalmer (heal + small shield) | Frost Hydra: freezes nearby enemies 1.5s | Frostbite: hits slow 15% for 2s; 3 stacks freeze 1s (champions immune) | **Absolute Zero**: 50% slow + damage for 5s |
-| **Void Beasts** (`void`) | Voidling ×3, Abyss Hulk, Eye Stalker (beam, hits air), Rift Stalker (blinks to the backline every 8s), Void Ray, Tentacle Maw, Gravity Well (splash that drags enemies together), Void Shepherd (shields, even at full HP) | The Devourer: pulls nearby enemies in and bites | Once per unit at 50% HP: blink 40px back, untargetable 1s; kills heal the killer 15% | **Black Hole**: pulls enemies in for 3s, then bursts |
+| **Fallen Host** (`demon`) | Cinderlings ×3, Penitent Colossus, Choir Archon (hits air, burns), Blade Seraph, Burning Herald, Chainwarden, Brimstone Censer (burning splash), Flame Sister (allies near her heal 25% of damage dealt) | Fallen Archangel: ring of hellfire | +25% damage, lose 1% max HP/s while fighting; explode on death for 20% max HP nearby | **Fallen Judgment**: a sigil opens, a burning spear falls into it, the ground erupts |
+| **Everwinter Court** (`frost`) | Rime Wolves ×3, Frost Troll, Rimewitch (hits air), Skate Assassin, Aurora Serpent, Frost Hydra (frost beam), War Mammoth (lobbed boulder), Cryo Embalmer (heal + small shield) | Winter Matriarch: freezes nearby enemies 1.5s | Frostbite: hits slow 15% for 2s; 3 stacks freeze 1s (champions immune) | **Absolute Zero**: crystals freeze everything inside for 1.6s, then chill and wound |
+| **Starless** (`void`) | Star Mites ×3, Hollow Colossus, Void Seer (beam, hits air), Rift Stalker (blinks to the backline every 8s), Night Wyrm, Grasper, Gravity Maw (splash that drags enemies together), Star Shepherd (shields, even at full HP) | The Devourer: pulls nearby enemies in and bites | Once per unit at 50% HP: blink 40px back, untargetable 1s; kills heal the killer 15% | **Black Hole**: pulls enemies in for 3s, then bursts |
+| **Kitsune Clan** (`kitsune`) | Fox Kits ×3, Oni Bodyguard, Shuriken Thrower (small splash, hits air), Shadow Ninja (blinks to the backline every 8s), Paper Crane Swarm, Kitsune Kunoichi, Firework Monk (burning splash), Illusionist (heal + fresh decoy) | Nine-Tailed Kitsune: volley of fox-fire orbs (3/6/9 by tier) | Decoy: the first hit on each unit strikes an illusion; Fox-fire: units burst on death and burn enemies nearby | **Hundred Foxes**: ghost foxes stampede for 5s, burning and slowing enemies |
 
-Void Beasts still use placeholder art until their sprite sheets arrive. The Everwinter Court has its own art (units, tower, emblem, wish icon and wish effect); its champion, the Frost Hydra, grows a head per tier (one, two, three). The Fallen Host has its own units, tower, emblem, wish icon and wish effect (built from strips in `art/wish_fx/parts/` by `tools/judgment.py`).
-- `ART_ALIAS` maps each new unit to an existing unit's sheets.
-- `FAC_ALIAS` borrows a tower and emblem for each new faction.
-- Everything borrowed is recoloured with that faction's `TINT` (grey → sepia → hue shift) when it loads.
-- To swap in real art, embed the new sheets under the new unit keys (e.g. `imp1`) and remove that key from `ART_ALIAS`.
+Art import: `python3 tools/import_factions.py <unzipped packs>` copies the drops into the art folders, then `tools/sheets.py`,
+`embed_sheets.py`, `embed.py`, `towers.py`, `ui.py`, `wishfx.py` and `parts.py` embed them.
+- Animated towers (Fallen, Everwinter, Starless): rows idle / hurt / burning loop by HP, the collapse row plays once at 0 HP.
+- The Frost Hydra has drawn sheets with one, two and three heads for tiers 1–3 (`art/sheets/hydra/`, cleaned to 128 px
+  frames by `python3 tools/hydra.py`, then `tools/sheets.py` and `tools/embed_sheets.py`). Its attack is a frost beam (mouth,
+  mid strip, impact) from each breathing head: two at tier 2. Every 4th attack of a tier-3 hydra plays the three-headed
+  lightning breath (`frost_sht_t4`) with three lightning beams (`HYD_EVERY`, visual only). Mouth points are `HYD_M`.
 
-Balance (`FACMOD` re-tuned with `tools/simrun.js`): 1,980 AI-vs-AI matches; every faction wins 45.8–55.6%; average match length 4.69 min; 82% end by base destruction.
+Balance (`FACMOD`, tuned with `tools/balance.py` on the 11 factions): 11,832 AI-vs-AI matches pooled over three runs; every faction wins 47.4–52.3% (Everwinter 47.4, Starless 48.2, Automatons 48.6, Djinn 49.0, Goblins 49.6, Mutants 49.7, Dragons 50.0, Fallen Host 51.5, Knights 51.7, Verdant 51.8, Undead 52.3); average match length 4.7 min. Single 8-rep runs swing about ±2 points per faction, so smaller gaps are noise.
 
 ## Layout
 - `index.html` — the full game
@@ -205,27 +208,31 @@ Balance (`FACMOD` re-tuned with `tools/simrun.js`): 1,980 AI-vs-AI matches; ever
 - `art/bases/` — the earlier single-image base art (used only if a tower sheet is missing)
 - `art/maps/layers/` — the battle maps: `<map>_sky/_mid/_ground.png` for Desert Ruins, Sky Bridge and Volcanic Wastes (`tools/maps.py`)
 - `tools/cut.py` — removes the magenta background and trims a sprite
-- `art/units/anim.json` — per-unit animation regions (wing flaps, flames, tails, cloth, wheels, glows)
-- `tools/embed.py` — re-embeds `art/units` (sprites, `meta.json`, `anim.json`) into `index.html` (run from repo root; needs Pillow). Sprites are embedded as lossless WebP
+- `tools/embed.py` — re-embeds `art/units/meta.json` (each unit's measured height, anchor and movement style) into `index.html` as `SPR_META`
 
 ## Animation
-Each unit is one painted pose. Motion comes from two layers:
+Each unit plays its drawn sheet (idle, walk, attack, death; see Unit sprite sheets below), plus:
 - **Whole-sprite motion** — movement style per unit (`mv` in `meta.json`: `hop` default, `stomp`, `gallop`, `crawl`, `roll`, `float`), attack wind-up and strike, hit knockback, and a death animation.
-- **Region warps** — `anim.json` marks parts of a sprite and how they move. The game bakes a 12-frame loop per sprite the first time it appears. The region format is documented above `prepReg` in `index.html`.
 - **Combat effects** — drawn in code, no art needed: melee slash arcs, muzzle bursts, spell charge-ups before each cast (units listed in `CAST`), impact sparks and blasts, hit recoil, footstep dust in time with the walk cycle, a shadow that shrinks when a unit leaves the ground, speed lines on divers, and a dust ring when a unit arrives.
 - **Faction powers** — each power has a cast flash, a ground rune, its own effect while active (tornado, vines, storm cloud, ground cracks, EMP rings and arcs, meteors, bombers with falling bombs, holy beam) and marks left on the ground. These are visual only: `wishFx`, `drawZone` and `blastFx` in `index.html`.
 - **Champion abilities and the shield** — champion specials get matching effects (`champFx`, including fire and acid cones), and the shield is a rising hex dome that ripples where it absorbs a hit.
 
-To preview, open `index.html#anim`. Options are separated by `;`, e.g. `index.html#anim=wyv,gry;t=2;s=move;z=4` (units, tier, state `idle|move|atk|die`, zoom). After editing `anim.json` or `meta.json`, run `python3 tools/embed.py`.
+To preview, open `index.html#anim`. Options are separated by `;`, e.g. `index.html#anim=wyv,gry;t=2;s=move;z=4` (units, tier, state `idle|move|atk|die`, zoom). After editing `meta.json`, run `python3 tools/embed.py`.
+
+## Game file size and faction art on demand
+`index.html` holds the code, sounds, maps, UI and shared effects (about 7 MB). Art that only one faction uses lives in
+`assets/` as lossy WebP files (q82, alpha q90): `sheets_<faction>` (all its unit sheets, `tools/embed_sheets.py`),
+`tower_<faction>` (`tools/towers.py`), `wfx_<wish>` (`tools/wishfx.py`) and `atk_<unit>` (`tools/attacks.py`). The tools
+write the files with a content hash in the name (`tools/assets.py`) and keep only the metadata in `index.html`. The
+game loads a faction's files the first time it is needed (`needFac`): when it is picked in the menu, when a match
+starts (the clock waits for both factions, showing "Loading art"), or when one of its unit icons is shown. The service
+worker caches each file on first use, so later visits and offline play load nothing.
 
 ## Install as an app
 `manifest.json`, `sw.js` and `icon-*.png` make the game installable (home-screen icon, fullscreen, works offline) when `index.html` is served from its own web address, e.g. GitHub Pages. The claude.ai artifact can't install because its frame blocks service workers. Bump `VERSION` in `sw.js` whenever `index.html` changes.
 
-## Champion poses
-`art/poses/src/` holds the drawn pose strips (idle, walk, attack, death on magenta). `python3 tools/poses.py` cuts them into frames + `art/poses/poses.json`; `python3 tools/embed_poses.py` embeds them in `index.html` as `SPR_POSE`. Champions with poses for a tier use them; other tiers keep their single painted sprite.
-
 ## Unit sprite sheets
-Drawn idle, walk, attack and death animation for any unit. When a unit has a sheet for its tier (or a lower tier), the game plays it instead of the single sprite, region warps and champion poses. Combat effects (slashes, muzzle bursts, dust) still apply.
+Drawn idle, walk, attack and death animation for any unit. Every unit has sheets; a tier without its own sheet uses the tier below. Combat effects (slashes, muzzle bursts, dust) still apply.
 
 **Making a sheet**
 - One PNG per unit per tier, named `<faction>_<unit>_t<tier>.png`, e.g. `mutant_leaper_t1.png` or `knight_grand_paladin_t1.png`. The unit part can be the full name with underscores, one distinctive word, or the 3-letter key (`lep`). Faction can be singular or plural (`mutant`, `mutants`, `auto`, `automatons`).
@@ -238,7 +245,7 @@ Drawn idle, walk, attack and death animation for any unit. When a unit has a she
 **Adding sheets**
 1. Put them in `art/sheets/src/`.
 2. `python3 tools/sheets.py` (for magenta sheets) keys out the magenta, trims each frame, scales the whole sheet by one factor so the unit never changes size, and normalizes to 64×64 frames (128×128 for champions), bottom-centre aligned with the feet on one baseline. Output: `art/sheets/out/<key><tier>.png` and `sheets.json`. It prints a warning if a row doesn't have 4 frames.
-3. `python3 tools/embed_sheets.py` embeds them into `index.html` as `SPR_SHEET` (lossy WebP).
+3. `python3 tools/embed_sheets.py` packs each faction's sheets into one file, `assets/sheets_<faction>.<hash>.webp` (lossy WebP q82, hard alpha), and writes their metadata into `index.html` as `SPR_SHEET` / `SHEET_FILE`.
 4. Check them with `index.html#anim=lep;s=atk` (states `idle`, `move`, `atk`, `die`), then bump `VERSION` in `sw.js`.
 
 **Fire glow and embers** (`FIRE_GLOW` in `index.html`, Dragons): bright fire pixels in each frame (flames, breath, fireballs, lava) get a soft orange halo baked into the frames once at match start, and small embers drift up from them, more on attack frames. Fire projectiles trail embers, fire impacts and meteors burst into them, and burning units shed them. Tunables: `FIRE_GLOW_ALPHA`, `FIRE_EMBER_RATE`, `FIRE_EMBER_ATK`.
@@ -273,13 +280,14 @@ Drawn effect sheets live in `art/fx/src/` (4×4 on magenta). `python3 tools/fx.p
 | `fx_explosions.png` | explosion, debris, fire, smoke |
 | `fx_hits_a.png` | Mutant blood, Dragon fire, Undead ghost, Automaton lightning |
 | `fx_hits_b.png` | Knight holy, Verdant sap, Djinn sand, Goblin shrapnel |
+| `fx_hits_c.png` | Fallen: chain swing, hook impact, wing slash, fire burst (built by `tools/fallen.py`) |
 | `fx_impacts.png` | blood, spark, dust, crystal |
 | `decals_ground.png` | 16 stills: blood, scorch, rubble, bile (4 each) |
 
 Row names and blending are set in `SHEETS` in `tools/fx.py`: additive for fire, magic, electric and holy rows, normal for blood, dust, smoke and debris (the explosion's last frame is smoke, so it's drawn normally).
 
 **In the game** (`FX_FPS`, `FX_MAX`, `DECAL_FADE`, `DECAL_MAX` in `index.html`): each effect plays once at 14 fps with its base at the target's feet, then is removed; at most 90 play at once.
-- Every hit plays the attacker's faction row on the target, flipped to face away from the attacker. Hits on a shielded unit play `crystal`; base-tower shots play `spark`.
+- Every hit plays the attacker's faction row on the target, flipped to face away from the attacker. Fallen Host hits play the fire burst (`hit_demon`); the Chainwarden's hook and the Blade Seraph's wing slash have their own rows (`HIT_UNIT`), and the Chainwarden whirls its chain as it throws. Hits on a shielded unit play `crystal`; base-tower shots play `spark`.
 - Siege splash hits and airstrike bombs play `explosion` (fire-type siege plays `fire`), meteors add `smoke`, and each leaves a scorch decal.
 - Deaths play an effect and leave a decal by what the unit is made of (`MATERIAL` and `MAT_UNIT`): flesh → blood, Mutants → bile, machines → explosion and rubble, golems → debris and rubble, Undead → ghost and rubble, plants (Verdant) and spirits → their effect, no decal. Fliers leave no decal.
 - Decals use a random variant and random horizontal flip, draw beneath units, fade out over 8 s, and at most 40 stay on the ground (oldest removed first).
@@ -289,7 +297,7 @@ Row names and blending are set in `SHEETS` in `tools/fx.py`: additive for fire, 
 **Size**: hit effects are capped at 34 px (0.75× the target's height), death effects at 54 px, and splash explosions at 1.2× the splash radius. Blood and acid sprays fly about half as far with fewer drops, so splatter stays around the unit.
 
 ## Battle maps
-Desert Ruins, Sky Bridge and Volcanic Wastes are drawn from three layers in `art/maps/layers/`: `<map>_sky.png` (opaque), `<map>_mid.png` and `<map>_ground.png` (transparent). All are 720 px tall and loop seamlessly left to right. `python3 tools/maps.py` embeds them in `index.html` as `MAP_LAYERS`: mid and ground lossless (crisp pixels), sky lossy.
+Desert Ruins, Sky Bridge and Volcanic Wastes are drawn from three layers in `art/maps/layers/`: `<map>_sky.png` (opaque), `<map>_mid.png` and `<map>_ground.png` (transparent). All are 720 px tall and loop seamlessly left to right. `python3 tools/maps.py` embeds them in `index.html` as `MAP_LAYERS`: mid and ground lossless (crisp pixels), sky lossy q82.
 
 - **Drawing**: each layer is scaled to the canvas height with nearest-neighbour scaling, then tiled across the screen with whole-pixel tile edges (no gaps). The order is sky, mid, ground, then the battle.
 - **Parallax**: sky scrolls at 0.05× the camera, mid at 0.45×, ground at 1× (`MAP_PAR`).
@@ -318,19 +326,85 @@ Desert Ruins, Sky Bridge and Volcanic Wastes are drawn from three layers in `art
 - **Wish buttons**: the Wish button shows `wish_<faction>.png` for the player's faction, and the Shield button shows `wish_shield.png`. Icons are greyed and dim while charging, and turn full colour with a pulse when ready.
 
 ## Projectiles
-Drawn projectiles come from `art/projectiles/proj_<sheet>.png`: four 256×256 sheets, each a 4×4 grid of 64×64 cells. Each row is one projectile with 4 looping frames, all pointing right. `python3 tools/projectiles.py` embeds them as `PROJ_DATA`.
+Drawn projectiles come from `art/projectiles/proj_<sheet>.png`: five 256×256 sheets, each a 4×4 grid of 64×64 cells. Each row is one projectile with 4 looping frames, all pointing right. `python3 tools/projectiles.py` embeds them as `PROJ_DATA`.
 
 | Sheet | Row 1 | Row 2 | Row 3 | Row 4 |
 |---|---|---|---|---|
 | `physical` | wooden arrow (Bone Archer T1–2) | gold rune arrow (Runebow Archer, Skyward Arbalest) | ghost arrow (Bone Archer T3, Bone Ballista) | chained harpoon (Harpoon Crew) |
-| `magic` | fireball (Firecaller, Wyvern, Ancient Wyrm) | spirit bolt (Sparkcaster, Storm Coil, Skyskiff, Wraith, Lich King) | plasma (Arc Gunner, Aero Drone, Drone Swarm, Interceptor, Rail Cannon) | holy orb (Sun Trebuchet T2–3, Knight tower shots) |
+| `magic` | fireball (Firecaller, Wyvern, Ancient Wyrm) | spirit bolt (Sparkcaster, Storm Coil, Skyskiff, Wraith, Lich King) | plasma (Arc Gunner, Aero Drone, Drone Swarm, Rail Cannon) | holy orb (Sun Trebuchet T2–3, Knight tower shots) |
 | `siege` | boulder (Corpse Catapult, Sun Trebuchet T1) | lava rock (Magma Golem) | rune shell (Rune Mortar) | rocket (Rocket Battery, Gyrocopter, Warboss barrage) |
 | `organic` | bile glob (Acid Spitter, Gore Wing, Bile Cannon) | bone spine (Spine Hurler) | sap blob (Sap Gunner) | seed pod (Grove Catapult) |
+| `fallen` | chain hook (Chainwarden) | fire bolts (Choir Archon, Burning Herald) | | |
+
+**Fallen Host effects**: `art/fx/fallen/chain_hook.png` and `flame_wing.png` are two drawn sheets (4 frames × 3 rows on magenta). `python3 tools/fallen.py` cuts them into `art/fx/src/fx_hits_c.png` (swing, impacts and slash, for `tools/fx.py`) and `art/projectiles/proj_fallen.png` (the flying hook and fire bolts, looping their grown frames, tip at the same spot as the other projectiles, for `tools/projectiles.py`). Run all three after changing a source.
 
 - **Animation and rotation**: frames loop at 12 fps (`PROJ_FPS`). Each projectile is rotated to its flight angle. Lobbed shots follow the arc, and bent shots (Interceptor, Bone Ballista, Skyward Arbalest) follow the bend. A shot flying left is flipped so it stays right side up.
 - **Size and blending**: drawn at half the unit sprite scale (`PROJ_SCALE`), with the head on the target. The magic sheet is drawn additively.
 - **Unchanged**: Goblin guns (Grunt Squad, Sniper, Flak Truck, Junk Tank, the Warboss's gatling) keep their tracer lines. Vine Lasher, Mothwing and Gryphon Rider shots keep their drawn shapes.
 - **Mapping**: `PROJ_SPR` in `index.html` maps each unit to its sheet and row.
+
+## Polish pass
+All these screens use the pixel UI kit.
+
+**Tutorial.** The first ⚔ PLAY starts a short guided match as the Djinn on Easy. It covers buying a unit, holding its card to upgrade it, buying income and casting a wish.
+- **Skip** on the coach panel ends the guide; the match carries on as a normal game.
+- It is shown once (`skyjinn-tut` in localStorage) and can be replayed from Settings.
+
+**Juice** (`HITSTOP`, `DNUM_MIN`, `SLOWMO`, `ZOOM`):
+- **Hit-stop:** a 60 ms freeze on champion hits and on base hits of 25+ damage, at most once every 0.45 s.
+- **Damage numbers:** every hit over 40 floats a number. They can be turned off in Settings.
+- **Coin pops:** a coin and `+N` jump from each enemy your units kill.
+- **Final base kill:** 1.5 s of 0.3× slow motion while the camera zooms 1.6× onto the falling base, then the end screen.
+
+**End screen.** Shows kills, units lost, gold earned and damage to base, plus the MVP: the unit type that dealt the most damage, with its sprite.
+- Buttons: Rematch, Campaign and Menu, plus Next stage ▶ after a campaign win, which opens that stage's briefing.
+
+**Campaign world map.** Each faction has a winding path of 6 stage nodes over the world art. The travelled part is gold, the next stage pulses and the boss stage wears a crown.
+- Tapping a stage opens its briefing: a 2-line story intro (`STORY`, written for all 11 factions), the opponent, the map and the stars so far.
+
+**Settings** (`skyjinn-settings`):
+- music and SFX volume sliders
+- game speed: 1×, 1.5× or 2×
+- damage numbers on or off
+- fullscreen
+- replay tutorial
+- reset progress, behind a confirm dialog. It clears stars, crowns, unlocks, tints, gems and Forge upgrades, and keeps settings.
+
+The pause menu also opens Settings, without the tutorial and reset buttons.
+
+**Progression** (`skyjinn-meta`):
+- **Crowns:** 1 per campaign ★, plus 5 for conquering a faction's campaign.
+- **Factions:** Djinn, Verdant, Mutants and Knights start unlocked. The other seven cost 12 crowns each. A faction with campaign progress stays unlocked.
+- **Unit tints:** Frost, Ember, Venom, Royal, Gilded and Shadow cost 4–10 crowns. They are baked into the player's sheets and icons (`TINTS`), and AI vs AI ignores them.
+
+## Per-unit attack sheets
+`art/attacks/atk_<faction>_<unit>.png` are 768×576 sheets: 3 rows of 4 frames, 192 px cells. `attacks.json` gives each file's unit key and kind. `python3 tools/attacks.py` embeds them as `ATK_DATA`.
+- **Projectile units:**
+  - Row 1 is the muzzle flash (16 fps, left-middle on the muzzle, turned to the shot).
+  - Row 2 is the bolt in flight (12 fps loop, the head on the projectile).
+  - Row 3 is the impact (14 fps, centred on the target's body).
+  - The Choir Archon, Rimewitch, Aurora Serpent, Winter Matriarch and Gryphon Rider impacts are ground eruptions at the target's feet.
+  - The Gyrocopter, Warboss and Flak Truck scatter 2–3 impacts.
+  - A cell is 40 world px.
+- **Beam units** (Arc Gunner, Drone Swarm, Aero Drone, Rail Cannon):
+  - The flare, a strip tiled to the target's body (26 px, the Rail Cannon's 40) and the impact show for 0.25 s (the Rail Cannon's 0.4 s).
+  - The bolt stays hidden, so damage lands exactly when it did.
+- **Coverage:** every listed unit has its sheet, including the Void Grasper, and the Vine Lasher uses the `_alt` sheet from tier 3. The Mothwing's sheet is a wing-flick puff, a pollen dart and a pollen cloud.
+- **Interceptor lock-on:** its row 1 is a lock-on reticle. Frames 1–2 sit on the target for the 0.3 s before the missile fires, frames 3–4 play as the launch flash on the muzzle, then the missile (row 2) flies along its launch curve and row 3 explodes on the hit (`LOCK` in `tools/attacks.py`).
+
+## Beams and weapon shots
+**Beams** (`tools/beams.py`, `art/beams/src/`): spirit for the Sparkcaster, Storm Coil, Wraith and Lich King, holy for the Sun Trebuchet from tier 2 and the Knights' tower shots, and void for the Void Seer, Night Wyrm, the Starless tower shots and The Devourer's pull (a void beam to each of up to 5 enemies it drags in).
+- **Drawing:** the start burst sits on the muzzle, the middle is tiled to the target's front edge at body-centre height, and the beam-end impact is drawn over the target along the beam. The impact plays frame 1 on contact, loops frames 2–3, then plays frame 4.
+- **Area beams:** the Trebuchet and the tower also get the ground eruption.
+- **Hit reaction:** a beam flashes its target for 2 frames and knocks it back 2 px. The bolt stays hidden, so damage timing is unchanged.
+- **Spirit and void sheets:** both are derived from the electric beam sheet (blue turned to teal, or to a darker violet), since no spirit or void beam body was drawn.
+- **Void impact** (`beam_impact_void.png`): 12 cells of 256x192 with the contact point at (104, 96) (`IMP` in `tools/beams.py`). It plays at 20 fps: frames 1–4 as the hit, 5–8 looped while the beam is held, 9–12 as the beam fades. A void beam shows for 0.6 s (`BEAM_LIFE`) so all three phases fit; damage timing is unchanged.
+
+**Weapon shots** (`tools/shots.py`, `art/shots/src/`):
+- flame jets on Kobold and Raptor hits
+- a handgun flash on the Dirt Bike Raider
+- `flames_pulse` for the Ancient Wyrm's breath
+- the Rail Cannon's charge-up at its muzzle just before it fires
 
 ## Faction power effects
 `art/wish_fx/wish_fx_<name>.png`: 1024×1024, a 4×4 grid of 256×256 frames read left to right, top to bottom. `python3 tools/wishfx.py` embeds them as `WFX_DATA`, along with each sheet's drawn width and base line measured from its loop frames.
@@ -350,17 +424,45 @@ Drawn projectiles come from `art/projectiles/proj_<sheet>.png`: four 256×256 sh
 | `shield_dome` | Shield Dome (all factions) | a 20% teal ellipse on the ground behind units |
 | `meteor_shower` | Dragon Meteor Shower | the sheet draws the meteors and impacts; the meteors still hit as before |
 | `plague_of_bones` | Undead Plague of Bones | the 6 skeletons rise one by one during the loop frames |
+| `black_hole` | Starless Black Hole | its own layout: 5×3 frames of 256 px, centred on the core at (128,128) (`GRID` in `tools/wishfx.py`). Drawn at the pull point, above the ground and below units, scaled so the disk spans 2× the pull radius (about 230 world px). Row 1 opens over the first 0.5 s, row 2 loops at 8 fps until the burst, and row 3 (collapse and shockwave) plays at 10 fps from the burst, outliving the zone, with a light shake on the shockwave. The old gradient stays as the fallback until the sheet decodes. |
 
 Every faction power keeps its short screen flash; the old vector drawings, runes and rings are no longer drawn.
 
-## Faction towers
-Each side's Sky Anchor is drawn from `art/towers/src/tower_<faction>.png` (512×512, a 2×2 grid of 256×256 states, base bottom-centre). `python3 tools/towers.py` measures each state's base line and the top of the structure (ignoring the painted smoke), then embeds them in `index.html` as `TOWER_DATA`.
+## Pixel effects (PVFX)
+42 pixel effects live in `art/pvfx/fx/<family>_<effect>/`, each a `sprite-sheet.png` plus a `manifest.json` with every frame's sheet rect, duration in ms, pivot and loop mode. `python3 tools/pvfx.py` embeds every sheet as lossless WebP, with a compact frame table (`[x, y, w, h, ms]` per frame, plus the pivot and a loop flag), as `PVFX_DATA`. Frames play at their exact rects and durations, anchored at the pivot, with image smoothing off (except the painted `ui_coin-pickup`, `ui_gem-pickup` and `ui_level-up`).
 
-- **State by base HP**: top-left above 66%, top-right 33–66%, bottom-left 1–33%, bottom-right at 0 (destroyed).
-- **Breaking**: when a tower drops to a worse state, three `debris` bursts (`fx_explosions` row 2) play over it, and the tower and screen shake briefly (`towerBreak`).
-- **Drawing**: the enemy tower is mirrored. All towers share one scale (`TOWER_H`, 138 world px for full-height art), so they keep their drawn proportions.
-- **Shots**: the tower's shot starts just below the top of its current state's art (`towerShotY`).
-- **End screen**: shows both towers in their final state, so the loser's is rubble.
+`pvfx(name, x, y, {loop, follow: unit})` starts a one-shot effect. Effects are drawn at a fixed pixel density that matches the game art (`PV_K`, 0.3–0.6 world px per pixel). One-shots are depth-sorted with the other effects, with at most 60 live at once. The wish warning ring and the shockwave ring are stretched to the wish's or ability's actual radius instead. Unused effects (`status_bleeding`, `ui_heal-plus`) are switched off in `PV_OFF`; `art/pvfx/REGENERATE.md` lists what is on and the sizes needed for the rest. Status auras are drawn from each unit's state for as long as the status lasts:
+
+| Status | Effect |
+|---|---|
+| burning | burning-aura |
+| frozen | frozen-chill |
+| acid | poisoned |
+| stun | stun-stars |
+| chill or slow | slowed |
+| auto or electric hits | electrified (0.6 s) |
+| damage buff | blessed |
+| Holy Rage | haste |
+| support shields | shield-bubble |
+
+Hits, deaths, champion abilities, wish telegraphs, dust, heals, lifesteal, skeleton raising, map ambience (Desert Ruins, Volcanic Wastes, Sky Bridge) and champion ascension use the rest. The gold counter, the end-of-match gem reward, unit upgrades and Forge rows play the smooth painted `ui_` effects as 48–60 CSS px DOM overlays; ascension in battle keeps the pixel `ui_level-up-pixel`. All of this is visual only: no stat or timing changes, and nothing runs in the sim. Ambience is skipped when the system asks for reduced motion.
+
+Effects: PVFX Foundry (CC0). See `art/pvfx/LICENSE_PVFX_CC0.txt`.
+
+## Faction towers
+Each side's Sky Anchor is drawn from `art/towers/src/tower_<faction>.png`. `python3 tools/towers.py` measures each state's base line and the top of the structure, and embeds the sheets in `index.html` as `TOWER_DATA`.
+
+- **Animated towers** (every faction except the Everwinter Court): 4 rows of square frames, for example 1280×1024 = 5×4 frames of 256 px, all on one baseline. `F` (frame size) and `n` (frames per row) tell the game how to read them.
+  - Row 1 is idle (above 66% HP), row 2 damaged (33–66%) and row 3 burning (below 33%). Each loops.
+  - Row 4 plays the collapse once when the base falls, then holds the rubble.
+  - For the three live states the shot origin is the intact structure's top (the median of row 1), since damage adds smoke and flames above the tower, not height.
+- **Everwinter Court:** a 2×2 sheet of four HP states (top-left above 66%, top-right 33–66%, bottom-left 1–33%, bottom-right destroyed).
+- **Size:** `TOWER_SIZE` multiplies the shared scale (`TOWER_H`) per faction: demon 0.85, frost 0.85, void 0.8, all others 1. The newer towers are drawn a little smaller so they look less pixelated.
+  - It applies through `towerScale` to drawing, the shot origin and the break debris.
+  - It also applies to the point beams and attack effects aim at, and to the final-kill debris and zoom.
+- **Breaking:** when a tower drops to a worse state, debris bursts play over it, and the tower and screen shake briefly (`towerBreak`).
+- **Drawing:** the enemy tower is mirrored.
+- **End screen:** shows both towers in their final state.
 
 ## Match end
 A match lasts 6 minutes. The last minute is overtime (`OVERTIME` in `index.html`): the home-defence bonus is off and bases take double damage. If both bases still have the same HP at the time limit, the side whose front line has pushed further wins, then the side with more kills; only then is it a draw. A campaign win decided this way earns 1 star.

@@ -74,7 +74,7 @@
    5,
    5
   ],
-  "src": "demon_fallen_archangel_t1.png"
+  "src": "demon_afd_t1.png"
  },
  "afd2": {
   "F": 128,
@@ -91,7 +91,7 @@
    5,
    5
   ],
-  "src": "demon_fallen_archangel_t2.png"
+  "src": "demon_afd_t2.png"
  },
  "afd3": {
   "F": 128,
@@ -108,7 +108,58 @@
    5,
    5
   ],
-  "src": "demon_fallen_archangel_t3.png"
+  "src": "demon_afd_t3.png"
+ },
+ "ahk1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 3,
+  "ih": 109,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_ahk_t1.png"
+ },
+ "ahk2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 4,
+  "ih": 110,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_ahk_t2.png"
+ },
+ "ahk3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 110,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_ahk_t3.png"
  },
  "apr1": {
   "F": 128,
@@ -128,7 +179,7 @@
    4,
    4
   ],
-  "src": "frost_cryo_embalmer_t1.png"
+  "src": "frost_apr_t1.png"
  },
  "apr2": {
   "F": 128,
@@ -145,7 +196,7 @@
    4,
    4
   ],
-  "src": "frost_cryo_embalmer_t2.png"
+  "src": "frost_apr_t2.png"
  },
  "apr3": {
   "F": 128,
@@ -162,7 +213,7 @@
    4,
    4
   ],
-  "src": "frost_cryo_embalmer_t3.png"
+  "src": "frost_apr_t3.png"
  },
  "arc1": {
   "F": 128,
@@ -581,7 +632,7 @@
    5,
    5
   ],
-  "src": "demon_flame_sister_t1.png"
+  "src": "demon_bpr_t1.png"
  },
  "bpr2": {
   "F": 128,
@@ -598,7 +649,7 @@
    5,
    5
   ],
-  "src": "demon_flame_sister_t2.png"
+  "src": "demon_bpr_t2.png"
  },
  "bpr3": {
   "F": 128,
@@ -615,7 +666,7 @@
    5,
    5
   ],
-  "src": "demon_flame_sister_t3.png"
+  "src": "demon_bpr_t3.png"
  },
  "brd1": {
   "F": 128,
@@ -689,7 +740,7 @@
    5,
    5
   ],
-  "src": "demon_chainwarden_t1.png"
+  "src": "demon_bsp_t1.png"
  },
  "bsp2": {
   "F": 128,
@@ -706,7 +757,7 @@
    5,
    5
   ],
-  "src": "demon_chainwarden_t2.png"
+  "src": "demon_bsp_t2.png"
  },
  "bsp3": {
   "F": 128,
@@ -723,7 +774,7 @@
    5,
    5
   ],
-  "src": "demon_chainwarden_t3.png"
+  "src": "demon_bsp_t3.png"
  },
  "cat1": {
   "F": 128,
@@ -1304,6 +1355,111 @@
   ],
   "src": "auto_drone_swarm_t3.png"
  },
+ "dvr1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 3,
+  "ih": 116,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_dvr_t1.png"
+ },
+ "dvr2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 1,
+  "ih": 118,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_dvr_t2.png"
+ },
+ "dvr3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 1,
+  "ih": 116,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_dvr_t3.png"
+ },
+ "eys1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 3,
+  "ih": 109,
+  "mz": [
+   124.1,
+   50.6
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_eys_t1.png"
+ },
+ "eys2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 3,
+  "ih": 109,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_eys_t2.png"
+ },
+ "eys3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 107,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_eys_t3.png"
+ },
  "far1": {
   "F": 128,
   "air": false,
@@ -1322,7 +1478,7 @@
    4,
    4
   ],
-  "src": "frost_rimewitch_t1.png"
+  "src": "frost_far_t1.png"
  },
  "far2": {
   "F": 128,
@@ -1339,7 +1495,7 @@
    4,
    4
   ],
-  "src": "frost_rimewitch_t2.png"
+  "src": "frost_far_t2.png"
  },
  "far3": {
   "F": 128,
@@ -1359,7 +1515,7 @@
    4,
    4
   ],
-  "src": "frost_rimewitch_t3.png"
+  "src": "frost_far_t3.png"
  },
  "fcl1": {
   "F": 128,
@@ -1496,7 +1652,7 @@
    4,
    4
   ],
-  "src": "frost_aurora_serpent_t1.png"
+  "src": "frost_fow_t1.png"
  },
  "fow2": {
   "F": 128,
@@ -1513,7 +1669,7 @@
    4,
    4
   ],
-  "src": "frost_aurora_serpent_t2.png"
+  "src": "frost_fow_t2.png"
  },
  "fow3": {
   "F": 128,
@@ -1530,15 +1686,16 @@
    4,
    4
   ],
-  "src": "frost_aurora_serpent_t3.png"
+  "src": "frost_fow_t3.png"
  },
  "fqn1": {
   "F": 128,
   "air": false,
   "ax": 64.0,
-  "fy": 127,
-  "hit": 1,
-  "ih": 87,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 118,
   "mz": null,
   "n": [
    4,
@@ -1546,15 +1703,16 @@
    4,
    4
   ],
-  "src": "frost_frost_hydra_t1.png"
+  "src": "frost_fqn_t1.png"
  },
  "fqn2": {
   "F": 128,
   "air": false,
   "ax": 64.0,
-  "fy": 127,
-  "hit": 1,
-  "ih": 95,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 118,
   "mz": null,
   "n": [
    4,
@@ -1562,15 +1720,16 @@
    4,
    4
   ],
-  "src": "frost_frost_hydra_t2.png"
+  "src": "frost_fqn_t2.png"
  },
  "fqn3": {
   "F": 128,
   "air": false,
   "ax": 64.0,
-  "fy": 127,
-  "hit": 1,
-  "ih": 96,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 120,
   "mz": null,
   "n": [
    4,
@@ -1578,7 +1737,7 @@
    4,
    4
   ],
-  "src": "frost_frost_hydra_t3.png"
+  "src": "frost_fqn_t3.png"
  },
  "fsp1": {
   "F": 128,
@@ -1595,7 +1754,7 @@
    4,
    4
   ],
-  "src": "frost_rime_wolves_t1.png"
+  "src": "frost_fsp_t1.png"
  },
  "fsp2": {
   "F": 128,
@@ -1612,7 +1771,7 @@
    4,
    4
   ],
-  "src": "frost_rime_wolves_t2.png"
+  "src": "frost_fsp_t2.png"
  },
  "fsp3": {
   "F": 128,
@@ -1629,7 +1788,7 @@
    4,
    4
   ],
-  "src": "frost_rime_wolves_t3.png"
+  "src": "frost_fsp_t3.png"
  },
  "fwm1": {
   "F": 128,
@@ -2093,6 +2252,57 @@
   ],
   "src": "knight_gryphon_rider_t3.png"
  },
+ "gvw1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 3,
+  "ih": 96,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_gvw_t1.png"
+ },
+ "gvw2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 1,
+  "ih": 99,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_gvw_t2.png"
+ },
+ "gvw3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 1,
+  "ih": 103,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_gvw_t3.png"
+ },
  "gwn1": {
   "F": 128,
   "air": false,
@@ -2108,7 +2318,7 @@
    5,
    5
   ],
-  "src": "frost_frost_troll_t1.png"
+  "src": "frost_gwn_t1.png"
  },
  "gwn2": {
   "F": 128,
@@ -2125,7 +2335,7 @@
    5,
    5
   ],
-  "src": "frost_frost_troll_t2.png"
+  "src": "frost_gwn_t2.png"
  },
  "gwn3": {
   "F": 128,
@@ -2142,7 +2352,7 @@
    5,
    5
   ],
-  "src": "frost_frost_troll_t3.png"
+  "src": "frost_gwn_t3.png"
  },
  "gyr1": {
   "F": 128,
@@ -2222,7 +2432,7 @@
    5,
    5
   ],
-  "src": "demon_choir_archon_t1.png"
+  "src": "demon_hcs_t1.png"
  },
  "hcs2": {
   "F": 128,
@@ -2239,7 +2449,7 @@
    5,
    5
   ],
-  "src": "demon_choir_archon_t2.png"
+  "src": "demon_hcs_t2.png"
  },
  "hcs3": {
   "F": 128,
@@ -2256,7 +2466,7 @@
    5,
    5
   ],
-  "src": "demon_choir_archon_t3.png"
+  "src": "demon_hcs_t3.png"
  },
  "hfe1": {
   "F": 128,
@@ -2273,7 +2483,7 @@
    5,
    5
   ],
-  "src": "demon_brimstone_censer_t1.png"
+  "src": "demon_hfe_t1.png"
  },
  "hfe2": {
   "F": 128,
@@ -2290,7 +2500,7 @@
    5,
    5
   ],
-  "src": "demon_brimstone_censer_t2.png"
+  "src": "demon_hfe_t2.png"
  },
  "hfe3": {
   "F": 128,
@@ -2307,7 +2517,7 @@
    5,
    5
   ],
-  "src": "demon_brimstone_censer_t3.png"
+  "src": "demon_hfe_t3.png"
  },
  "hhd1": {
   "F": 128,
@@ -2324,7 +2534,7 @@
    4,
    4
   ],
-  "src": "demon_blade_seraph_t1.png"
+  "src": "demon_hhd_t1.png"
  },
  "hhd2": {
   "F": 128,
@@ -2341,7 +2551,7 @@
    4,
    4
   ],
-  "src": "demon_blade_seraph_t2.png"
+  "src": "demon_hhd_t2.png"
  },
  "hhd3": {
   "F": 128,
@@ -2358,7 +2568,7 @@
    4,
    4
   ],
-  "src": "demon_blade_seraph_t3.png"
+  "src": "demon_hhd_t3.png"
  },
  "hnd1": {
   "F": 128,
@@ -2486,7 +2696,7 @@
    4,
    4
   ],
-  "src": "frost_war_mammoth_t1.png"
+  "src": "frost_igl_t1.png"
  },
  "igl2": {
   "F": 128,
@@ -2503,7 +2713,7 @@
    4,
    4
   ],
-  "src": "frost_war_mammoth_t2.png"
+  "src": "frost_igl_t2.png"
  },
  "igl3": {
   "F": 128,
@@ -2520,7 +2730,7 @@
    4,
    4
   ],
-  "src": "frost_war_mammoth_t3.png"
+  "src": "frost_igl_t3.png"
  },
  "ilu1": {
   "F": 128,
@@ -2591,7 +2801,7 @@
    5,
    5
   ],
-  "src": "demon_cinderlings_t1.png"
+  "src": "demon_imp_t1.png"
  },
  "imp2": {
   "F": 128,
@@ -2608,7 +2818,7 @@
    5,
    5
   ],
-  "src": "demon_cinderlings_t2.png"
+  "src": "demon_imp_t2.png"
  },
  "imp3": {
   "F": 128,
@@ -2625,7 +2835,7 @@
    5,
    5
   ],
-  "src": "demon_cinderlings_t3.png"
+  "src": "demon_imp_t3.png"
  },
  "irb1": {
   "F": 128,
@@ -3772,7 +3982,7 @@
    5,
    5
   ],
-  "src": "demon_penitent_colossus_t1.png"
+  "src": "demon_pbr_t1.png"
  },
  "pbr2": {
   "F": 128,
@@ -3789,7 +3999,7 @@
    5,
    5
   ],
-  "src": "demon_penitent_colossus_t2.png"
+  "src": "demon_pbr_t2.png"
  },
  "pbr3": {
   "F": 128,
@@ -3806,7 +4016,7 @@
    5,
    5
   ],
-  "src": "demon_penitent_colossus_t3.png"
+  "src": "demon_pbr_t3.png"
  },
  "pnt1": {
   "F": 128,
@@ -3823,7 +4033,7 @@
    4,
    4
   ],
-  "src": "frost_skate_assassin_t1.png"
+  "src": "frost_pnt_t1.png"
  },
  "pnt2": {
   "F": 128,
@@ -3840,7 +4050,7 @@
    4,
    4
   ],
-  "src": "frost_skate_assassin_t2.png"
+  "src": "frost_pnt_t2.png"
  },
  "pnt3": {
   "F": 128,
@@ -3857,7 +4067,7 @@
    4,
    4
   ],
-  "src": "frost_skate_assassin_t3.png"
+  "src": "frost_pnt_t3.png"
  },
  "prs1": {
   "F": 128,
@@ -4089,6 +4299,57 @@
    4
   ],
   "src": "knight_runebow_archer_t3.png"
+ },
+ "rfs1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 1,
+  "ih": 74,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "void_rfs_t1.png"
+ },
+ "rfs2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 1,
+  "ih": 98,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_rfs_t2.png"
+ },
+ "rfs3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 0,
+  "ih": 81,
+  "mz": null,
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "void_rfs_t3.png"
  },
  "rkt1": {
   "F": 128,
@@ -4500,51 +4761,80 @@
   "air": false,
   "ax": 64.0,
   "clean": true,
-  "fy": 125.0,
+  "fy": 126.0,
   "hit": 2,
-  "ih": 118,
-  "mz": null,
+  "ih": 90,
+  "mz": [
+   94,
+   65
+  ],
   "n": [
    4,
    4,
    4,
    4
   ],
-  "src": "frost_winter_matriarch_t1.png"
+  "src": "frost_sht_t1.png"
  },
  "sht2": {
   "F": 128,
   "air": false,
   "ax": 64.0,
   "clean": true,
-  "fy": 125.0,
+  "fy": 126.0,
   "hit": 2,
-  "ih": 118,
-  "mz": null,
+  "ih": 96,
+  "mz": [
+   63,
+   46
+  ],
   "n": [
    4,
    4,
    4,
    4
   ],
-  "src": "frost_winter_matriarch_t2.png"
+  "src": "frost_sht_t2.png"
  },
  "sht3": {
   "F": 128,
   "air": false,
   "ax": 64.0,
   "clean": true,
-  "fy": 125.0,
+  "fy": 126.0,
   "hit": 2,
-  "ih": 120,
-  "mz": null,
+  "ih": 97,
+  "mz": [
+   60,
+   47
+  ],
   "n": [
    4,
    4,
    4,
    4
   ],
-  "src": "frost_winter_matriarch_t3.png"
+  "src": "frost_sht_t3.png"
+ },
+ "sht4": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 126.0,
+  "hit": 2,
+  "ih": 97,
+  "mz": [
+   68,
+   66
+  ],
+  "n": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "src": "frost_sht_t4.png"
  },
  "skl1": {
   "F": 128,
@@ -5128,6 +5418,57 @@
   ],
   "src": "verdant_clockwork_stag_t3.png"
  },
+ "tmw1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 1,
+  "ih": 91,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_tmw_t1.png"
+ },
+ "tmw2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 1,
+  "ih": 97,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_tmw_t2.png"
+ },
+ "tmw3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 1,
+  "ih": 101,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_tmw_t3.png"
+ },
  "tre1": {
   "F": 128,
   "air": false,
@@ -5184,6 +5525,57 @@
    4
   ],
   "src": "knight_sun_trebuchet_t3.png"
+ },
+ "vdl1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 3,
+  "ih": 90,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_vdl_t1.png"
+ },
+ "vdl2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 3,
+  "ih": 93,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_vdl_t2.png"
+ },
+ "vdl3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 3,
+  "ih": 97,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_vdl_t3.png"
  },
  "vec1": {
   "F": 128,
@@ -5299,6 +5691,108 @@
   ],
   "src": "verdant_vine_lasher_t3.png"
  },
+ "vry1": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 115.0,
+  "hit": 3,
+  "ih": 110,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_vry_t1.png"
+ },
+ "vry2": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 113.0,
+  "hit": 3,
+  "ih": 112,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_vry_t2.png"
+ },
+ "vry3": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 118.0,
+  "hit": 0,
+  "ih": 114,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_vry_t3.png"
+ },
+ "vsh1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 118,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_vsh_t1.png"
+ },
+ "vsh2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 0,
+  "ih": 119,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_vsh_t2.png"
+ },
+ "vsh3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 1,
+  "ih": 118,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "void_vsh_t3.png"
+ },
  "war1": {
   "F": 128,
   "air": false,
@@ -5374,7 +5868,7 @@
    4,
    4
   ],
-  "src": "demon_burning_herald_t1.png"
+  "src": "demon_wfn_t1.png"
  },
  "wfn2": {
   "F": 128,
@@ -5391,7 +5885,7 @@
    4,
    4
   ],
-  "src": "demon_burning_herald_t2.png"
+  "src": "demon_wfn_t2.png"
  },
  "wfn3": {
   "F": 128,
@@ -5408,7 +5902,7 @@
    4,
    4
   ],
-  "src": "demon_burning_herald_t3.png"
+  "src": "demon_wfn_t3.png"
  },
  "wra1": {
   "F": 128,
