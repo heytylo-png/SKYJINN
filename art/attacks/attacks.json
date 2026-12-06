@@ -180,5 +180,12 @@
   "unit": "nine_tailed_kitsune",
   "key": "ntk",
   "kind": "proj"
+ },
+ {
+  "file": "atk_kitsune_paper_crane.png",
+  "faction": "kitsune",
+  "unit": "paper_crane",
+  "key": "crn",
+  "kind": "proj"
  }
 ]
