@@ -21,6 +21,7 @@ SHEETS = {
     'fx_hits_b': [('hit_knight', A), ('hit_verdant', N), ('hit_djinn', N), ('hit_goblin', N)],
     'fx_hits_c': [('fallen_chain', N), ('fallen_hook', N), ('fallen_slash', N), ('hit_demon', [A, A, N, N])],
     'fx_impacts': [('blood', N), ('spark', A), ('dust', N), ('crystal', A)],
+    'fx_kitsune': [('hit_kitsune', N), ('kit_decoy', N), ('kit_foxfire', N), ('kit_shadow', N)],
 }
 DECAL_ROWS = ['blood', 'scorch', 'rubble', 'bile']
 
