@@ -3,7 +3,7 @@
 // each visit; a new VERSION downloads the game once in the background, then takes over (the page reloads on the menu).
 // Install keeps only the core (the game page, icons, menu music); faction art (assets/*.webp) and battle music are
 // cached the first time they are used, so the first visit downloads only what it plays.
-const VERSION='skyjinn-v59';
+const VERSION='skyjinn-v60';
 const FILES=['./index.html','./manifest.json','./icon-192.png','./icon-maskable-192.png','./privacy/','./support/',
   './audio/music_menu.mp3','./audio/sting_victory.mp3','./audio/sting_defeat.mp3'];
 // no-cache: revalidate with the server (a 304 when the page has just been downloaded) instead of downloading again
