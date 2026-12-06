@@ -152,5 +152,33 @@
   "unit": "mothwing",
   "key": "mth",
   "kind": "proj"
+ },
+ {
+  "file": "atk_kitsune_shuriken_thrower.png",
+  "faction": "kitsune",
+  "unit": "shuriken_thrower",
+  "key": "shk",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_kitsune_kunoichi.png",
+  "faction": "kitsune",
+  "unit": "kunoichi",
+  "key": "kun",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_kitsune_firework_monk.png",
+  "faction": "kitsune",
+  "unit": "firework_monk",
+  "key": "fwm",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_kitsune_nine_tailed_kitsune.png",
+  "faction": "kitsune",
+  "unit": "nine_tailed_kitsune",
+  "key": "ntk",
+  "kind": "proj"
  }
 ]

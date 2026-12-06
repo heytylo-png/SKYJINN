@@ -269,6 +269,60 @@
      "add"
     ]
    }
+  ],
+  "fx_kitsune": [
+   {
+    "name": "hit_kitsune",
+    "y": 0,
+    "w": 112,
+    "h": 100,
+    "n": 4,
+    "blend": [
+     "normal",
+     "normal",
+     "normal",
+     "normal"
+    ]
+   },
+   {
+    "name": "kit_decoy",
+    "y": 100,
+    "w": 111,
+    "h": 112,
+    "n": 4,
+    "blend": [
+     "normal",
+     "normal",
+     "normal",
+     "normal"
+    ]
+   },
+   {
+    "name": "kit_foxfire",
+    "y": 212,
+    "w": 112,
+    "h": 98,
+    "n": 4,
+    "blend": [
+     "normal",
+     "normal",
+     "normal",
+     "normal"
+    ]
+   },
+   {
+    "name": "kit_shadow",
+    "y": 310,
+    "w": 112,
+    "h": 112,
+    "n": 4,
+    "blend": [
+     "normal",
+     "normal",
+     "normal",
+     "normal"
+    ]
+   }
   ]
  },
  "decals": {
