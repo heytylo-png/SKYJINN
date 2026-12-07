@@ -195,7 +195,7 @@ Art import: `python3 tools/import_factions.py <unzipped packs>` copies the drops
   mid strip, impact) from each breathing head: two at tier 2. Every 4th attack of a tier-3 hydra plays the three-headed
   lightning breath (`frost_sht_t4`) with three lightning beams (`HYD_EVERY`, visual only). Mouth points are `HYD_M`.
 
-Balance (`FACMOD`, tuned with `tools/balance.py` on the 11 factions): 11,832 AI-vs-AI matches pooled over three runs; every faction wins 47.4–52.3% (Everwinter 47.4, Starless 48.2, Automatons 48.6, Djinn 49.0, Goblins 49.6, Mutants 49.7, Dragons 50.0, Fallen Host 51.5, Knights 51.7, Verdant 51.8, Undead 52.3); average match length 4.7 min. Single 8-rep runs swing about ±2 points per faction, so smaller gaps are noise.
+Balance (`FACMOD`, tuned with `tools/balance.py` on the 12 factions): two runs of 3,960 AI-vs-AI matches. The first had Kitsune at 57.1%, Undead at 54.8% and Mutants at 44.2%; after one round they measured 50.2%, 49.5% and 51.2%. Pooled where a faction's numbers didn't change between runs, every faction wins 46.4–51.5% (Goblins 46.4, Fallen Host 48.8, Everwinter 48.9, Undead 49.5, Knights 49.6, Automatons 50.0, Dragons 50.0, Djinn 50.2, Kitsune 50.2, Starless 51.1, Mutants 51.2, Verdant 51.5), and a last small nudge followed (Goblins +0.5%). Average match length 4.6 min. A single 5-rep run swings about ±2 points per faction, so smaller gaps are noise.
 
 ## Layout
 - `index.html` — the full game
