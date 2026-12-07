@@ -187,5 +187,75 @@
   "unit": "paper_crane",
   "key": "crn",
   "kind": "proj"
+ },
+ {
+  "file": "atk_undead_bone_archer.png",
+  "faction": "undead",
+  "unit": "bone_archer",
+  "key": "bow",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_undead_wraith.png",
+  "faction": "undead",
+  "unit": "wraith",
+  "key": "wra",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_undead_bone_ballista.png",
+  "faction": "undead",
+  "unit": "bone_ballista",
+  "key": "bal",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_undead_corpse_catapult.png",
+  "faction": "undead",
+  "unit": "corpse_catapult",
+  "key": "cct",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_undead_lich_king.png",
+  "faction": "undead",
+  "unit": "lich_king",
+  "key": "lch",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_dragon_firecaller.png",
+  "faction": "dragon",
+  "unit": "firecaller",
+  "key": "fcl",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_dragon_wyvern.png",
+  "faction": "dragon",
+  "unit": "wyvern",
+  "key": "wyv",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_dragon_harpoon_crew.png",
+  "faction": "dragon",
+  "unit": "harpoon_crew",
+  "key": "hrp",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_dragon_magma_golem.png",
+  "faction": "dragon",
+  "unit": "magma_golem",
+  "key": "mag",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_dragon_ancient_wyrm.png",
+  "faction": "dragon",
+  "unit": "ancient_wyrm",
+  "key": "wym",
+  "kind": "proj"
  }
 ]
