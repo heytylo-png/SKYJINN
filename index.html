@@ -1118,7 +1118,8 @@ function iconTo(canvas,k,side,tier,tn){const c=canvas.getContext('2d'),w=canvas.
 
 // ======================= setup & economy =======================
 // hold the match clock until both factions' art files have decoded (a headless G.sim run never waits)
-function holdForArt(){const g=G;if(g.fac.every(facReady))return;g.hold=1;const go=()=>Promise.all(g.fac.map(needFac)).then(()=>{g.hold=0},()=>setTimeout(()=>{if(G===g)go()},1500));go()}
+function holdForArt(){const g=G;if(g.fac.every(facReady))return;g.hold=1;setTimeout(()=>{if(G===g)g.hold=0},15000);   // never hold the match more than 15s: start with placeholder art and let the sheets pop in when they arrive
+  const go=()=>Promise.all(g.fac.map(needFac)).then(()=>{g.hold=0},()=>setTimeout(()=>{if(G===g)go()},1500));go()}
 function newGame(diff,spec,camp,daily){setTimeout(()=>{try{onOrient()}catch(e){}},0);
   TUT=null;$('coach').classList.add('hide');
   auInit();$('app').classList.toggle('spectate',!!spec);
