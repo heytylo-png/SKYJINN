@@ -257,5 +257,33 @@
   "unit": "ancient_wyrm",
   "key": "wym",
   "kind": "proj"
+ },
+ {
+  "file": "atk_abyss_siren.png",
+  "faction": "abyss",
+  "unit": "siren",
+  "key": "sir",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_abyss_manta_riders.png",
+  "faction": "abyss",
+  "unit": "manta_riders",
+  "key": "mnt",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_abyss_tidewarden.png",
+  "faction": "abyss",
+  "unit": "tidewarden",
+  "key": "tdw",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_abyss_pufferfish_spiker.png",
+  "faction": "abyss",
+  "unit": "pufferfish_spiker",
+  "key": "puf",
+  "kind": "proj"
  }
 ]

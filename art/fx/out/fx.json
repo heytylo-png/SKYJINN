@@ -323,6 +323,60 @@
      "normal"
     ]
    }
+  ],
+  "fx_abyss": [
+   {
+    "name": "hit_abyss",
+    "y": 0,
+    "w": 112,
+    "h": 73,
+    "n": 4,
+    "blend": [
+     "normal",
+     "normal",
+     "normal",
+     "normal"
+    ]
+   },
+   {
+    "name": "aby_blood",
+    "y": 73,
+    "w": 112,
+    "h": 73,
+    "n": 4,
+    "blend": [
+     "normal",
+     "normal",
+     "normal",
+     "normal"
+    ]
+   },
+   {
+    "name": "aby_tentacle",
+    "y": 146,
+    "w": 112,
+    "h": 77,
+    "n": 4,
+    "blend": [
+     "normal",
+     "normal",
+     "normal",
+     "normal"
+    ]
+   },
+   {
+    "name": "aby_feed",
+    "y": 223,
+    "w": 112,
+    "h": 75,
+    "n": 4,
+    "blend": [
+     "normal",
+     "normal",
+     "normal",
+     "normal"
+    ]
+   }
   ]
  },
  "decals": {
