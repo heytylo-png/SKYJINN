@@ -174,8 +174,8 @@ One `<audio>` element plays the music (loop, volume 0.5) and crossfades over 1 s
 
 Only the synth `gun`, plus the death and lob-launch thumps, are still synthesized.
 
-## Factions (12)
-Djinn · Verdant · Mutants · Magic Knights · Goblins · Undead · Automatons · Dragons · Fallen Host · Everwinter Court · Starless · Kitsune Clan
+## Factions (13)
+Djinn · Verdant · Mutants · Magic Knights · Goblins · Undead · Automatons · Dragons · Fallen Host · Everwinter Court · Starless · Kitsune Clan · The Abyssal
 
 Drawn sprite sheets (idle, walk, attack, death) done for all eleven factions. Painted unit art done for all of them.
 
@@ -186,6 +186,7 @@ Drawn sprite sheets (idle, walk, attack, death) done for all eleven factions. Pa
 | **Everwinter Court** (`frost`) | Rime Wolves ×3, Frost Troll, Rimewitch (hits air), Skate Assassin, Aurora Serpent, Frost Hydra (frost beam), War Mammoth (lobbed boulder), Cryo Embalmer (heal + small shield) | Winter Matriarch: freezes nearby enemies 1.5s | Frostbite: hits slow 15% for 2s; 3 stacks freeze 1s (champions immune) | **Absolute Zero**: crystals freeze everything inside for 1.6s, then chill and wound |
 | **Starless** (`void`) | Star Mites ×3, Hollow Colossus, Void Seer (beam, hits air), Rift Stalker (blinks to the backline every 8s), Night Wyrm, Grasper, Gravity Maw (splash that drags enemies together), Star Shepherd (shields, even at full HP) | The Devourer: pulls nearby enemies in and bites | Once per unit at 50% HP: blink 40px back, untargetable 1s; kills heal the killer 15% | **Black Hole**: pulls enemies in for 3s, then bursts |
 | **Kitsune Clan** (`kitsune`) | Fox Kits ×3, Oni Bodyguard, Shuriken Thrower (small splash, hits air), Shadow Ninja (blinks to the backline every 8s), Paper Crane Swarm, Kitsune Kunoichi, Firework Monk (burning splash), Illusionist (heal + fresh decoy) | Nine-Tailed Kitsune: volley of fox-fire orbs (3/6/9 by tier) | Decoy: the first hit on each unit strikes an illusion; Fox-fire: units burst on death and burn enemies nearby | **Hundred Foxes**: ghost foxes stampede for 5s, burning and slowing enemies |
+| **The Abyssal** (`abyss`) | Merfolk Raiders ×3, Great White Warlord (bleeding hits, double frenzy), Siren (charm), Eel Stalker (blinks to the backline), Manta Ray Riders, Pufferfish Spiker, Tidewarden (tidal siege), Tide Priestess | The Kraken Queen: tentacle slam that drags enemies in and stuns them | Tidal: hits slow 15%; Blood in the Water: enemies below half health bleed, nearby Abyssal units frenzy (+25% attack speed, +10% move) and heal 5% when a bleeding enemy dies | **The Maelstrom**: a whirlpool drags and drowns enemies for 4s |
 
 Art import: `python3 tools/import_factions.py <unzipped packs>` copies the drops into the art folders, then `tools/sheets.py`,
 `embed_sheets.py`, `embed.py`, `towers.py`, `ui.py`, `wishfx.py` and `parts.py` embed them.
