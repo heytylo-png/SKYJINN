@@ -1,0 +1,30 @@
+# Checks that a battle replays identically: the same seeded matches must end in the same state in Chromium and WebKit
+# (Safari's engine), and on two screen sizes. Multiplayer (lockstep) depends on this. Runs on pull requests that touch the game.
+name: Determinism check
+on:
+  pull_request:
+    paths: [index.html, tools/simrun.js, tools/detcheck.js, .github/workflows/determinism.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+      - name: Same hashes in V8 (Node) and JavaScriptCore (Bun), outside a browser
+        run: |
+          node tools/detcheck.js 8 --script > v8.txt
+          bun tools/detcheck.js 8 --script > jsc.txt
+          node -e "const f=n=>require('fs').readFileSync(n,'utf8').trim().split('\n').map(l=>JSON.parse(l).hash);const a=f('v8.txt'),b=f('jsc.txt');console.log(a.join(' '));console.log(b.join(' '));if(a.join()!==b.join()){console.error('V8 and JavaScriptCore differ');process.exit(1)}"
+      - name: Install Playwright with Chromium and WebKit
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium webkit
+      - name: Same hashes in real Chromium and WebKit pages
+        run: node tools/simrun.js --det 8
