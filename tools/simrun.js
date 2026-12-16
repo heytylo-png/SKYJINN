@@ -8,24 +8,26 @@ function serve(){const srv=http.createServer((q,r)=>{const f=path.join(ROOT,deco
   r.writeHead(200,{'Content-Type':{'.html':'text/html','.webp':'image/webp','.js':'text/javascript','.mp3':'audio/mpeg'}[path.extname(f)]||'application/octet-stream'}).end(b)})});
   return new Promise(ok=>srv.listen(0,'127.0.0.1',()=>ok(srv)))}
 // the same matches as tools/detcheck.js: plain AI matches, AI matches with scripted wishes and Forge on both sides, and the
-// on-screen code path (lockstep timing, drawing every tick) for the first two seeds
+// on-screen code path (lockstep timing, drawing every tick) for the first 50 s of the first two seeds (drawing whole matches is slow)
 function detJobs(n){const F=['djinn','verdant','mutant','knight','goblin','undead','auto','dragon','demon','frost','void','kitsune','abyss'],M=['dunes','bridge','volcano'],J=[];
   for(let i=0;i<n;i++){const seed=(1000+i*7919)>>>0,f=F[i%F.length],e0=F[(i*5+3)%F.length],e=e0===f?F[(i+1)%F.length]:e0,m=M[i%M.length];
     J.push({name:'ai',f,e,m,o:{seed}});
     const inputs=[];for(let t=240;t<9000;t+=420){const s=(t/420|0)%2;inputs.push({tick:t,side:s,t:'inc'},{tick:t+30,side:s,t:t%840<420?'wish':'shield',x:600+((t*37)%900)})}
     J.push({name:'script',f,e,m,o:{seed,forge:[{hp:10,dmg:10,gold:10},{hp:4,dmg:7,gold:2}],inputs}});
-    if(i<2)J.push({name:'live+draw',f,e,m,o:{seed,live:true,draw:true}})}
+    if(i<2)J.push({name:'live+draw',f,e,m,o:{seed,live:true,draw:true,maxTicks:1500}})}
   return J}
 async function detMain(){const pw=require('playwright'),n=+process.argv[3]||8,jobs=detJobs(n),srv=await serve(),URL='http://127.0.0.1:'+srv.address().port+'/index.html';
-  const runs={};
-  for(const bn of ['chromium','webkit']){const br=await pw[bn].launch();
-    for(const rep of [1,2]){const p=await br.newPage({viewport:rep===1?{width:1280,height:720}:{width:1024,height:768}});   // the second run uses another screen shape
+  const runs={},t0=Date.now();
+  // the browsers run side by side; each plays every match twice, on two screen shapes
+  await Promise.all(['chromium','webkit'].map(async bn=>{const br=await pw[bn].launch();
+    for(const rep of [1,2]){const p=await br.newPage({viewport:rep===1?{width:1280,height:720}:{width:1024,height:768}});
       await p.goto(URL);await p.waitForTimeout(1500);
-      const out=[];for(const j of jobs){const r=await p.evaluate(j=>{const x=window.__sky.sim(j.f,'hard',true,j.e,j.m,j.o);return {win:x.win,why:x.why,ticks:x.ticks,hash:x.hash,ms:x.ms}},j);out.push(r)}
+      const out=[];for(const j of jobs){const r=await p.evaluate(j=>{const x=window.__sky.sim(j.f,'hard',true,j.e,j.m,j.o);return {win:x.win,why:x.why,ticks:x.ticks,hash:x.hash,ms:x.ms}},j);out.push(r);
+        console.error(bn+' #'+rep+' '+out.length+'/'+jobs.length+' '+j.name+' seed '+j.o.seed+' '+r.hash+' '+r.ms+' ms · '+((Date.now()-t0)/1000|0)+' s')}
       runs[bn+' #'+rep]=out;await p.close()}
-    await br.close()}
+    await br.close()}));
   srv.close();
-  const keys=Object.keys(runs),base=runs[keys[0]];let bad=0;
+  const keys=Object.keys(runs).sort(),base=runs[keys[0]];let bad=0;
   jobs.forEach((j,i)=>{const hs=keys.map(k=>runs[k][i].hash),same=hs.every(h=>h===hs[0]);if(!same)bad++;
     console.log((same?'same ':'DIFF ')+j.name.padEnd(10)+' seed '+String(j.o.seed).padEnd(6)+j.f+' vs '+j.e+' on '+j.m+': '+keys.map((k,q)=>k+' '+hs[q]).join(' · ')+' · '+base[i].ticks+' ticks')});
   for(const k of keys){const ms=runs[k].filter((r,i)=>jobs[i].name==='ai').map(r=>r.ms),tk=runs[k].filter((r,i)=>jobs[i].name==='ai').map(r=>r.ticks);

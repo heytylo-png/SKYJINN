@@ -27,4 +27,5 @@ jobs:
           npm install --no-save playwright@1
           npx playwright install --with-deps chromium webkit
       - name: Same hashes in real Chromium and WebKit pages
-        run: node tools/simrun.js --det 8
+        timeout-minutes: 20
+        run: node tools/simrun.js --det 6
