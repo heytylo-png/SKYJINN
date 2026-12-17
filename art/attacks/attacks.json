@@ -285,5 +285,40 @@
   "unit": "pufferfish_spiker",
   "key": "puf",
   "kind": "proj"
+ },
+ {
+  "file": "atk_para_glare.png",
+  "faction": "para",
+  "unit": "glare",
+  "key": "glr",
+  "kind": "beam"
+ },
+ {
+  "file": "atk_para_despot.png",
+  "faction": "para",
+  "unit": "despot",
+  "key": "dsp",
+  "kind": "beam"
+ },
+ {
+  "file": "atk_para_bloodrage.png",
+  "faction": "para",
+  "unit": "bloodrage",
+  "key": "brg",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_para_beacon.png",
+  "faction": "para",
+  "unit": "beacon",
+  "key": "bcn",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_para_paragon.png",
+  "faction": "para",
+  "unit": "paragon",
+  "key": "prg",
+  "kind": "proj"
  }
 ]
