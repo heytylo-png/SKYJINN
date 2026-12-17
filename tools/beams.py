@@ -26,10 +26,11 @@ from PIL import Image
 from scipy import ndimage
 
 SRC, HTML, K = 'art/beams/src', 'index.html', 0.5
-USE = {'spirit', 'holy', 'void'}   # beam types the game draws (electric is only the source of the spirit and void recolours)
+USE = {'spirit', 'holy', 'void', 'para'}   # beam types the game draws (electric is only the source of the spirit and void recolours)
 # Impact strips with their own frame count and a fixed contact point (cell pixels) instead of the measured white-hot core.
 # void: 12 cells of 256x192, contact (104, 96); frames 1-4 hit, 5-8 loop while the beam is held, 9-12 play as it fades.
-IMP = {'void': dict(n=12, c=(104, 96))}
+IMP = {'void': dict(n=12, c=(104, 96)),
+       'para': dict(n=4, c=(100, 190))}   # para: row 3 of beam_para (tools/import_paragons.py), burst centre (100, 190)
 
 
 def clean(path):

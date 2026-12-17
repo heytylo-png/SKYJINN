@@ -48,7 +48,7 @@ const setT=g.setTimeout;g.setTimeout=(f,ms)=>0;g.setInterval=()=>0;   // the bat
 (0,eval)(code);
 g.setTimeout=setT;
 
-const FAC=['djinn','verdant','mutant','knight','goblin','undead','auto','dragon','demon','frost','void','kitsune','abyss'];
+const FAC=['djinn','verdant','mutant','knight','goblin','undead','auto','dragon','demon','frost','void','kitsune','abyss','para'];
 // flags: --live (run the on-screen code path with lockstep timing), --draw (draw every tick too), --trace=N (hash every N ticks),
 // --script (add scripted player actions and Forge levels on both sides, as a versus match will have)
 const args=process.argv.slice(2),flag=k=>args.includes('--'+k),num=args.filter(a=>!a.startsWith('--'));
