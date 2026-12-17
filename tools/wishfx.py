@@ -17,7 +17,8 @@ SRC, HTML, CELL = 'art/wish_fx', 'index.html', 256
 # Grid sheets drawn around a centre instead of standing on the ground: name -> (columns, rows). The tool records the
 # grid, the centre (cx, cy) and the width of the drawn disk on row 2 (disk), so the game can scale it to the area.
 #   black_hole: row 1 open (once), row 2 hold (loop), row 3 collapse + shockwave (once), centred on the core at (128, 128)
-GRID = {'black_hole': (5, 3)}
+#   fall_from_grace: row 1 the Paragon's dive, row 2 impact + shockwave dome, row 3 crater; cell bottoms on the ground
+GRID = {'black_hole': (5, 3), 'fall_from_grace': (4, 3)}
 
 def main():
     out = {}

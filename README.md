@@ -174,8 +174,8 @@ One `<audio>` element plays the music (loop, volume 0.5) and crossfades over 1 s
 
 Only the synth `gun`, plus the death and lob-launch thumps, are still synthesized.
 
-## Factions (13)
-Djinn · Verdant · Mutants · Magic Knights · Goblins · Undead · Automatons · Dragons · Fallen Host · Everwinter Court · Starless · Kitsune Clan · The Abyssal
+## Factions (14)
+Djinn · Verdant · Mutants · Magic Knights · Goblins · Undead · Automatons · Dragons · Fallen Host · Everwinter Court · Starless · Kitsune Clan · The Abyssal · The Fallen Paragons
 
 Drawn sprite sheets (idle, walk, attack, death) done for all eleven factions. Painted unit art done for all of them.
 
@@ -187,6 +187,14 @@ Drawn sprite sheets (idle, walk, attack, death) done for all eleven factions. Pa
 | **Starless** (`void`) | Star Mites ×3, Hollow Colossus, Void Seer (beam, hits air), Rift Stalker (blinks to the backline every 8s), Night Wyrm, Grasper, Gravity Maw (splash that drags enemies together), Star Shepherd (shields, even at full HP) | The Devourer: pulls nearby enemies in and bites | Once per unit at 50% HP: blink 40px back, untargetable 1s; kills heal the killer 15% | **Black Hole**: pulls enemies in for 3s, then bursts |
 | **Kitsune Clan** (`kitsune`) | Fox Kits ×3, Oni Bodyguard, Shuriken Thrower (small splash, hits air), Shadow Ninja (blinks to the backline every 8s), Paper Crane Swarm, Kitsune Kunoichi, Firework Monk (burning splash), Illusionist (heal + fresh decoy) | Nine-Tailed Kitsune: volley of fox-fire orbs (3/6/9 by tier) | Decoy: the first hit on each unit strikes an illusion; Fox-fire: units burst on death and burn enemies nearby | **Hundred Foxes**: ghost foxes stampede for 5s, burning and slowing enemies |
 | **The Abyssal** (`abyss`) | Merfolk Raiders ×3, Great White Warlord (bleeding hits, double frenzy), Siren (charm), Eel Stalker (blinks to the backline), Manta Ray Riders, Pufferfish Spiker, Tidewarden (tidal siege), Tide Priestess | The Kraken Queen: tentacle slam that drags enemies in and stuns them | Tidal: hits slow 15%; Blood in the Water: enemies below half health bleed, nearby Abyssal units frenzy (+25% attack speed, +10% move) and heal 5% when a bleeding enemy dies | **The Maelstrom**: a whirlpool drags and drowns enemies for 4s |
+| **The Fallen Paragons** (`para`) | Tainted Sidekicks ×3 (flying kicks), Bloodrage (ground-slam splash), Glare (flies, twin heat beams that pierce armor; tier 3 uses `beam_para`), Afterimage (very fast, three hits per attack), Skyfather (flies, dive punch), Mirrormind (flying anti-air disruptor, long whip reach, 30% slow for 1.5s), The Despot (two homing crimson eye beams that arc onto the target), Beacon (golden shields on every nearby ally) | The Paragon (flies, dives onto foes): shockwave punch, a golden fist through the enemy line | Corruption: each enemy killed has a 15% chance to rise as a Tainted Sidekick on our side | Fall from Grace: the Paragon dives from above the screen onto the densest enemy cluster near the tap, then a gold shockwave (140 damage, knockback) and a smoking crater |
+
+Fallen Paragons art: `python3 tools/import_paragons.py <unzipped paragons_full.zip>`, then the tools below plus `attacks.py`, `beams.py` and
+`beam_curve.py` (the Despot's curved beam, drawn by `drawCurveBeams`: start burst on the eyes, the straight twin segment cut into thin slices turned
+along a curve that swoops up and comes down on the target, a bend frame on the travelling head, the curved impact on landing). The drop's
+`tower_para.png` only had a usable collapse row, so the idle / hurt / burning rows are rebuilt from it with a pulsing glow; the alternate emblem is
+kept in `art/ui/alt/`. FACMOD 0.94 gives the Paragons 50.8% over 780 AI-vs-AI matches against the other 13 factions
+(`FOCUS=para node tools/simrun.js 5 out.json`).
 
 Art import: `python3 tools/import_factions.py <unzipped packs>` copies the drops into the art folders, then `tools/sheets.py`,
 `embed_sheets.py`, `embed.py`, `towers.py`, `ui.py`, `wishfx.py` and `parts.py` embed them.

@@ -110,6 +110,63 @@
   ],
   "src": "demon_afd_t3.png"
  },
+ "aft1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 4,
+  "ih": 109,
+  "mz": [
+   122.8,
+   68.7
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_aft_t1.png"
+ },
+ "aft2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 4,
+  "ih": 105,
+  "mz": [
+   121.3,
+   72.0
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_aft_t2.png"
+ },
+ "aft3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 107,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_aft_t3.png"
+ },
  "ahk1": {
   "F": 128,
   "air": false,
@@ -334,6 +391,66 @@
    4
   ],
   "src": "undead_bone_ballista_t3.png"
+ },
+ "bcn1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 4,
+  "ih": 100,
+  "mz": [
+   113.7,
+   65.1
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_bcn_t1.png"
+ },
+ "bcn2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 4,
+  "ih": 95,
+  "mz": [
+   113.7,
+   69.0
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_bcn_t2.png"
+ },
+ "bcn3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 3,
+  "ih": 95,
+  "mz": [
+   121.9,
+   99.5
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_bcn_t3.png"
  },
  "bik1": {
   "F": 128,
@@ -724,6 +841,63 @@
    4
   ],
   "src": "mutant_brood_mother_t3.png"
+ },
+ "brg1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 93,
+  "mz": [
+   125.2,
+   92.6
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_brg_t1.png"
+ },
+ "brg2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 99,
+  "mz": [
+   124.8,
+   91.9
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_brg_t2.png"
+ },
+ "brg3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 0,
+  "ih": 108,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_brg_t3.png"
  },
  "bsp1": {
   "F": 128,
@@ -1354,6 +1528,66 @@
    4
   ],
   "src": "auto_drone_swarm_t3.png"
+ },
+ "dsp1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 4,
+  "ih": 98,
+  "mz": [
+   112.4,
+   36.5
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_dsp_t1.png"
+ },
+ "dsp2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 4,
+  "ih": 98,
+  "mz": [
+   113.7,
+   36.3
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_dsp_t2.png"
+ },
+ "dsp3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 4,
+  "ih": 93,
+  "mz": [
+   115.1,
+   40.4
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_dsp_t3.png"
  },
  "dvr1": {
   "F": 128,
@@ -2131,6 +2365,66 @@
    4
   ],
   "src": "undead_grave_knight_t3.png"
+ },
+ "glr1": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 111.0,
+  "hit": 3,
+  "ih": 106,
+  "mz": [
+   118.3,
+   39.9
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_glr_t1.png"
+ },
+ "glr2": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 111.0,
+  "hit": 3,
+  "ih": 105,
+  "mz": [
+   119.0,
+   39.5
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_glr_t2.png"
+ },
+ "glr3": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 110.0,
+  "hit": 4,
+  "ih": 105,
+  "mz": [
+   119.2,
+   42.4
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_glr_t3.png"
  },
  "gor1": {
   "F": 128,
@@ -3877,6 +4171,66 @@
   ],
   "src": "djinn_rune_mortar_t3.png"
  },
+ "mrm1": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 114.0,
+  "hit": 4,
+  "ih": 111,
+  "mz": [
+   117.8,
+   60.4
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_mrm_t1.png"
+ },
+ "mrm2": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 112.0,
+  "hit": 2,
+  "ih": 110,
+  "mz": [
+   123.1,
+   75.2
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_mrm_t2.png"
+ },
+ "mrm3": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 112.0,
+  "hit": 4,
+  "ih": 112,
+  "mz": [
+   121.4,
+   55.1
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_mrm_t3.png"
+ },
  "mth1": {
   "F": 128,
   "air": true,
@@ -4323,6 +4677,63 @@
    4
   ],
   "src": "frost_pnt_t3.png"
+ },
+ "prg1": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 102.0,
+  "hit": 4,
+  "ih": 103,
+  "mz": [
+   115.8,
+   43.0
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_prg_t1.png"
+ },
+ "prg2": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 98.0,
+  "hit": 4,
+  "ih": 99,
+  "mz": [
+   117.4,
+   39.2
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_prg_t2.png"
+ },
+ "prg3": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 99.0,
+  "hit": 1,
+  "ih": 100,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_prg_t3.png"
  },
  "prs1": {
   "F": 128,
@@ -5202,6 +5613,60 @@
   ],
   "src": "abyss_siren_t3.png"
  },
+ "skf1": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 106.0,
+  "hit": 4,
+  "ih": 101,
+  "mz": [
+   112.7,
+   60.8
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_skf_t1.png"
+ },
+ "skf2": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 115.0,
+  "hit": 3,
+  "ih": 112,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_skf_t2.png"
+ },
+ "skf3": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 111.0,
+  "hit": 4,
+  "ih": 108,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_skf_t3.png"
+ },
  "skl1": {
   "F": 128,
   "air": false,
@@ -5996,6 +6461,57 @@
    4
   ],
   "src": "knight_sun_trebuchet_t3.png"
+ },
+ "tsk1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 3,
+  "ih": 103,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_tsk_t1.png"
+ },
+ "tsk2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 104,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_tsk_t2.png"
+ },
+ "tsk3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 105,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   5
+  ],
+  "src": "para_tsk_t3.png"
  },
  "vdl1": {
   "F": 128,
