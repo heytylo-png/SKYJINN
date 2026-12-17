@@ -191,9 +191,9 @@ Drawn sprite sheets (idle, walk, attack, death) done for all eleven factions. Pa
 
 Fallen Paragons art: `python3 tools/import_paragons.py <unzipped paragons_full.zip>`, then the tools below plus `attacks.py`, `beams.py` and
 `beam_curve.py` (the Despot's curved beam, drawn by `drawCurveBeams`: start burst on the eyes, the straight twin segment cut into thin slices turned
-along a curve that swoops up and comes down on the target, a bend frame on the travelling head, the curved impact on landing). The drop's
-`tower_para.png` only had a usable collapse row, so the idle / hurt / burning rows are rebuilt from it with a pulsing glow; the alternate emblem is
-kept in `art/ui/alt/`. FACMOD 0.94 gives the Paragons 50.8% over 780 AI-vs-AI matches against the other 13 factions
+along a curve that swoops up and comes down on the target, a bend frame on the travelling head, the curved impact on landing). The tower (the
+angel statue) is built by `python3 tools/para_tower.py <grid.png> <collapse.png>` from the magenta drop: idle, idle 2 and firing-glow rows plus the
+collapse, keyed and un-mixed from the magenta, one scale, base on y = 252. The alternate emblem is kept in `art/ui/alt/`. FACMOD 0.94 gives the Paragons 50.8% over 780 AI-vs-AI matches against the other 13 factions
 (`FOCUS=para node tools/simrun.js 5 out.json`).
 
 Art import: `python3 tools/import_factions.py <unzipped packs>` copies the drops into the art folders, then `tools/sheets.py`,
