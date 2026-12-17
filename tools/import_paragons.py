@@ -5,13 +5,12 @@
 # Unit sheets (para_<unit>_t<tier>.png, 640x512: 5 columns x 4 rows of 128 px, transparent) go to art/sheets/src as
 # para_<key>_t<tier>.png; tools/sheets.py counts each row's frames (columns per sheet). The first idle frame of each
 # sheet becomes the unit's static sprite in art/units (+ meta.json).
-# tower_para.png: the drop's rows 1-3 hold a zoomed crop instead of the tower, so only row 4 (collapse) is usable. The
-# tower is rebuilt: row 1 = collapse frame 1 with its gold/crimson glow pulsing, row 2 = collapse frame 2 pulsing,
-# row 3 = collapse frame 3 with a stronger, faster pulse (burning), row 4 = the collapse as delivered.
+# The tower in this drop was unusable (rows 1-3 hold a zoomed crop); the tower comes from the later magenta drop instead:
+# python3 tools/para_tower.py <grid.png> <collapse.png>.
 # Emblem / wish icon to art/ui (the alternate emblem to art/ui/alt), Fall from Grace to art/wish_fx, attack sheets to
 # art/attacks (+ attacks.json), beam_para to art/beams/src (+ beam_impact_para, its row 3 as an impact strip), and the
 # Despot's curved beam to art/beams/curve.
-# Then: tools/sheets.py, tools/embed_sheets.py, tools/embed.py, tools/towers.py, tools/ui.py, tools/wishfx.py,
+# Then: tools/para_tower.py (the tower), tools/sheets.py, tools/embed_sheets.py, tools/embed.py, tools/towers.py, tools/ui.py, tools/wishfx.py,
 # tools/attacks.py, tools/beams.py, tools/beam_curve.py.
 import glob, json, os, shutil, sys
 import numpy as np
@@ -34,27 +33,6 @@ def idle_sprite(path):
     return fr, round((F / 2 - box[0]) / fr.width, 3)
 
 
-def pulse(cell, k):
-    """brighten the hot (gold / lava / crimson-lit) pixels of a 256 px tower cell by factor k"""
-    a = cell.astype(np.float32); r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    hot = np.clip(((r - b) - 60) / 90, 0, 1) * np.clip((r + g * 0.6 - 200) / 120, 0, 1)
-    a[..., :3] = np.clip(a[..., :3] * (1 + (k - 1) * hot[..., None]), 0, 255)
-    return a.astype(np.uint8)
-
-
-def tower(path):
-    src = np.asarray(Image.open(path).convert('RGBA')); C = 256
-    col = lambda c: src[3 * C:4 * C, c * C:(c + 1) * C]
-    out = np.zeros_like(src)
-    for c in range(5):
-        ph = np.sin(c / 5 * 2 * np.pi)
-        out[0:C, c * C:(c + 1) * C] = pulse(col(0), 1 + 0.18 * ph)                   # idle: a slow glow pulse
-        out[C:2 * C, c * C:(c + 1) * C] = pulse(col(1), 1 + 0.18 * ph)               # hurt (33-66% HP)
-        out[2 * C:3 * C, c * C:(c + 1) * C] = pulse(col(2), 1.15 + 0.3 * abs(ph))   # burning (1-33% HP)
-        out[3 * C:4 * C, c * C:(c + 1) * C] = col(c)                                 # collapse, as delivered
-    Image.fromarray(out).save('art/towers/src/tower_para.png')
-
-
 def main():
     meta_p = 'art/units/meta.json'; meta = json.load(open(meta_p))
     for name, (key, h, mv) in UNITS.items():
@@ -64,7 +42,6 @@ def main():
             sp, ax = idle_sprite(f); sp.save('art/units/%s%d.png' % (key, t))
         meta[key] = dict(h=h, ax=ax, **({'mv': mv} if mv else {}))
     json.dump(meta, open(meta_p, 'w'), indent=1)
-    tower(os.path.join(SRC, 'tower_para.png'))
     os.makedirs('art/ui/alt', exist_ok=True)
     shutil.copy(os.path.join(SRC, 'emblem_para.png'), 'art/ui/emblem_para.png')
     shutil.copy(os.path.join(SRC, 'emblem_para_alt.png'), 'art/ui/alt/emblem_para_alt.png')
