@@ -320,5 +320,54 @@
   "unit": "paragon",
   "key": "prg",
   "kind": "proj"
+ },
+ {
+  "file": "atk_dwarf_crossbow.png",
+  "faction": "dwarf",
+  "unit": "crossbow",
+  "key": "dxb",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_dwarf_cannoneer.png",
+  "faction": "dwarf",
+  "unit": "cannoneer",
+  "key": "dcn",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_dwarf_runecaller.png",
+  "faction": "dwarf",
+  "unit": "runecaller",
+  "key": "drc",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_dwarf_thunderhammer.png",
+  "faction": "dwarf",
+  "unit": "thunderhammer",
+  "key": "dth",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_dwarf_golem.png",
+  "faction": "dwarf",
+  "unit": "golem",
+  "key": "dgo",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_dwarf_runesmith.png",
+  "faction": "dwarf",
+  "unit": "runesmith",
+  "key": "dsm",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_dwarf_king.png",
+  "faction": "dwarf",
+  "unit": "king",
+  "key": "dkg",
+  "kind": "proj"
  }
 ]
