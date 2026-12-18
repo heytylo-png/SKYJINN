@@ -10,7 +10,7 @@ function serve(){const srv=http.createServer((q,r)=>{const f=path.join(ROOT,deco
   return new Promise(ok=>srv.listen(0,'127.0.0.1',()=>ok(srv)))}
 // the same matches as tools/detcheck.js: plain AI matches, AI matches with scripted wishes and Forge on both sides, and the
 // on-screen code path (lockstep timing, drawing every tick) for the first 50 s of the first two seeds (drawing whole matches is slow)
-function detJobs(n){const F=['djinn','verdant','mutant','knight','goblin','undead','auto','dragon','demon','frost','void','kitsune','abyss','para'],M=['dunes','bridge','volcano'],J=[];
+function detJobs(n){const F=['djinn','verdant','mutant','knight','goblin','undead','auto','dragon','demon','frost','void','kitsune','abyss','para','dwarf','valk'],M=['dunes','bridge','volcano','frozen','tech','forest'],J=[];
   for(let i=0;i<n;i++){const seed=(1000+i*7919)>>>0,f=F[i%F.length],e0=F[(i*5+3)%F.length],e=e0===f?F[(i+1)%F.length]:e0,m=M[i%M.length];
     J.push({name:'ai',f,e,m,o:{seed}});
     const inputs=[];for(let t=240;t<9000;t+=420){const s=(t/420|0)%2;inputs.push({tick:t,side:s,t:'inc'},{tick:t+30,side:s,t:t%840<420?'wish':'shield',x:600+((t*37)%900)})}
@@ -39,7 +39,7 @@ if(process.argv[2]==='--det')detMain().catch(e=>{console.error(e);process.exit(1
 else balanceMain();
 function balanceMain(){
 const {chromium}=require('playwright');
-const D2=(process.env.DIFFS||'normal,hard').split(',');const F=(process.env.FACS||'djinn,verdant,mutant,knight,goblin,undead,auto,dragon,demon,frost,void,kitsune,abyss,para').split(','),M=['dunes','bridge','volcano'],D=['normal','hard'];
+const D2=(process.env.DIFFS||'normal,hard').split(',');const F=(process.env.FACS||'djinn,verdant,mutant,knight,goblin,undead,auto,dragon,demon,frost,void,kitsune,abyss,para,dwarf,valk').split(','),M=['dunes','bridge','volcano'],D=['normal','hard'];
 const reps=+process.argv[2]||1,outF=process.argv[3]||'simres.json';
 const jobs=[];for(let r=0;r<reps;r++)for(const a of F)for(const b of F)if(a!==b&&(!process.env.FOCUS||a===process.env.FOCUS||b===process.env.FOCUS))for(const m of M)for(const d of D2)jobs.push([a,b,m,d]);
 (async()=>{const srv=await serve();const URL='http://127.0.0.1:'+srv.address().port+'/index.html';const t0=Date.now();const res=[];let next=0;

@@ -22,7 +22,7 @@ from assets import save
 
 SRC, HTML, CELL = 'art/attacks', 'index.html', 192
 KEYMAP = {}   # attacks.json uses the game's unit keys
-GROUND = {'hcs', 'far', 'fow', 'fqn', 'gry', 'brg', 'bcn', 'prg'}          # row-3 impacts that erupt from the ground at the target's feet
+GROUND = {'hcs', 'far', 'fow', 'fqn', 'gry', 'brg', 'bcn', 'prg', 'drc', 'dth', 'dgo', 'dsm', 'dkg', 'vpr'}          # row-3 impacts that erupt from the ground at the target's feet
 SCATTER = {'gyr', 'gbc', 'flk'}                        # machine guns and flak: 2-3 impacts spread slightly apart
 BEAM_T = {'rai': 0.4}                                   # beam time per shot (default 0.25 s)
 BEAM_H = {'rai': 40}                                    # beam middle strip height in world px (default 26)

@@ -48,7 +48,7 @@ const setT=g.setTimeout;g.setTimeout=(f,ms)=>0;g.setInterval=()=>0;   // the bat
 (0,eval)(code);
 g.setTimeout=setT;
 
-const FAC=['djinn','verdant','mutant','knight','goblin','undead','auto','dragon','demon','frost','void','kitsune','abyss','para'];
+const FAC=['djinn','verdant','mutant','knight','goblin','undead','auto','dragon','demon','frost','void','kitsune','abyss','para','dwarf','valk'];
 // flags: --live (run the on-screen code path with lockstep timing), --draw (draw every tick too), --trace=N (hash every N ticks),
 // --script (add scripted player actions and Forge levels on both sides, as a versus match will have)
 const args=process.argv.slice(2),flag=k=>args.includes('--'+k),num=args.filter(a=>!a.startsWith('--'));
@@ -56,7 +56,7 @@ const tr=+((args.find(a=>a.startsWith('--trace='))||'').split('=')[1]||0);
 const n=+num[0]||6,mapArg=num[1];
 const engine=typeof Bun!=='undefined'?'JavaScriptCore (bun '+Bun.version+')':'V8 (node '+process.version+')';
 console.error('engine: '+engine+(flag('live')?' · live path':' · sim path')+(flag('draw')?' · drawing':''));
-const maps=mapArg?[mapArg]:['dunes','bridge','volcano'];
+const maps=mapArg?[mapArg]:['dunes','bridge','volcano','frozen','tech','forest'];
 for(let i=0;i<n;i++){const seed=(1000+i*7919)>>>0,f=FAC[i%FAC.length],e=FAC[(i*5+3)%FAC.length]===f?FAC[(i+1)%FAC.length]:FAC[(i*5+3)%FAC.length],m=maps[i%maps.length];
   const o0={seed,live:flag('live'),draw:flag('draw'),trace:tr};
   if(flag('script')){o0.forge=[{hp:10,dmg:10,gold:10},{hp:4,dmg:7,gold:2}];o0.inputs=[];

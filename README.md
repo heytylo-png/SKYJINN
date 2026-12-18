@@ -119,6 +119,15 @@ Store pages and installability:
 
 **Pixel UI kit.** The menus and HUD use the art in `art/ui_kit/`, which `tools/uikit.py` embeds as `UI_KIT`. At startup each piece becomes a `--k-<name>` CSS variable. Frames are drawn with `border-image` 9-slicing at the slice insets from `ui_kit.json`, with corners scaled uniformly to phone size and `image-rendering: pixelated`.
 
+**UI kit 2.** `art/ui_kit2/` (cut from the magenta sheets in `art/ui_kit2/src/` by `tools/import_uikit2.py`; slice insets in `ui_kit2.json`) is embedded into `UI_KIT` by the same `tools/uikit.py` run. It supplies:
+- **Plates** for buttons: navy (pressed: blue, disabled: stone) and teal for the main action (pressed: cyan, disabled: slate).
+- **Card frames**: in battle, bronze for tier 1, silver for tier 2, gold for tier 3, cyan when selected, iron when you can't afford the unit, and the ornate gold frame for champions (violet when selected). The faction picker and campaign stages use brass, and boss stages the violet frame. The MVP card uses ornate gold.
+- **The gold box**, on the square navy plate.
+- **The Wish and Shield buttons.** They're framed by `::before`, so the frame can animate: a steel shimmer while charging, a burst when they become ready, then a gold shimmer.
+- **A spinning coin** next to your gold, and **a spinning gem** wherever gems are shown (`GEM`).
+- **The end screen**: the Victory or Defeat banner plays once, and a star burst plays over each earned campaign star.
+- With reduced motion, the spins and frame shimmer don't animate and the banners show their last frame.
+
 - **Windows:** every overlay sits in a `panel_large` window. Sub-sections use `panel_medium`, and titles sit on `bar_top`.
 - **Buttons:** `btn_brass` for normal actions and `btn_teal` for main actions (Play, Next stage, Resume, Fight, Upgrade).
   - When pressed, teal buttons switch to `btn_teal_pressed`. Brass buttons shift their content down 2px, because their pressed art matches the normal art.
@@ -174,8 +183,8 @@ One `<audio>` element plays the music (loop, volume 0.5) and crossfades over 1 s
 
 Only the synth `gun`, plus the death and lob-launch thumps, are still synthesized.
 
-## Factions (14)
-Djinn · Verdant · Mutants · Magic Knights · Goblins · Undead · Automatons · Dragons · Fallen Host · Everwinter Court · Starless · Kitsune Clan · The Abyssal · The Fallen Paragons
+## Factions (16)
+Djinn · Verdant · Mutants · Magic Knights · Goblins · Undead · Automatons · Dragons · Fallen Host · Everwinter Court · Starless · Kitsune Clan · The Abyssal · The Fallen Paragons · Stonehold Dwarves · Eclipse Valkyries
 
 Drawn sprite sheets (idle, walk, attack, death) done for all eleven factions. Painted unit art done for all of them.
 
@@ -188,13 +197,25 @@ Drawn sprite sheets (idle, walk, attack, death) done for all eleven factions. Pa
 | **Kitsune Clan** (`kitsune`) | Fox Kits ×3, Oni Bodyguard, Shuriken Thrower (small splash, hits air), Shadow Ninja (blinks to the backline every 8s), Paper Crane Swarm, Kitsune Kunoichi, Firework Monk (burning splash), Illusionist (heal + fresh decoy) | Nine-Tailed Kitsune: volley of fox-fire orbs (3/6/9 by tier) | Decoy: the first hit on each unit strikes an illusion; Fox-fire: units burst on death and burn enemies nearby | **Hundred Foxes**: ghost foxes stampede for 5s, burning and slowing enemies |
 | **The Abyssal** (`abyss`) | Merfolk Raiders ×3, Great White Warlord (bleeding hits, double frenzy), Siren (charm), Eel Stalker (blinks to the backline), Manta Ray Riders, Pufferfish Spiker, Tidewarden (tidal siege), Tide Priestess | The Kraken Queen: tentacle slam that drags enemies in and stuns them | Tidal: hits slow 15%; Blood in the Water: enemies below half health bleed, nearby Abyssal units frenzy (+25% attack speed, +10% move) and heal 5% when a bleeding enemy dies | **The Maelstrom**: a whirlpool drags and drowns enemies for 4s |
 | **The Fallen Paragons** (`para`) | Tainted Sidekicks ×3 (flying kicks), Bloodrage (ground-slam splash), Glare (flies, twin heat beams that pierce armor; tier 3 uses `beam_para`), Afterimage (very fast, three hits per attack), Skyfather (flies, dive punch), Mirrormind (flying anti-air disruptor, long whip reach, 30% slow for 1.5s), The Despot (two homing crimson eye beams that arc onto the target), Beacon (golden shields on every nearby ally) | The Paragon (flies, dives onto foes): shockwave punch, a golden fist through the enemy line | Corruption: each enemy killed has a 15% chance to rise as a Tainted Sidekick on our side | Fall from Grace: the Paragon dives from above the screen onto the densest enemy cluster near the tap, then a gold shockwave (140 damage, knockback) and a smoking crater |
+| **Stonehold Dwarves** (`dwarf`) | Clan Axemen ×2, Shieldwall (hammer splash), Rune Crossbow (rune bolts pierce armor, hit air), Thunderhammer (backline charger, lightning splash), Rune Golem (the air slot: Dwarves never fly; a slow stone brute whose slam also hits flyers), Rune Cannoneer (anti-air hand cannon), Runecaller (rune crystal that bursts into stone spikes), Runesmith (heal + rune ward) | The Mountain King: rune circle that hurts and stuns nearby enemies 0.9s and wards nearby allies | Runeforged: every 4th attack of each Dwarf is a rune strike (double damage, lightning, 0.4s stun; champions are not stunned) | Hammer of the Mountain: a giant rune hammer falls on the tap point: 110 damage and a 1.2s stun, then a shattered crater |
+| **Eclipse Valkyries** (`valk`) | Dawnmaidens ×2 (long-reach spears), Aegis Maiden (shield-bash splash), Sunweaver (sunfire arrows pierce armor, hit air), Raven Knight (fast backline diver), Stormwing (flyer, lightning bolts), Skylancer (anti-air lances), Heaven's Sentinel (siege: greatsword waves of light, splash), Aurora Priestess (heal) | The Valkyrie Queen: eclipse slash that hurts and blinds (0.5s stun) enemies ahead and Blesses nearby Valkyries for 4s | Valhalla's Call: when a Valkyrie falls, Valkyries within 90 px heal 2% and are Blessed (+20% damage) for 3s | Eclipse Judgment: the sun goes black and a winged blade falls: 120 damage to everything below, then any non-champion under 20% health is slain |
 
 Fallen Paragons art: `python3 tools/import_paragons.py <unzipped paragons_full.zip>`, then the tools below plus `attacks.py`, `beams.py` and
 `beam_curve.py` (the Despot's curved beam, drawn by `drawCurveBeams`: start burst on the eyes, the straight twin segment cut into thin slices turned
-along a curve that swoops up and comes down on the target, a bend frame on the travelling head, the curved impact on landing). The drop's
-`tower_para.png` only had a usable collapse row, so the idle / hurt / burning rows are rebuilt from it with a pulsing glow; the alternate emblem is
-kept in `art/ui/alt/`. FACMOD 0.94 gives the Paragons 50.8% over 780 AI-vs-AI matches against the other 13 factions
+along a curve that swoops up and comes down on the target, a bend frame on the travelling head, the curved impact on landing). The tower (the
+angel statue) is built by `python3 tools/para_tower.py <grid.png> <collapse.png>` from the magenta drop: idle, idle 2 and firing-glow rows plus the
+collapse, keyed and un-mixed from the magenta, one scale, base on y = 252. The alternate emblem is kept in `art/ui/alt/`. FACMOD 0.94 gives the Paragons 50.8% over 780 AI-vs-AI matches against the other 13 factions
 (`FOCUS=para node tools/simrun.js 5 out.json`).
+
+Stonehold Dwarves art: the magenta drops are kept in `art/dwarf/drops/`; `python3 tools/import_dwarves.py` keys them (the magenta
+
+Eclipse Valkyries art: the magenta drops are kept in `art/valkyrie/drops/`; `python3 tools/import_valkyries.py` keys them with the Dwarf importer's code (wide wings touching the next frame are split at the cell lines) and writes the unit sheets, the Eclipse Cathedral tower, the crest and wish icon, the Eclipse Judgment wish sheet (4x4) and the 8 attack sheets. The Skylancer's tier 3 is its tier-2 sheet with brighter gold; the Gilded Sunweaver and two alternate Queen sheets are kept but unused. Then run the usual sheets/embed/towers/ui/wishfx/attacks tools.
+un-mixed from glows and soft edges) and writes the unit sheets (5x4 grids cut by where each sprite's centre falls, placed relative to
+their source cell so the in-place animation is kept, row 4 keeps the three death frames), the tower (forge hall: idle, forge glow, rune
+dome, collapse), the emblem, the wish icon and Hammer of the Mountain sheet (5x3 of 256 px, drawn by `drawHammer`), and the attack sheets
+cut from the two rune FX drops. The Rune Cannoneer has one drawn sheet (its runes brightened per tier) and the Mountain King two (A for
+tiers 1-2). The rune-spire tower and the hooded Rune Warden sheet in the drops are not used yet. Then the usual `sheets.py`, `embed_sheets.py`,
+`embed.py`, `towers.py`, `ui.py`, `wishfx.py` and `attacks.py`.
 
 Art import: `python3 tools/import_factions.py <unzipped packs>` copies the drops into the art folders, then `tools/sheets.py`,
 `embed_sheets.py`, `embed.py`, `towers.py`, `ui.py`, `wishfx.py` and `parts.py` embed them.
@@ -215,7 +236,7 @@ Balance (`FACMOD`, tuned with `tools/balance.py` on the 12 factions): two runs o
 - `art/projectiles/` — projectile sheets (`tools/projectiles.py`)
 - `art/towers/src/` — faction towers, 4 damage states each (`tools/towers.py`)
 - `art/bases/` — the earlier single-image base art (used only if a tower sheet is missing)
-- `art/maps/layers/` — the battle maps: `<map>_sky/_mid/_ground.png` for Desert Ruins, Sky Bridge and Volcanic Wastes (`tools/maps.py`)
+- `art/maps/layers/` — the battle maps: `<map>_sky/_mid/_ground.png` for Desert Ruins, Sky Bridge and Volcanic Wastes, plus `_far` for Frozen Wastes, Tech Planet and Overgrown Forest (`tools/import_maps.py`, `tools/maps.py`); `art/maps/ambient/` — map ambience sheets
 - `tools/cut.py` — removes the magenta background and trims a sprite
 - `tools/embed.py` — re-embeds `art/units/meta.json` (each unit's measured height, anchor and movement style) into `index.html` as `SPR_META`
 
@@ -306,12 +327,25 @@ Row names and blending are set in `SHEETS` in `tools/fx.py`: additive for fire, 
 **Size**: hit effects are capped at 34 px (0.75× the target's height), death effects at 54 px, and splash explosions at 1.2× the splash radius. Blood and acid sprays fly about half as far with fewer drops, so splatter stays around the unit.
 
 ## Battle maps
-Desert Ruins, Sky Bridge and Volcanic Wastes are drawn from three layers in `art/maps/layers/`: `<map>_sky.png` (opaque), `<map>_mid.png` and `<map>_ground.png` (transparent). All are 720 px tall and loop seamlessly left to right. `python3 tools/maps.py` embeds them in `index.html` as `MAP_LAYERS`: mid and ground lossless (crisp pixels), sky lossy q82.
+Six maps. Desert Ruins, Sky Bridge and Volcanic Wastes are drawn from three layers in `art/maps/layers/`: `<map>_sky.png` (opaque), `<map>_mid.png` and `<map>_ground.png` (transparent). All are 720 px tall and loop seamlessly left to right. `python3 tools/maps.py` embeds them in `index.html` as `MAP_LAYERS`: mid and ground lossless (crisp pixels), sky lossy q82.
 
 - **Drawing**: each layer is scaled to the canvas height with nearest-neighbour scaling, then tiled across the screen with whole-pixel tile edges (no gaps). The order is sky, mid, ground, then the battle.
 - **Parallax**: sky scrolls at 0.05× the camera, mid at 0.45×, ground at 1× (`MAP_PAR`).
 - **Lanes** (`gy` in `MAPS`, world px where 300 = canvas height): unit feet stay between the ground layer's walkable line and the bottom 5% of the screen. That is 83–95% for the desert and 74–95% for the volcano. The bridge uses 74–88%: on the planks below the rope rail, ending at the deck's bottom edge, since below that is open sky.
-- These three are the only maps. Campaign stages and daily challenges that used the former Frozen Spire and Verdant Falls now use Sky Bridge and Volcanic Wastes.
+- **4-layer maps**: Frozen Wastes, Tech Planet and Overgrown Forest (`frozen`, `tech`, `forest`) add a `far` layer between sky and mid and scroll sky/far/mid/ground at 0.1/0.3/0.6/1× (`MAP_PAR4`). Their 1920×1080 originals are kept in `art/maps/new/` (spec in `SPEC.md`). `python3 tools/import_maps.py` scales them to 720 px tall and closes two seams: the far layer is extended down to the ground strip, and the Frozen Wastes ground is extended to the bottom edge. `tools/maps.py` then writes them to `assets/map_<map>_<layer>.<hash>.webp` (ground lossless), loaded the first time the map is played (`mapNeed`). Lanes start on each ground strip's top edge: frozen 233–285, tech 231–285, forest 225–285.
+- **Where maps are used**: all six are in the map picker and the daily challenge rotation. Campaign stages run Desert Ruins, Sky Bridge, Frozen Wastes, Overgrown Forest, Tech Planet, then Volcanic Wastes for the boss. Each AI vs AI match moves on to the next map, starting from the selected one. The new maps borrow battle music: Frozen Wastes plays the Sky Bridge track, Tech Planet the volcano track, Overgrown Forest the desert track (`MAP_MUS`).
+- **Ambience** (`AMB_MAP`, sheets in `art/maps/ambient/fx_<name>.png`: 6 frames of 192 px, written to `assets/amb_<name>.<hash>.webp`):
+  - Frozen Wastes: aurora (3 copies drifting in the sky, 50% opacity), snow (in front of the battle, 45%), an owl every 15–30 s, an ice crack every 20–40 s (held 3 s, then fades), bats every 25–45 s, a white lightning strike every 20–40 s, a snow gust along a lane every 10–20 s, and a glittering frost crack every 25–45 s.
+  - Tech Planet: drones every 10–20 s (sometimes 2–3 in a row), lightning on the skyline every 12–25 s with a 0.15 white flash, steam vents at three fixed ground spots every 6–12 s, and circuit cracks pulsing at three fixed spots.
+  - Overgrown Forest: falling leaves (32%), fireflies at four spots (two near the ground, two among the trees), a bird flock every 12–25 s, and a deer every 30–60 s along the back of the clearing.
+  - Volcanic Wastes: falling ash and embers (in front, 50%), a smoke wisp along the back of the field every 8–15 s, plus bats and white lightning, as on Frozen Wastes.
+  - Desert Ruins: a sand gust (sometimes two) blowing along a lane every 8–16 s.
+  - Sky Bridge: wind wisps drifting across the sky every 6–12 s, and a rain shower every 40–80 s that fades in, lasts 14–22 s and fades out.
+  - Any map: a ground crack under champion abilities, wishes and a fallen tower.
+  - Layering: aurora and lightning draw after the sky; flyers and the deer after the mid layer; cracks, vents, circuits, gusts, smoke, fireflies and leaves after the ground. All of these stay behind the units; only snow, rain and ash are in front.
+  - New sheets: drop a magenta-background strip of 6 frames into `art/maps/ambient/src/<name>.png`, run `python3 tools/import_ambient.py <name>`, then `python3 tools/maps.py`.
+  - Never in the simulator, headless AI runs or low-quality (reduced-motion) mode. At most 12 effects at once (`AMB_MAX`).
+- The desert's dust streaks no longer fall back onto other maps (`drawWeather`).
 
 **Unit size**: the battlefield is 300 world units tall and fills all the height above the unit bar. Units are drawn at `UNIT_SCALE` 1.54 and champions at `CHAMP_SCALE` 1.27 (35% and 30% smaller than the earlier 2.37 and 1.81). A full tower is about 45% of the battlefield height (`TOWER_H` 135). This is visual only: hit boxes, ranges and the balance simulator are unchanged.
 

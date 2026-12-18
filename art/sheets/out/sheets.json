@@ -1349,6 +1349,108 @@
   ],
   "src": "kitsune_paper_crane_t3.png"
  },
+ "dax1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 0,
+  "ih": 88,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_dax_t1.png"
+ },
+ "dax2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 1,
+  "ih": 85,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_dax_t2.png"
+ },
+ "dax3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 0,
+  "ih": 80,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_dax_t3.png"
+ },
+ "dcn1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 3,
+  "ih": 93,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_dcn_t1.png"
+ },
+ "dcn2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 3,
+  "ih": 93,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_dcn_t2.png"
+ },
+ "dcn3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 3,
+  "ih": 93,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_dcn_t3.png"
+ },
  "dgd1": {
   "F": 128,
   "air": false,
@@ -1408,6 +1510,60 @@
    4
   ],
   "src": "dragon_dragonguard_t3.png"
+ },
+ "dgo1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 4,
+  "ih": 97,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_dgo_t1.png"
+ },
+ "dgo2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 95,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_dgo_t2.png"
+ },
+ "dgo3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 1,
+  "ih": 95,
+  "mz": [
+   123.4,
+   71.4
+  ],
+  "n": [
+   5,
+   5,
+   2,
+   0
+  ],
+  "src": "dwarf_dgo_t3.png"
  },
  "djc1": {
   "F": 128,
@@ -1469,6 +1625,111 @@
   ],
   "src": "djinn_ifrit_sultan_t3.png"
  },
+ "dkg1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 4,
+  "ih": 89,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_dkg_t1.png"
+ },
+ "dkg2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 4,
+  "ih": 89,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_dkg_t2.png"
+ },
+ "dkg3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 1,
+  "ih": 89,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_dkg_t3.png"
+ },
+ "drc1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 4,
+  "ih": 106,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_drc_t1.png"
+ },
+ "drc2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 4,
+  "ih": 103,
+  "mz": [
+   123.2,
+   64.8
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_drc_t2.png"
+ },
+ "drc3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 4,
+  "ih": 94,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_drc_t3.png"
+ },
  "drn1": {
   "F": 128,
   "air": false,
@@ -1528,6 +1789,111 @@
    4
   ],
   "src": "auto_drone_swarm_t3.png"
+ },
+ "dsh1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 3,
+  "ih": 96,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_dsh_t1.png"
+ },
+ "dsh2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 3,
+  "ih": 95,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_dsh_t2.png"
+ },
+ "dsh3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 3,
+  "ih": 88,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_dsh_t3.png"
+ },
+ "dsm1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 0,
+  "ih": 101,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_dsm_t1.png"
+ },
+ "dsm2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 0,
+  "ih": 100,
+  "mz": [
+   122.8,
+   104.8
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_dsm_t2.png"
+ },
+ "dsm3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 4,
+  "ih": 101,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_dsm_t3.png"
  },
  "dsp1": {
   "F": 128,
@@ -1589,6 +1955,57 @@
   ],
   "src": "para_dsp_t3.png"
  },
+ "dth1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 0,
+  "ih": 84,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_dth_t1.png"
+ },
+ "dth2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 4,
+  "ih": 79,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_dth_t2.png"
+ },
+ "dth3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 0,
+  "ih": 83,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_dth_t3.png"
+ },
  "dvr1": {
   "F": 128,
   "air": false,
@@ -1639,6 +2056,57 @@
    5
   ],
   "src": "void_dvr_t3.png"
+ },
+ "dxb1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 4,
+  "ih": 91,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_dxb_t1.png"
+ },
+ "dxb2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 4,
+  "ih": 91,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_dxb_t2.png"
+ },
+ "dxb3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 4,
+  "ih": 82,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "dwarf_dxb_t3.png"
  },
  "eel1": {
   "F": 128,
@@ -6513,6 +6981,66 @@
   ],
   "src": "para_tsk_t3.png"
  },
+ "vag1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 126,
+  "mz": [
+   120.6,
+   58.2
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vag_t1.png"
+ },
+ "vag2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 126,
+  "mz": [
+   122.4,
+   61.0
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vag_t2.png"
+ },
+ "vag3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 2,
+  "ih": 116,
+  "mz": [
+   117.9,
+   67.3
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vag_t3.png"
+ },
  "vdl1": {
   "F": 128,
   "air": false,
@@ -6563,6 +7091,66 @@
    5
   ],
   "src": "void_vdl_t3.png"
+ },
+ "vdm1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 126,
+  "mz": [
+   120.2,
+   27.6
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vdm_t1.png"
+ },
+ "vdm2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 126,
+  "mz": [
+   120.1,
+   32.2
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vdm_t2.png"
+ },
+ "vdm3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 2,
+  "ih": 125,
+  "mz": [
+   115.3,
+   36.4
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vdm_t3.png"
  },
  "vec1": {
   "F": 128,
@@ -6678,6 +7266,243 @@
   ],
   "src": "verdant_vine_lasher_t3.png"
  },
+ "vln1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 2,
+  "ih": 125,
+  "mz": [
+   113.8,
+   43.4
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vln_t1.png"
+ },
+ "vln2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 3,
+  "ih": 126,
+  "mz": [
+   119.7,
+   24.3
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vln_t2.png"
+ },
+ "vln3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 3,
+  "ih": 126,
+  "mz": [
+   119.7,
+   24.3
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vln_t3.png"
+ },
+ "vpr1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 126,
+  "mz": [
+   124.7,
+   27.0
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vpr_t1.png"
+ },
+ "vpr2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 3,
+  "ih": 126,
+  "mz": [
+   124.0,
+   38.6
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vpr_t2.png"
+ },
+ "vpr3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 126,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vpr_t3.png"
+ },
+ "vqn1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 119,
+  "mz": [
+   122.1,
+   49.3
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vqn_t1.png"
+ },
+ "vqn2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 1,
+  "ih": 108,
+  "mz": [
+   120.7,
+   76.5
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vqn_t2.png"
+ },
+ "vqn3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 3,
+  "ih": 118,
+  "mz": [
+   113.9,
+   69.8
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vqn_t3.png"
+ },
+ "vrk1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 126,
+  "mz": [
+   122.3,
+   35.6
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vrk_t1.png"
+ },
+ "vrk2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 126,
+  "mz": [
+   121.9,
+   27.8
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vrk_t2.png"
+ },
+ "vrk3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 2,
+  "ih": 125,
+  "mz": [
+   113.6,
+   42.3
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vrk_t3.png"
+ },
  "vry1": {
   "F": 128,
   "air": true,
@@ -6729,6 +7554,57 @@
   ],
   "src": "void_vry_t3.png"
  },
+ "vse1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 0,
+  "ih": 101,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vse_t1.png"
+ },
+ "vse2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 0,
+  "ih": 100,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vse_t2.png"
+ },
+ "vse3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 2,
+  "ih": 101,
+  "mz": null,
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vse_t3.png"
+ },
  "vsh1": {
   "F": 128,
   "air": false,
@@ -6779,6 +7655,126 @@
    5
   ],
   "src": "void_vsh_t3.png"
+ },
+ "vst1": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 126.0,
+  "hit": 2,
+  "ih": 125,
+  "mz": [
+   118.9,
+   41.8
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vst_t1.png"
+ },
+ "vst2": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 120,
+  "mz": [
+   117.8,
+   46.7
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vst_t2.png"
+ },
+ "vst3": {
+  "F": 128,
+  "air": true,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 2,
+  "ih": 118,
+  "mz": [
+   117.7,
+   47.3
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vst_t3.png"
+ },
+ "vsw1": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 3,
+  "ih": 126,
+  "mz": [
+   120.7,
+   19.4
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vsw_t1.png"
+ },
+ "vsw2": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 125.0,
+  "hit": 3,
+  "ih": 126,
+  "mz": [
+   121.9,
+   28.3
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vsw_t2.png"
+ },
+ "vsw3": {
+  "F": 128,
+  "air": false,
+  "ax": 64.0,
+  "clean": true,
+  "fy": 124.0,
+  "hit": 3,
+  "ih": 125,
+  "mz": [
+   119.6,
+   36.7
+  ],
+  "n": [
+   5,
+   5,
+   5,
+   3
+  ],
+  "src": "valk_vsw_t3.png"
  },
  "war1": {
   "F": 128,
