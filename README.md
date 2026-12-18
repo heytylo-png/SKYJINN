@@ -227,7 +227,7 @@ Balance (`FACMOD`, tuned with `tools/balance.py` on the 12 factions): two runs o
 - `art/projectiles/` — projectile sheets (`tools/projectiles.py`)
 - `art/towers/src/` — faction towers, 4 damage states each (`tools/towers.py`)
 - `art/bases/` — the earlier single-image base art (used only if a tower sheet is missing)
-- `art/maps/layers/` — the battle maps: `<map>_sky/_mid/_ground.png` for Desert Ruins, Sky Bridge and Volcanic Wastes (`tools/maps.py`)
+- `art/maps/layers/` — the battle maps: `<map>_sky/_mid/_ground.png` for Desert Ruins, Sky Bridge and Volcanic Wastes, plus `_far` for Frozen Wastes, Tech Planet and Overgrown Forest (`tools/import_maps.py`, `tools/maps.py`); `art/maps/ambient/` — map ambience sheets
 - `tools/cut.py` — removes the magenta background and trims a sprite
 - `tools/embed.py` — re-embeds `art/units/meta.json` (each unit's measured height, anchor and movement style) into `index.html` as `SPR_META`
 
@@ -318,12 +318,22 @@ Row names and blending are set in `SHEETS` in `tools/fx.py`: additive for fire, 
 **Size**: hit effects are capped at 34 px (0.75× the target's height), death effects at 54 px, and splash explosions at 1.2× the splash radius. Blood and acid sprays fly about half as far with fewer drops, so splatter stays around the unit.
 
 ## Battle maps
-Desert Ruins, Sky Bridge and Volcanic Wastes are drawn from three layers in `art/maps/layers/`: `<map>_sky.png` (opaque), `<map>_mid.png` and `<map>_ground.png` (transparent). All are 720 px tall and loop seamlessly left to right. `python3 tools/maps.py` embeds them in `index.html` as `MAP_LAYERS`: mid and ground lossless (crisp pixels), sky lossy q82.
+Six maps. Desert Ruins, Sky Bridge and Volcanic Wastes are drawn from three layers in `art/maps/layers/`: `<map>_sky.png` (opaque), `<map>_mid.png` and `<map>_ground.png` (transparent). All are 720 px tall and loop seamlessly left to right. `python3 tools/maps.py` embeds them in `index.html` as `MAP_LAYERS`: mid and ground lossless (crisp pixels), sky lossy q82.
 
 - **Drawing**: each layer is scaled to the canvas height with nearest-neighbour scaling, then tiled across the screen with whole-pixel tile edges (no gaps). The order is sky, mid, ground, then the battle.
 - **Parallax**: sky scrolls at 0.05× the camera, mid at 0.45×, ground at 1× (`MAP_PAR`).
 - **Lanes** (`gy` in `MAPS`, world px where 300 = canvas height): unit feet stay between the ground layer's walkable line and the bottom 5% of the screen. That is 83–95% for the desert and 74–95% for the volcano. The bridge uses 74–88%: on the planks below the rope rail, ending at the deck's bottom edge, since below that is open sky.
-- These three are the only maps. Campaign stages and daily challenges that used the former Frozen Spire and Verdant Falls now use Sky Bridge and Volcanic Wastes.
+- **4-layer maps**: Frozen Wastes, Tech Planet and Overgrown Forest (`frozen`, `tech`, `forest`) add a `far` layer between sky and mid and scroll sky/far/mid/ground at 0.1/0.3/0.6/1× (`MAP_PAR4`). Their 1920×1080 originals are kept in `art/maps/new/` (spec in `SPEC.md`). `python3 tools/import_maps.py` scales them to 720 px tall and closes two seams: the far layer is extended down to the ground strip, and the Frozen Wastes ground is extended to the bottom edge. `tools/maps.py` then writes them to `assets/map_<map>_<layer>.<hash>.webp` (ground lossless), loaded the first time the map is played (`mapNeed`). Lanes start on each ground strip's top edge: frozen 233–285, tech 231–285, forest 225–285.
+- **Where maps are used**: all six are in the map picker and the daily challenge rotation. Campaign stages run Desert Ruins, Sky Bridge, Frozen Wastes, Overgrown Forest, Tech Planet, then Volcanic Wastes for the boss. Each AI vs AI match moves on to the next map, starting from the selected one. The new maps borrow battle music: Frozen Wastes plays the Sky Bridge track, Tech Planet the volcano track, Overgrown Forest the desert track (`MAP_MUS`).
+- **Ambience** (`AMB_MAP`, sheets in `art/maps/ambient/fx_<name>.png`: 6 frames of 192 px, written to `assets/amb_<name>.<hash>.webp`):
+  - Frozen Wastes: aurora (3 copies drifting in the sky, 50% opacity), snow (in front of the battle, 45%), an owl every 15–30 s, an ice crack every 20–40 s (held 3 s, then fades), bats every 25–45 s, and a white lightning strike every 20–40 s.
+  - Tech Planet: drones every 10–20 s (sometimes 2–3 in a row), lightning on the skyline every 12–25 s with a 0.15 white flash, steam vents at three fixed ground spots every 6–12 s, and circuit cracks pulsing at three fixed spots.
+  - Overgrown Forest: falling leaves (32%), fireflies at four spots (two near the ground, two among the trees), a bird flock every 12–25 s, and a deer every 30–60 s along the back of the clearing.
+  - Volcanic Wastes: bats and white lightning, as on Frozen Wastes.
+  - Any map: a ground crack under champion abilities, wishes and a fallen tower.
+  - Layering: aurora and lightning draw after the sky; flyers and the deer after the mid layer; cracks, vents, circuits, fireflies and leaves after the ground. All of these stay behind the units, and only snow is in front.
+  - Never in the simulator, headless AI runs or low-quality (reduced-motion) mode. At most 12 effects at once (`AMB_MAX`).
+- The desert's dust streaks no longer fall back onto other maps (`drawWeather`).
 
 **Unit size**: the battlefield is 300 world units tall and fills all the height above the unit bar. Units are drawn at `UNIT_SCALE` 1.54 and champions at `CHAMP_SCALE` 1.27 (35% and 30% smaller than the earlier 2.37 and 1.81). A full tower is about 45% of the battlefield height (`TOWER_H` 135). This is visual only: hit boxes, ranges and the balance simulator are unchanged.
 
