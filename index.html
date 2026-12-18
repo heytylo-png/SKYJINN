@@ -182,8 +182,8 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 @media (orientation:landscape) and (max-width:900px){#app .ov .fac button{font-size:min(11px,1.26vw)!important;letter-spacing:-0.2px;--px:0px;padding:0 1px!important}}
 @media (orientation:landscape) and (max-width:800px){#app #cEnemy{gap:1px}#app #cEnemy button{--bw:4px;--px:2px;padding:3px 2px!important;font-size:min(9.5px,1.2vw)!important;letter-spacing:-0.3px}}
 #app #cEnemy{flex-wrap:wrap!important;justify-content:center!important;max-width:100%;row-gap:3px}   /* 16 factions: the opponent chips wrap to two rows instead of running off screen */
-@media (orientation:landscape) and (max-height:440px){#app #cEnemy{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto;scrollbar-width:none;max-width:calc(100vw - 70px);min-width:0}#app #cEnemy::-webkit-scrollbar{display:none}}   /* short phones: one row that scrolls sideways */
-@media (orientation:landscape) and (max-height:440px){#app #cMap{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto;scrollbar-width:none;max-width:calc(50vw - 50px);min-width:0}#app #cMap::-webkit-scrollbar{display:none}}   /* 6 maps: the map chips scroll too, so gold and map stay on one row */
+@media (orientation:landscape) and (max-height:520px){#app #cEnemy{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto;scrollbar-width:none;max-width:calc(100vw - 70px);min-width:0}#app #cEnemy::-webkit-scrollbar{display:none}}   /* short phones: one row that scrolls sideways */
+@media (orientation:landscape) and (max-height:520px){#app #cMap{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto;scrollbar-width:none;max-width:calc(50vw - 50px);min-width:0}#app #cMap::-webkit-scrollbar{display:none}}   /* 6 maps: the map chips scroll too, so gold and map stay on one row */
 #app .ov .btns.more button{--bw:8px;--py:2px;--px:9px;font-size:12px}
 #app .ov .btns.diff button{--py:3px;--px:16px;font-size:14px}
 #app .ov .btns.diff #bPlay{--py:4px;--px:22px;font-size:16px;letter-spacing:1px;display:inline-flex;align-items:center;gap:6px;margin-left:6px}
@@ -341,6 +341,12 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .sbu{position:absolute;width:72px;height:62px;transform:translate(-50%,-56%);background:var(--k-starburst_strip) 0 0/600% 100% no-repeat;image-rendering:pixelated;pointer-events:none;opacity:0;animation:sBurst .7s steps(1) forwards}
 @keyframes sBurst{0%{opacity:1;background-position:0 0}16%{background-position:20% 0}33%{background-position:40% 0}50%{background-position:60% 0}66%{background-position:80% 0}83%{background-position:100% 0}100%{opacity:0;background-position:100% 0}}
 @media (prefers-reduced-motion:reduce){.coin,.gm,#wish button::before{animation:none!important}#app .ov h2#endT.bwin,#app .ov h2#endT.blose{animation:none;background-position:100% 0}}
+/* menu fit: faction names shrink to their card (fitFacNames), scrolling chip rows fade at the edge that has more */
+#app .ov .fac button .fn{display:block;width:max-content;white-space:nowrap}   /* may run over the card's side frame, never past the card */
+@media (orientation:landscape) and (min-height:600px){#app .ov .fac{grid-template-columns:repeat(8,minmax(0,1fr));width:min(100%,760px)}}   /* tall screens: 2 rows of 8 bigger cards */
+#app .chips.sl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
+#app .chips.sr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+#app .chips.sl.sr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
 </style>
 </head>
 <body>
@@ -367,21 +373,21 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
     <h1 id="logoH"><img id="logo" alt="SKYJINN"></h1>
     <div class="fac">
       <button data-f="djinn" class="on"><canvas width="120" height="112"></canvas>Djinn</button>
-      <button data-f="verdant"><canvas width="120" height="112"></canvas>Verdant</button>
-      <button data-f="mutant"><canvas width="120" height="112"></canvas>Mutants</button>
-      <button data-f="knight"><canvas width="120" height="112"></canvas>Knights</button>
-      <button data-f="goblin"><canvas width="120" height="112"></canvas>Goblins</button>
-      <button data-f="undead"><canvas width="120" height="112"></canvas>Undead</button>
-      <button data-f="auto"><canvas width="120" height="112"></canvas>Automatons</button>
-      <button data-f="dragon"><canvas width="120" height="112"></canvas>Dragons</button>
-      <button data-f="demon"><canvas width="120" height="112"></canvas>Fallen</button>
-      <button data-f="frost"><canvas width="120" height="112"></canvas>Everwinter</button>
-      <button data-f="void"><canvas width="120" height="112"></canvas>Starless</button>
-      <button data-f="kitsune"><canvas width="120" height="112"></canvas>Kitsune</button>
-      <button data-f="abyss"><canvas width="120" height="112"></canvas>Abyssal</button>
-      <button data-f="para"><canvas width="120" height="112"></canvas>Paragons</button>
-      <button data-f="dwarf"><canvas width="120" height="112"></canvas>Dwarves</button>
-      <button data-f="valk"><canvas width="120" height="112"></canvas>Valkyries</button>
+      <button data-f="verdant"><canvas width="120" height="112"></canvas><span class="fn">Verdant</span></button>
+      <button data-f="mutant"><canvas width="120" height="112"></canvas><span class="fn">Mutants</span></button>
+      <button data-f="knight"><canvas width="120" height="112"></canvas><span class="fn">Knights</span></button>
+      <button data-f="goblin"><canvas width="120" height="112"></canvas><span class="fn">Goblins</span></button>
+      <button data-f="undead"><canvas width="120" height="112"></canvas><span class="fn">Undead</span></button>
+      <button data-f="auto"><canvas width="120" height="112"></canvas><span class="fn">Automatons</span></button>
+      <button data-f="dragon"><canvas width="120" height="112"></canvas><span class="fn">Dragons</span></button>
+      <button data-f="demon"><canvas width="120" height="112"></canvas><span class="fn">Fallen</span></button>
+      <button data-f="frost"><canvas width="120" height="112"></canvas><span class="fn">Everwinter</span></button>
+      <button data-f="void"><canvas width="120" height="112"></canvas><span class="fn">Starless</span></button>
+      <button data-f="kitsune"><canvas width="120" height="112"></canvas><span class="fn">Kitsune</span></button>
+      <button data-f="abyss"><canvas width="120" height="112"></canvas><span class="fn">Abyssal</span></button>
+      <button data-f="para"><canvas width="120" height="112"></canvas><span class="fn">Paragons</span></button>
+      <button data-f="dwarf"><canvas width="120" height="112"></canvas><span class="fn">Dwarves</span></button>
+      <button data-f="valk"><canvas width="120" height="112"></canvas><span class="fn">Valkyries</span></button>
     </div>
     <p id="facDesc" class="fdesc"></p>
     <div class="sub opts"><p class="lbl">OPPONENT</p>
@@ -3144,6 +3150,14 @@ let selDiff='normal';try{const d=localStorage.getItem('skyjinn-diff');if(d==='ea
 document.querySelectorAll('#start [data-d]').forEach(b=>{b.classList.toggle('on',b.dataset.d===selDiff);
   b.onclick=()=>{selDiff=b.dataset.d;try{localStorage.setItem('skyjinn-diff',selDiff)}catch(e){}document.querySelectorAll('#start [data-d]').forEach(x=>x.classList.toggle('on',x===b))}});
 $('bPlay').onclick=()=>{if(!tutSeen()){startTutorial();return}newGame(selDiff)};
+// ---- menu fit: shrink a faction name that is wider than its card; fade a scrolling chip row's edge while more chips hide past it ----
+function fitFacNames(){document.querySelectorAll('.fac .fn').forEach(f=>{f.style.fontSize='';const q=f.parentNode.getBoundingClientRect(),r=f.getBoundingClientRect(),c=(r.left+r.right)/2,w=2*Math.min(c-q.left,q.right-c)-2,sw=r.width;   // centred on the content box, so fit the narrower half
+  if(w>0&&sw>w){const fs=parseFloat(getComputedStyle(f).fontSize);f.style.fontSize=Math.max(7,Math.floor(fs*w/sw*10)/10)+'px'}})}
+function chipEdges(){for(const id of ['cEnemy','cMap']){const c=$(id);if(!c)continue;const m=c.scrollWidth-c.clientWidth;c.classList.toggle('sl',m>1&&c.scrollLeft>1);c.classList.toggle('sr',m>1&&c.scrollLeft<m-1)}}
+function chipShowOn(){for(const id of ['cEnemy','cMap']){const c=$(id),b=c&&c.querySelector('button.on');if(b&&c.scrollWidth>c.clientWidth)c.scrollLeft=Math.max(0,b.offsetLeft-c.offsetLeft-(c.clientWidth-b.offsetWidth)/2)}chipEdges()}
+function menuFit(){fitFacNames();chipEdges()}
+for(const id of ['cEnemy','cMap'])$(id).addEventListener('scroll',chipEdges,{passive:true});
+addEventListener('resize',()=>setTimeout(menuFit,60));new MutationObserver(()=>{if(!$('start').classList.contains('hide'))requestAnimationFrame(menuFit)}).observe($('start'),{attributes:true,attributeFilter:['class']});setTimeout(()=>{menuFit();chipShowOn()},300);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(menuFit);
 let watchN=-1;$('bWatch').onclick=()=>{const om=optMap;watchN=watchN<0?MAP_IDS.indexOf(optMap):(watchN+1)%MAP_IDS.length;optMap=MAP_IDS[watchN]||om;newGame('hard',true);optMap=om};   // AI vs AI rotates through the maps
 function setSpeed(n){if(G)G.speed=n;document.querySelectorAll('#spec [data-sp]').forEach(b=>b.classList.toggle('on',+b.dataset.sp===n))}
 document.querySelectorAll('#spec [data-sp]').forEach(b=>b.onclick=()=>setSpeed(+b.dataset.sp));
