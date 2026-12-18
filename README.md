@@ -174,8 +174,8 @@ One `<audio>` element plays the music (loop, volume 0.5) and crossfades over 1 s
 
 Only the synth `gun`, plus the death and lob-launch thumps, are still synthesized.
 
-## Factions (15)
-Djinn · Verdant · Mutants · Magic Knights · Goblins · Undead · Automatons · Dragons · Fallen Host · Everwinter Court · Starless · Kitsune Clan · The Abyssal · The Fallen Paragons · Stonehold Dwarves
+## Factions (16)
+Djinn · Verdant · Mutants · Magic Knights · Goblins · Undead · Automatons · Dragons · Fallen Host · Everwinter Court · Starless · Kitsune Clan · The Abyssal · The Fallen Paragons · Stonehold Dwarves · Eclipse Valkyries
 
 Drawn sprite sheets (idle, walk, attack, death) done for all eleven factions. Painted unit art done for all of them.
 
@@ -189,6 +189,7 @@ Drawn sprite sheets (idle, walk, attack, death) done for all eleven factions. Pa
 | **The Abyssal** (`abyss`) | Merfolk Raiders ×3, Great White Warlord (bleeding hits, double frenzy), Siren (charm), Eel Stalker (blinks to the backline), Manta Ray Riders, Pufferfish Spiker, Tidewarden (tidal siege), Tide Priestess | The Kraken Queen: tentacle slam that drags enemies in and stuns them | Tidal: hits slow 15%; Blood in the Water: enemies below half health bleed, nearby Abyssal units frenzy (+25% attack speed, +10% move) and heal 5% when a bleeding enemy dies | **The Maelstrom**: a whirlpool drags and drowns enemies for 4s |
 | **The Fallen Paragons** (`para`) | Tainted Sidekicks ×3 (flying kicks), Bloodrage (ground-slam splash), Glare (flies, twin heat beams that pierce armor; tier 3 uses `beam_para`), Afterimage (very fast, three hits per attack), Skyfather (flies, dive punch), Mirrormind (flying anti-air disruptor, long whip reach, 30% slow for 1.5s), The Despot (two homing crimson eye beams that arc onto the target), Beacon (golden shields on every nearby ally) | The Paragon (flies, dives onto foes): shockwave punch, a golden fist through the enemy line | Corruption: each enemy killed has a 15% chance to rise as a Tainted Sidekick on our side | Fall from Grace: the Paragon dives from above the screen onto the densest enemy cluster near the tap, then a gold shockwave (140 damage, knockback) and a smoking crater |
 | **Stonehold Dwarves** (`dwarf`) | Clan Axemen ×2, Shieldwall (hammer splash), Rune Crossbow (rune bolts pierce armor, hit air), Thunderhammer (backline charger, lightning splash), Rune Golem (the air slot: Dwarves never fly; a slow stone brute whose slam also hits flyers), Rune Cannoneer (anti-air hand cannon), Runecaller (rune crystal that bursts into stone spikes), Runesmith (heal + rune ward) | The Mountain King: rune circle that hurts and stuns nearby enemies 0.9s and wards nearby allies | Runeforged: every 4th attack of each Dwarf is a rune strike (double damage, lightning, 0.4s stun; champions are not stunned) | Hammer of the Mountain: a giant rune hammer falls on the tap point: 110 damage and a 1.2s stun, then a shattered crater |
+| **Eclipse Valkyries** (`valk`) | Dawnmaidens ×2 (long-reach spears), Aegis Maiden (shield-bash splash), Sunweaver (sunfire arrows pierce armor, hit air), Raven Knight (fast backline diver), Stormwing (flyer, lightning bolts), Skylancer (anti-air lances), Heaven's Sentinel (siege: greatsword waves of light, splash), Aurora Priestess (heal) | The Valkyrie Queen: eclipse slash that hurts and blinds (0.5s stun) enemies ahead and Blesses nearby Valkyries for 4s | Valhalla's Call: when a Valkyrie falls, Valkyries within 90 px heal 2% and are Blessed (+20% damage) for 3s | Eclipse Judgment: the sun goes black and a winged blade falls: 120 damage to everything below, then any non-champion under 20% health is slain |
 
 Fallen Paragons art: `python3 tools/import_paragons.py <unzipped paragons_full.zip>`, then the tools below plus `attacks.py`, `beams.py` and
 `beam_curve.py` (the Despot's curved beam, drawn by `drawCurveBeams`: start burst on the eyes, the straight twin segment cut into thin slices turned
@@ -198,6 +199,8 @@ collapse, keyed and un-mixed from the magenta, one scale, base on y = 252. The a
 (`FOCUS=para node tools/simrun.js 5 out.json`).
 
 Stonehold Dwarves art: the magenta drops are kept in `art/dwarf/drops/`; `python3 tools/import_dwarves.py` keys them (the magenta
+
+Eclipse Valkyries art: the magenta drops are kept in `art/valkyrie/drops/`; `python3 tools/import_valkyries.py` keys them with the Dwarf importer's code (wide wings touching the next frame are split at the cell lines) and writes the unit sheets, the Eclipse Cathedral tower, the crest and wish icon, the Eclipse Judgment wish sheet (4x4) and the 8 attack sheets. The Skylancer's tier 3 is its tier-2 sheet with brighter gold; the Gilded Sunweaver and two alternate Queen sheets are kept but unused. Then run the usual sheets/embed/towers/ui/wishfx/attacks tools.
 un-mixed from glows and soft edges) and writes the unit sheets (5x4 grids cut by where each sprite's centre falls, placed relative to
 their source cell so the in-place animation is kept, row 4 keeps the three death frames), the tower (forge hall: idle, forge glow, rune
 dome, collapse), the emblem, the wish icon and Hammer of the Mountain sheet (5x3 of 256 px, drawn by `drawHammer`), and the attack sheets

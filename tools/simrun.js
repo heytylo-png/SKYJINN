@@ -1,7 +1,7 @@
 // node simrun.js <reps> <out.json> : every ordered faction pair x 3 maps x {normal,hard}, reps each, 4 pages in parallel
 // env: FACS=a,b,... (factions), FOCUS=<faction> (only the pairs that include it), DIFFS=normal,hard
 const {chromium}=require('playwright');const fs=require('fs');
-const D2=(process.env.DIFFS||'normal,hard').split(',');const F=(process.env.FACS||'djinn,verdant,mutant,knight,goblin,undead,auto,dragon,demon,frost,void,kitsune,abyss,para,dwarf').split(','),M=['dunes','bridge','volcano'],D=['normal','hard'];
+const D2=(process.env.DIFFS||'normal,hard').split(',');const F=(process.env.FACS||'djinn,verdant,mutant,knight,goblin,undead,auto,dragon,demon,frost,void,kitsune,abyss,para,dwarf,valk').split(','),M=['dunes','bridge','volcano'],D=['normal','hard'];
 const reps=+process.argv[2]||1,outF=process.argv[3]||'simres.json';
 const jobs=[];for(let r=0;r<reps;r++)for(const a of F)for(const b of F)if(a!==b&&(!process.env.FOCUS||a===process.env.FOCUS||b===process.env.FOCUS))for(const m of M)for(const d of D2)jobs.push([a,b,m,d]);
 // served over local http: faction art is in separate files, and file:// would taint the canvases that read them
