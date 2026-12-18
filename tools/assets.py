@@ -2,6 +2,7 @@
 # of being embedded in index.html, and the game loads it the first time that faction is needed (needFac in index.html).
 #
 #   save(name, im)  -> 'assets/<name>.<hash>.webp'   (q82, alpha q90; older copies of <name> are removed)
+#   save(name, im, lossless=True) -> the same, lossless (champion sheets)
 #   webp(im)        -> the encoded bytes, same settings (for art that stays embedded)
 #
 # The content hash in the file name means a changed file never hits a stale browser or service-worker cache.
@@ -9,8 +10,11 @@ import hashlib, io, glob, os
 
 DIR, Q, AQ = 'assets', 82, 90
 
-def webp(im, quality=Q, alpha_quality=AQ):
-    b = io.BytesIO(); im.save(b, 'WEBP', quality=quality, alpha_quality=alpha_quality, method=6); return b.getvalue()
+def webp(im, quality=Q, alpha_quality=AQ, lossless=False):
+    b = io.BytesIO()
+    if lossless: im.save(b, 'WEBP', lossless=True, quality=100, method=6, exact=False)   # exact=False: colour under alpha 0 may be dropped
+    else: im.save(b, 'WEBP', quality=quality, alpha_quality=alpha_quality, method=6)
+    return b.getvalue()
 
 def save(name, im, **kw):
     data = webp(im, **kw); h = hashlib.sha1(data).hexdigest()[:8]

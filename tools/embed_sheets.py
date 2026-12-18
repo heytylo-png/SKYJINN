@@ -3,6 +3,8 @@
 #   python3 tools/embed_sheets.py [out_dir] [html] [src_dir]      (defaults: art/sheets/out index.html art/sheets/src)
 # Each faction's sheets are packed side by side on rows of 512 px (SPR_SHEET[id].a = [x, y, w, h] in its file) and
 # saved as lossy WebP (q82, alpha q90) with hard alpha. The game loads a faction's file the first time it is needed.
+# Champions are drawn larger than their source pixels, where lossy artefacts show, so each faction's champion sheets go
+# into a second, lossless file (SHEET_FILE['<faction>_c'], sheets marked c:1).
 import json, os, re, sys
 from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
@@ -17,6 +19,7 @@ man_path = os.path.join(OUT, 'sheets.json')
 man = json.load(open(man_path)) if os.path.exists(man_path) else {}
 s = open(HTML).read()
 fac = dict(re.findall(r"^\s*(\w+):\{fac:'(\w+)'", s, flags=re.M))     # unit key -> faction, from TYPES
+champ = set(re.findall(r"^\s*(\w+):\{fac:'\w+',role:'champion'", s, flags=re.M))
 
 groups, ims = {}, {}
 for id, e in sorted(man.items()):
@@ -24,7 +27,7 @@ for id, e in sorted(man.items()):
     if not os.path.exists(p): continue
     k = re.sub(r'\d+$', '', id); f = fac.get(k)
     assert f, 'no faction for unit ' + k
-    ims[id] = hard_alpha(Image.open(p)); groups.setdefault(f, []).append(id)
+    ims[id] = hard_alpha(Image.open(p)); groups.setdefault(f + '_c' if k in champ else f, []).append(id)
 
 data, files, total = {}, {}, 0
 for f, ids in sorted(groups.items()):
@@ -35,11 +38,12 @@ for f, ids in sorted(groups.items()):
         pos[i] = (x, y, w, h); x += w; rh = max(rh, h)
     atlas = Image.new('RGBA', (ROW_W if y else x, y + rh), (0, 0, 0, 0))
     for i in ids: atlas.paste(ims[i], pos[i][:2])
-    files[f] = save('sheets_' + f, atlas); total += os.path.getsize(files[f])
+    files[f] = save('sheets_' + f, atlas, **(dict(lossless=True) if f.endswith('_c') else {})); total += os.path.getsize(files[f])
     for i in ids:
         e = man[i]
         data[i] = dict(a=list(pos[i]), F=e['F'], n=e['n'], ih=e['ih'], fy=e.get('fy', e['F'] - 1), ax=e.get('ax', e['F'] / 2),
                        hit=e.get('hit', 1), mz=e.get('mz'))
+        if f.endswith('_c'): data[i]['c'] = 1
     print('%-8s %2d sheets  %dx%d  %d KB' % (f, len(ids), atlas.width, atlas.height, os.path.getsize(files[f]) // 1024))
 
 js = 'const SPR_SHEET=' + json.dumps(dict(sorted(data.items())), separators=(',', ':')) + ';\nconst SHEET_FILE=' + json.dumps(files, separators=(',', ':')) + ';\n'
