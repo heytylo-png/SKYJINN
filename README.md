@@ -326,12 +326,15 @@ Six maps. Desert Ruins, Sky Bridge and Volcanic Wastes are drawn from three laye
 - **4-layer maps**: Frozen Wastes, Tech Planet and Overgrown Forest (`frozen`, `tech`, `forest`) add a `far` layer between sky and mid and scroll sky/far/mid/ground at 0.1/0.3/0.6/1× (`MAP_PAR4`). Their 1920×1080 originals are kept in `art/maps/new/` (spec in `SPEC.md`). `python3 tools/import_maps.py` scales them to 720 px tall and closes two seams: the far layer is extended down to the ground strip, and the Frozen Wastes ground is extended to the bottom edge. `tools/maps.py` then writes them to `assets/map_<map>_<layer>.<hash>.webp` (ground lossless), loaded the first time the map is played (`mapNeed`). Lanes start on each ground strip's top edge: frozen 233–285, tech 231–285, forest 225–285.
 - **Where maps are used**: all six are in the map picker and the daily challenge rotation. Campaign stages run Desert Ruins, Sky Bridge, Frozen Wastes, Overgrown Forest, Tech Planet, then Volcanic Wastes for the boss. Each AI vs AI match moves on to the next map, starting from the selected one. The new maps borrow battle music: Frozen Wastes plays the Sky Bridge track, Tech Planet the volcano track, Overgrown Forest the desert track (`MAP_MUS`).
 - **Ambience** (`AMB_MAP`, sheets in `art/maps/ambient/fx_<name>.png`: 6 frames of 192 px, written to `assets/amb_<name>.<hash>.webp`):
-  - Frozen Wastes: aurora (3 copies drifting in the sky, 50% opacity), snow (in front of the battle, 45%), an owl every 15–30 s, an ice crack every 20–40 s (held 3 s, then fades), bats every 25–45 s, and a white lightning strike every 20–40 s.
+  - Frozen Wastes: aurora (3 copies drifting in the sky, 50% opacity), snow (in front of the battle, 45%), an owl every 15–30 s, an ice crack every 20–40 s (held 3 s, then fades), bats every 25–45 s, a white lightning strike every 20–40 s, a snow gust along a lane every 10–20 s, and a glittering frost crack every 25–45 s.
   - Tech Planet: drones every 10–20 s (sometimes 2–3 in a row), lightning on the skyline every 12–25 s with a 0.15 white flash, steam vents at three fixed ground spots every 6–12 s, and circuit cracks pulsing at three fixed spots.
   - Overgrown Forest: falling leaves (32%), fireflies at four spots (two near the ground, two among the trees), a bird flock every 12–25 s, and a deer every 30–60 s along the back of the clearing.
-  - Volcanic Wastes: bats and white lightning, as on Frozen Wastes.
+  - Volcanic Wastes: falling ash and embers (in front, 50%), a smoke wisp along the back of the field every 8–15 s, plus bats and white lightning, as on Frozen Wastes.
+  - Desert Ruins: a sand gust (sometimes two) blowing along a lane every 8–16 s.
+  - Sky Bridge: wind wisps drifting across the sky every 6–12 s, and a rain shower every 40–80 s that fades in, lasts 14–22 s and fades out.
   - Any map: a ground crack under champion abilities, wishes and a fallen tower.
-  - Layering: aurora and lightning draw after the sky; flyers and the deer after the mid layer; cracks, vents, circuits, fireflies and leaves after the ground. All of these stay behind the units, and only snow is in front.
+  - Layering: aurora and lightning draw after the sky; flyers and the deer after the mid layer; cracks, vents, circuits, gusts, smoke, fireflies and leaves after the ground. All of these stay behind the units; only snow, rain and ash are in front.
+  - New sheets: drop a magenta-background strip of 6 frames into `art/maps/ambient/src/<name>.png`, run `python3 tools/import_ambient.py <name>`, then `python3 tools/maps.py`.
   - Never in the simulator, headless AI runs or low-quality (reduced-motion) mode. At most 12 effects at once (`AMB_MAX`).
 - The desert's dust streaks no longer fall back onto other maps (`drawWeather`).
 
