@@ -369,5 +369,61 @@
   "unit": "king",
   "key": "dkg",
   "kind": "proj"
+ },
+ {
+  "file": "atk_valk_sunweaver.png",
+  "faction": "valk",
+  "unit": "sunweaver",
+  "key": "vsw",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_valk_raven_knight.png",
+  "faction": "valk",
+  "unit": "raven_knight",
+  "key": "vrk",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_valk_stormwing.png",
+  "faction": "valk",
+  "unit": "stormwing",
+  "key": "vst",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_valk_lancer.png",
+  "faction": "valk",
+  "unit": "lancer",
+  "key": "vln",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_valk_sentinel.png",
+  "faction": "valk",
+  "unit": "sentinel",
+  "key": "vse",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_valk_priestess.png",
+  "faction": "valk",
+  "unit": "priestess",
+  "key": "vpr",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_valk_queen.png",
+  "faction": "valk",
+  "unit": "queen",
+  "key": "vqn",
+  "kind": "proj"
+ },
+ {
+  "file": "atk_valk_aegis.png",
+  "faction": "valk",
+  "unit": "aegis",
+  "key": "vag",
+  "kind": "proj"
  }
 ]
