@@ -3157,7 +3157,7 @@ function chipEdges(){for(const id of ['cEnemy','cMap']){const c=$(id);if(!c)cont
 function chipShowOn(){for(const id of ['cEnemy','cMap']){const c=$(id),b=c&&c.querySelector('button.on');if(b&&c.scrollWidth>c.clientWidth)c.scrollLeft=Math.max(0,b.offsetLeft-c.offsetLeft-(c.clientWidth-b.offsetWidth)/2)}chipEdges()}
 function menuFit(){fitFacNames();chipEdges()}
 for(const id of ['cEnemy','cMap'])$(id).addEventListener('scroll',chipEdges,{passive:true});
-addEventListener('resize',()=>setTimeout(menuFit,60));new MutationObserver(()=>{if(!$('start').classList.contains('hide'))requestAnimationFrame(menuFit)}).observe($('start'),{attributes:true,attributeFilter:['class']});setTimeout(()=>{menuFit();chipShowOn()},300);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(menuFit);
+addEventListener('resize',()=>setTimeout(menuFit,60));if(typeof MutationObserver!=='undefined')new MutationObserver(()=>{if(!$('start').classList.contains('hide'))requestAnimationFrame(menuFit)}).observe($('start'),{attributes:true,attributeFilter:['class']});setTimeout(()=>{menuFit();chipShowOn()},300);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(menuFit);
 let watchN=-1;$('bWatch').onclick=()=>{const om=optMap;watchN=watchN<0?MAP_IDS.indexOf(optMap):(watchN+1)%MAP_IDS.length;optMap=MAP_IDS[watchN]||om;newGame('hard',true);optMap=om};   // AI vs AI rotates through the maps
 function setSpeed(n){if(G)G.speed=n;document.querySelectorAll('#spec [data-sp]').forEach(b=>b.classList.toggle('on',+b.dataset.sp===n))}
 document.querySelectorAll('#spec [data-sp]').forEach(b=>b.onclick=()=>setSpeed(+b.dataset.sp));
