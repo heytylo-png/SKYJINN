@@ -1819,7 +1819,8 @@ function drawEndTowers(){const cv=$('endTw');if(!cv)return;const c=cv.getContext
   for(const s of [0,1]){c.save();c.translate(s?cv.width*0.75:cv.width*0.25,cv.height-6);c.scale(s?-0.95:0.95,0.95);ok=drawTowerArt(c,G.fac[s],towerState(G.anchor[s]/ANCHOR),s)&&ok;c.restore()}
   cv.classList.toggle('hide',!ok)}
 function endGame(){
-  G.over=true;G.res=result();if(G.sim)return;{const l=G.anchor[0]<=0?0:G.anchor[1]<=0?1:-1;if(l>=0)ambCrack(BX[l]+(l?-30:30),GY[0]+10)}   // the fallen tower cracks the groundcloseSheet();const a=G.anchor,R=G.res;musSting(!G.spec&&R.win===0||G.spec&&R.win>=0);let t=R.win<0?'Draw':R.win===0?'Victory!':'Defeat';
+  G.over=true;G.res=result();if(G.sim)return;{const l=G.anchor[0]<=0?0:G.anchor[1]<=0?1:-1;if(l>=0)ambCrack(BX[l]+(l?-30:30),GY[0]+10)}   // the fallen tower cracks the ground
+  closeSheet();const a=G.anchor,R=G.res;musSting(!G.spec&&R.win===0||G.spec&&R.win>=0);let t=R.win<0?'Draw':R.win===0?'Victory!':'Defeat';
   if(G.spec){t=R.win<0?'Draw':`Winner: ${FAC[G.fac[R.win]].name}`;snd('win')}else snd(t==='Victory!'?'win':'lose');
   $('endT').textContent=t;$('endT').style.color=G.spec?'#ffd77a':t==='Victory!'?'#7ef0c8':t==='Defeat'?'#ff8a6a':'#ffd77a';
   $('endS').innerHTML=`${FAC[G.fac[0]].name} vs ${FAC[G.fac[1]].name} · ${G.spec?'AI vs AI':G.diff} · ${G.wave} waves · ${Math.floor(G.time/60)}:${String(Math.floor(G.time%60)).padStart(2,'0')}`+(R.why==='ground'?'<br>Bases level: won on ground taken':R.why==='kills'?'<br>Bases level and front lines even: won on kills':'');
