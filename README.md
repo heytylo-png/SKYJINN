@@ -119,6 +119,15 @@ Store pages and installability:
 
 **Pixel UI kit.** The menus and HUD use the art in `art/ui_kit/`, which `tools/uikit.py` embeds as `UI_KIT`. At startup each piece becomes a `--k-<name>` CSS variable. Frames are drawn with `border-image` 9-slicing at the slice insets from `ui_kit.json`, with corners scaled uniformly to phone size and `image-rendering: pixelated`.
 
+**UI kit 2.** `art/ui_kit2/` (cut from the magenta sheets in `art/ui_kit2/src/` by `tools/import_uikit2.py`; slice insets in `ui_kit2.json`) is embedded into `UI_KIT` by the same `tools/uikit.py` run. It supplies:
+- **Plates** for buttons: navy (pressed: blue, disabled: stone) and teal for the main action (pressed: cyan, disabled: slate).
+- **Card frames**: in battle, bronze for tier 1, silver for tier 2, gold for tier 3, cyan when selected, iron when you can't afford the unit, and the ornate gold frame for champions (violet when selected). The faction picker and campaign stages use brass, and boss stages the violet frame. The MVP card uses ornate gold.
+- **The gold box**, on the square navy plate.
+- **The Wish and Shield buttons.** They're framed by `::before`, so the frame can animate: a steel shimmer while charging, a burst when they become ready, then a gold shimmer.
+- **A spinning coin** next to your gold, and **a spinning gem** wherever gems are shown (`GEM`).
+- **The end screen**: the Victory or Defeat banner plays once, and a star burst plays over each earned campaign star.
+- With reduced motion, the spins and frame shimmer don't animate and the banners show their last frame.
+
 - **Windows:** every overlay sits in a `panel_large` window. Sub-sections use `panel_medium`, and titles sit on `bar_top`.
 - **Buttons:** `btn_brass` for normal actions and `btn_teal` for main actions (Play, Next stage, Resume, Fight, Upgrade).
   - When pressed, teal buttons switch to `btn_teal_pressed`. Brass buttons shift their content down 2px, because their pressed art matches the normal art.

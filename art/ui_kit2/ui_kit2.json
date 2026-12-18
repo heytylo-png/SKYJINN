@@ -1,0 +1,182 @@
+{
+ "card_bronze": {
+  "w": 150,
+  "h": 220,
+  "slice": 24
+ },
+ "card_brass": {
+  "w": 150,
+  "h": 220,
+  "slice": 24
+ },
+ "card_gold": {
+  "w": 151,
+  "h": 220,
+  "slice": 26
+ },
+ "card_cyan": {
+  "w": 152,
+  "h": 220,
+  "slice": 26
+ },
+ "card_iron": {
+  "w": 151,
+  "h": 218,
+  "slice": 24
+ },
+ "card_silver": {
+  "w": 150,
+  "h": 218,
+  "slice": 24
+ },
+ "card_ornate": {
+  "w": 163,
+  "h": 232,
+  "slice": 40
+ },
+ "card_ornate_violet": {
+  "w": 164,
+  "h": 233,
+  "slice": 40
+ },
+ "plate_navy": {
+  "w": 177,
+  "h": 76,
+  "slice": 24
+ },
+ "plate_blue": {
+  "w": 177,
+  "h": 76,
+  "slice": 24
+ },
+ "plate_teal": {
+  "w": 177,
+  "h": 76,
+  "slice": 24
+ },
+ "plate_stone": {
+  "w": 177,
+  "h": 76,
+  "slice": 24
+ },
+ "plate_green": {
+  "w": 177,
+  "h": 76,
+  "slice": 24
+ },
+ "plate_cyan": {
+  "w": 177,
+  "h": 76,
+  "slice": 24
+ },
+ "plate_dteal": {
+  "w": 177,
+  "h": 76,
+  "slice": 24
+ },
+ "plate_slate": {
+  "w": 177,
+  "h": 76,
+  "slice": 24
+ },
+ "sq_navy": {
+  "w": 158,
+  "h": 150,
+  "slice": 30
+ },
+ "sq_blue": {
+  "w": 158,
+  "h": 150,
+  "slice": 30
+ },
+ "sq_teal": {
+  "w": 158,
+  "h": 150,
+  "slice": 30
+ },
+ "sq_stone": {
+  "w": 158,
+  "h": 150,
+  "slice": 30
+ },
+ "frame_gold_strip": {
+  "w": 700,
+  "h": 148,
+  "frames": 4
+ },
+ "frame_gold0": {
+  "w": 141,
+  "h": 141,
+  "slice": 20
+ },
+ "frame_gold1": {
+  "w": 141,
+  "h": 141,
+  "slice": 20
+ },
+ "frame_gold2": {
+  "w": 141,
+  "h": 141,
+  "slice": 20
+ },
+ "frame_gold3": {
+  "w": 141,
+  "h": 141,
+  "slice": 20
+ },
+ "frame_burst_strip": {
+  "w": 700,
+  "h": 169,
+  "frames": 4
+ },
+ "frame_steel_strip": {
+  "w": 700,
+  "h": 146,
+  "frames": 4
+ },
+ "frame_steel0": {
+  "w": 141,
+  "h": 142,
+  "slice": 20
+ },
+ "frame_steel1": {
+  "w": 141,
+  "h": 142,
+  "slice": 20
+ },
+ "frame_steel2": {
+  "w": 141,
+  "h": 142,
+  "slice": 20
+ },
+ "frame_steel3": {
+  "w": 141,
+  "h": 142,
+  "slice": 20
+ },
+ "coin_strip": {
+  "w": 870,
+  "h": 102,
+  "frames": 6
+ },
+ "gem_strip": {
+  "w": 870,
+  "h": 105,
+  "frames": 6
+ },
+ "starburst_strip": {
+  "w": 870,
+  "h": 125,
+  "frames": 6
+ },
+ "banner_win_strip": {
+  "w": 880,
+  "h": 142,
+  "frames": 4
+ },
+ "banner_lose_strip": {
+  "w": 880,
+  "h": 112,
+  "frames": 4
+ }
+}
