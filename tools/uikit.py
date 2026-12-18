@@ -26,6 +26,12 @@ def main():
     for name, part, extra in (('card_champion_frame', frame, {'slice': meta['card_champion']['slice']}), ('crown', crown, {})):
         b = io.BytesIO(); part.save(b, 'WEBP', quality=82, alpha_quality=90, method=6)
         out[name] = {'d': 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode(), 'w': part.width, 'h': part.height, **extra}
+    # second kit (tools/import_uikit2.py): card frames, plates, animated button frames, coin/gem/star/banner strips
+    meta2 = json.load(open(os.path.join('art/ui_kit2', 'ui_kit2.json')))
+    for name, m in meta2.items():
+        im = Image.open(os.path.join('art/ui_kit2', f'ui_{name}.png')).convert('RGBA')
+        b = io.BytesIO(); im.save(b, 'WEBP', quality=86, alpha_quality=95, method=6)
+        out[name] = {'d': 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode(), 'w': im.width, 'h': im.height, **{k: m[k] for k in ('slice', 'frames') if k in m}}
     s = open(HTML).read(); js = 'const UI_KIT=' + json.dumps(out, separators=(',', ':')) + ';\n'
     if 'const UI_KIT=' in s: s = re.sub(r'const UI_KIT=.*?;\n', lambda _: js, s, count=1, flags=re.S)
     else: s = s.replace('const TOWER_DATA=', js + 'const TOWER_DATA=', 1)
