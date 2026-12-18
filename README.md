@@ -252,6 +252,7 @@ To preview, open `index.html#anim`. Options are separated by `;`, e.g. `index.ht
 ## Game file size and faction art on demand
 `index.html` holds the code, sounds, maps, UI and shared effects (about 7 MB). Art that only one faction uses lives in
 `assets/` as lossy WebP files (q82, alpha q90): `sheets_<faction>` (all its unit sheets, `tools/embed_sheets.py`),
+`sheets_<faction>_c` (its champion's three sheets, lossless, because champions are drawn larger than their source pixels),
 `tower_<faction>` (`tools/towers.py`), `wfx_<wish>` (`tools/wishfx.py`) and `atk_<unit>` (`tools/attacks.py`). The tools
 write the files with a content hash in the name (`tools/assets.py`) and keep only the metadata in `index.html`. The
 game loads a faction's files the first time it is needed (`needFac`): when it is picked in the menu, when a match
@@ -275,7 +276,7 @@ Drawn idle, walk, attack and death animation for any unit. Every unit has sheets
 **Adding sheets**
 1. Put them in `art/sheets/src/`.
 2. `python3 tools/sheets.py` (for magenta sheets) keys out the magenta, trims each frame, scales the whole sheet by one factor so the unit never changes size, and normalizes to 64×64 frames (128×128 for champions), bottom-centre aligned with the feet on one baseline. Output: `art/sheets/out/<key><tier>.png` and `sheets.json`. It prints a warning if a row doesn't have 4 frames.
-3. `python3 tools/embed_sheets.py` packs each faction's sheets into one file, `assets/sheets_<faction>.<hash>.webp` (lossy WebP q82, hard alpha), and writes their metadata into `index.html` as `SPR_SHEET` / `SHEET_FILE`.
+3. `python3 tools/embed_sheets.py` packs each faction's sheets into one file, `assets/sheets_<faction>.<hash>.webp` (lossy WebP q82, hard alpha; the champion's sheets go losslessly into `sheets_<faction>_c`), and writes their metadata into `index.html` as `SPR_SHEET` / `SHEET_FILE`.
 4. Check them with `index.html#anim=lep;s=atk` (states `idle`, `move`, `atk`, `die`), then bump `VERSION` in `sw.js`.
 
 **Fire glow and embers** (`FIRE_GLOW` in `index.html`, Dragons): bright fire pixels in each frame (flames, breath, fireballs, lava) get a soft orange halo baked into the frames once at match start, and small embers drift up from them, more on attack frames. Fire projectiles trail embers, fire impacts and meteors burst into them, and burning units shed them. Tunables: `FIRE_GLOW_ALPHA`, `FIRE_EMBER_RATE`, `FIRE_EMBER_ATK`.
