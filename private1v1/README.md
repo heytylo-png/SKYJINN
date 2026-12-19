@@ -1,3 +1,9 @@
+## Two phones on one trusted Wi-Fi
+
+Download the whole branch as a ZIP and extract it on a computer with Python 3.11+ and internet access. On Windows double-click private1v1/Host-Windows.cmd. On macOS or Linux run python3 private1v1/host.py. This creates an isolated .lan-env and installs websockets 16.0. Keep the computer awake. Use private network access only. Do not forward ports.
+
+Open the printed http address on both phones in landscape. Create a match, then enter the displayed room code on phone two. Swipe the bottom shop horizontally for more units. Compare the Check values after the match. Close the terminal to stop. If neither phone loads, check the devices share a LAN, the host selected the correct network adapter, and guest Wi-Fi isolation is off on your trusted home network. The launcher uses the default network route.
+
 # Private 1v1 experiment
 
 Run in a SKYJINN checkout using Python 3.11+ with websockets==16.0 installed.
