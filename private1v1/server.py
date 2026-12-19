@@ -66,7 +66,11 @@ async def handle(ws):
             rooms[code]=(ws,future)
             try:
                 await ws.send(json.dumps(dict(side=0,code=code)))
-                await asyncio.wait_for(future,300)
+                try:
+                    await asyncio.wait_for(asyncio.shield(future),300)
+                except asyncio.TimeoutError:
+                    if code in rooms: return
+                    await future
             finally:
                 rooms.pop(code,None)
         else:
