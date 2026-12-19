@@ -12,15 +12,19 @@ SRC, HTML = 'art/fx/parts', 'index.html'
 STRIPS = {'frost_beam_mouth': 4, 'frost_beam_mid': 4, 'frost_beam_impact': 4, 'judgment_spear': 4,
           'judgment_ring_open': 4, 'judgment_ring_shatter': 4, 'judgment_impact': 4}
 SHRINK = 0.5   # parts are drawn small in game; half size keeps them sharp and the file lean
+# except these, drawn several times their size (the Judgment ring spans 2.2 x the wish radius): kept at full size
+FULL = ('judgment_',)
 
 def main():
     out = {}
     for f in sorted(glob.glob(os.path.join(SRC, '*.png'))):
         name = os.path.basename(f)[:-4]; im = Image.open(f).convert('RGBA'); n = STRIPS.get(name, 1)
         fw = im.width // n; im = im.crop((0, 0, fw * n, im.height))
-        w, h = round(fw * SHRINK), round(im.height * SHRINK); im = im.resize((w * n, h), Image.LANCZOS)
+        k = 1 if name.startswith(FULL) else SHRINK
+        w, h = round(fw * k), round(im.height * k)
+        if k != 1: im = im.resize((w * n, h), Image.LANCZOS)
         b = io.BytesIO(); im.save(b, 'WEBP', quality=88, alpha_quality=100, method=6)
-        out[name] = dict(d='data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode(), n=n, w=w, h=h, k=SHRINK)
+        out[name] = dict(d='data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode(), n=n, w=w, h=h, k=k)
         print('%-24s %d frame(s) %dx%d  %d KB' % (name, n, w, h, len(b.getvalue()) // 1024))
     s = open(HTML).read(); js = 'const PART_FX=' + json.dumps(out, separators=(',', ':')) + ';\n'
     if 'const PART_FX=' in s: s = re.sub(r'const PART_FX=.*?;\n', lambda _: js, s, count=1, flags=re.S)
