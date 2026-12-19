@@ -16,8 +16,9 @@ def page():
 
 def files(conn, req):
     path = urlsplit(req.path).path
+    if path == '/health': return conn.respond(HTTPStatus.OK,'ok')
     if path == '/room':
-        if req.headers.get('Origin') != 'http://'+req.headers.get('Host',''):
+        if req.headers.get('Origin') != ('https://' if os.getenv('HOSTED') else 'http://')+req.headers.get('Host',''):
             return conn.respond(HTTPStatus.FORBIDDEN,'Origin mismatch')
         return
     if path == '/':
@@ -88,7 +89,8 @@ async def handle(ws):
         print(type(exc).__name__,flush=True)
 
 async def main():
-    async with serve(handle,os.getenv('BIND','127.0.0.1'),8765,process_request=files,max_size=4096,max_queue=4):
-        print('Open on both phones: http://'+os.getenv('BIND','127.0.0.1')+':8765/   Keep this window open. Ctrl+C stops hosting.',flush=True)
+    async with serve(handle,os.getenv('BIND','127.0.0.1'),int(os.getenv('PORT','8765')),process_request=files,max_size=4096,max_queue=4):
+        if os.getenv('HOSTED'): print('Hosted relay ready',flush=True)
+        else: print('Open on both phones: http://'+os.getenv('BIND','127.0.0.1')+':8765/   Keep this window open. Ctrl+C stops hosting.',flush=True)
         await asyncio.Future()
 if __name__=='__main__': asyncio.run(main())
