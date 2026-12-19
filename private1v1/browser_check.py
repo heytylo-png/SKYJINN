@@ -3,7 +3,7 @@ import os
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
-    pages=[browser.new_page(viewport={'width':w,'height':650}) for w in (1200,1360)]
+    pages=[browser.new_page(viewport={'width':w,'height':390},has_touch=True,is_mobile=True) for w in (844,915)]
     errors=[]
     for p in pages:
         p.on('pageerror',lambda e: errors.append(str(e)))
@@ -17,10 +17,10 @@ with sync_playwright() as pw:
         p.goto('http://127.0.0.1:8765/',wait_until='domcontentloaded')
     a,b=pages
     try:
-        a.get_by_text('Create private match',exact=True).click(timeout=5000)
+        a.get_by_text('Create private match',exact=True).tap(timeout=5000)
         code=a.get_by_text('Waiting for both players').inner_text(timeout=5000).split()[1]
         b.get_by_placeholder('Room code').fill(code)
-        b.get_by_text('Join',exact=True).click()
+        b.get_by_text('Join',exact=True).tap()
         for p in pages:
             p.wait_for_function('window.__sky?.game()?.privateRoom',timeout=6000)
             p.evaluate("""()=>{const panel=[...document.querySelectorAll('button')].find(b=>b.textContent==='Income'&&b.parentNode.style.zIndex==='99999').parentNode;
