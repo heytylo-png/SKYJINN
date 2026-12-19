@@ -22,7 +22,7 @@ setTimeout(()=>{
  buttons[0].onclick=()=>connect('');
  buttons[1].onclick=()=>{const code=panel.querySelector('input').value.trim().toUpperCase();if(code)connect(code)};
  function connect(join){
-  for(const b of buttons)b.disabled=true;const ws=new WebSocket('ws://'+location.host+'/room');
+  for(const b of buttons)b.disabled=true;const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/room');
   let side,closed=false,tick=0,actions=[],info,due=0;
   function stop(msg){closed=true;ws.close();panel.className='lobby';panel.textContent=msg;const back=document.createElement('button');back.textContent='Back to lobby';back.onclick=()=>location.reload();panel.append(back)}
   ws.onopen=()=>ws.send(JSON.stringify({join}));
