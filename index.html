@@ -1765,7 +1765,7 @@ function lightning(side,x){
   for(let i=0;i<20;i++)sparks(x+rnd(-40,40),GY[1]-rnd(0,60),1,side===0?'#c9b6ff':'#ffb38a');
   puff(x,GY[1]-20,12,'#e6c995',80);shake(9);snd('bolt');
 }
-function raiseShield(side,x){G.shields.push({side,x,r:80,life:6,max:6});wfx('shield_dome',x,170,6,{single:1});snd('shield');shake(2);if(!G.sim&&!wfxOn('shield_dome')){G.fx.push({t:'rune',x,y:GY[1]+6,r:80,c:PAL[side].glow,life:1,max:1,sp:side?-1:1});G.fx.push({t:'shock',x,y:GY[1]+6,r:100,w:5,c:PAL[side].glow,life:0.6,max:0.6})}
+function raiseShield(side,x){G.shields.push({side,x,r:80,life:6,max:6});wfx('shield_dome',x,160,6,{single:1});snd('shield');shake(2);if(!G.sim&&!wfxOn('shield_dome')){G.fx.push({t:'rune',x,y:GY[1]+6,r:80,c:PAL[side].glow,life:1,max:1,sp:side?-1:1});G.fx.push({t:'shock',x,y:GY[1]+6,r:100,w:5,c:PAL[side].glow,life:0.6,max:0.6})}
   for(let i=0;i<16;i++)sparks(x+rnd(-70,70),GY[1]-rnd(0,90),1,PAL[side].glow)}
 function updUnit(u,dt){
   const T=u.T,dir=u.side===0?1:-1,eb=BX[1-u.side];
@@ -2139,10 +2139,14 @@ const towerScale=k=>TOWER_H/240*(TOWER_SIZE[k]||1);   // one base scale for ever
 function towerShotY(side){const k=G.fac[side],D=TOWER_DATA[k];if(!D)return BASEY()-118;const st=towerState(G.anchor[side]/ANCHOR),s=towerScale(k);
   return BASEY()+4-(D.bot[st]-D.top[st])*s+10}
 // draw tower state st of faction k with its base at (0,0) in the current transform
+// towers are drawn 2-4x their source pixels: from a 2x nearest-neighbour copy, so smoothing softens only pixel edges
+const TWU={};function towerUp(k,im){if(TWU[k])return TWU[k];const u=document.createElement('canvas');u.width=im.width*2;u.height=im.height*2;
+  const x=u.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(im,0,0,u.width,u.height);return TWU[k]=u}
 function drawTowerArt(c,k,st,side){const im=TWI[k],D=TOWER_DATA[k];if(!im||!D)return false;const s=towerScale(k),r=st>>1,q=st&1;
   if(D.F){const F=D.F,t=G?G.time:performance.now()/1000;let f;   // animated tower: rows idle / hurt / burning loop, collapse plays once
     if(st<3)f=Math.floor(t*7+(side||0)*3)%D.n[st];else{const t0=G&&G.tbT?G.tbT[side||0]:-9;f=Math.min(D.n[3]-1,Math.floor((t-t0)*8))}
-    c.drawImage(im,f*F,st*F,F,F,-128*s,-D.bot[st]*s+4,256*s,256*s);return true}
+    const m=c.getTransform(),up=Math.hypot(m.a,m.b)*256*s/F>1.15&&c.imageSmoothingEnabled,src=up?towerUp(k,im):im,q2=up?2:1;
+    c.drawImage(src,f*F*q2,st*F*q2,F*q2,F*q2,-128*s,-D.bot[st]*s+4,256*s,256*s);return true}
   c.drawImage(im,q*256,r*256,256,256,-128*s,-D.bot[st]*s+4,256*s,256*s);return true}
 // a tower dropping to a worse state: debris bursts over the tower and a short shake
 function towerBreak(side,st){if(G.sim)return;if(st===3){(G.tbT||(G.tbT=[0,0]))[side]=G.time;pvfx('impacts_shockwave-ring',BX[side],BASEY()+2,{w:pvRing('impacts_shockwave-ring',90)})}const k=G.fac[side],D=TOWER_DATA[k],s=D?towerScale(k):0.55,h=D?(D.bot[st-1]-D.top[st-1])*s:120,dir=side?-1:1;
@@ -2239,13 +2243,16 @@ function ambStep(t){if(AMB.g!==G)ambStart();const dt=AMB.t<0||G.paused?0:Math.mi
   for(let i=AMB.list.length-1;i>=0;i--){const o=AMB.list[i];if(o.dl>0){o.dl-=dt;continue}o.age+=dt;
     if(o.vx&&!o.scr){o.x+=o.vx*dt;if(o.wrap){const [x0,vw]=ambView(o.p);if(o.x>x0+vw+o.sz)o.x-=vw+o.sz*2;if(o.x<x0-o.sz)o.x+=vw+o.sz*2}}
     const done=o.end!=null&&o.x>o.end||o.once&&o.age>6/o.fps+(o.hold||0)+(o.fade||0.05)||o.dur&&o.age>o.dur;if(done)AMB.list.splice(i,1)}}
+// soft sheets (glows, clouds, gusts): drawn several times their source size, so smoothed instead of blocky nearest
+const AMB_SOFT={aurora:1,smoke:1,sand_gust:1,snow_gust:1,wind:1};
+// screen-wide sheets (o.scr: snow, ash, leaves, rain) are tiled in device px, with the transform reset first
 function ambLayer(ly,sx,sy){if(!ambOn())return;if(ly==='sky')ambStep(performance.now()/1000);
   const k=V.s*V.dpr,top=Math.round(V.oy*V.dpr);sx=sx||0;sy=sy||0;
   for(const o of AMB.list){if(o.ly!==ly||o.dl>0)continue;const im=AMBI[o.n];if(!im||!im.width)continue;
     let f,al=o.a||1;const fr=o.age*o.fps+(o.ph||0)*6;
     if(o.loop){f=Math.floor(fr)%6;if(o.dur)al*=Math.max(0,Math.min(1,o.age/(o.fin||0.01),(o.dur-o.age)/(o.fade||0.01)))}else{f=Math.min(5,Math.floor(fr));const tail=o.age-6/o.fps-(o.hold||0);if(tail>0)al*=Math.max(0,1-tail/(o.fade||0.05))}
-    ctx.save();ctx.globalAlpha=al;if(o.add)ctx.globalCompositeOperation='lighter';ctx.imageSmoothingEnabled=false;
-    if(o.scr){const T=o.tile*V.dpr*Math.max(0.7,V.s/2.2),W=cv.width,Hh=cv.height,ox=((-(cam.x*V.s*V.dpr*0.3)+o.vx*V.dpr*o.age*1)%T+T)%T,oy=((o.vy*V.dpr*o.age)%T+T)%T;
+    ctx.save();ctx.globalAlpha=al;if(o.add)ctx.globalCompositeOperation='lighter';ctx.imageSmoothingEnabled=!!AMB_SOFT[o.n];
+    if(o.scr){ctx.setTransform(1,0,0,1,0,0);const T=o.tile*V.dpr*Math.max(0.7,V.s/2.2),W=cv.width,Hh=cv.height,ox=((-(cam.x*V.s*V.dpr*0.3)+o.vx*V.dpr*o.age*1)%T+T)%T,oy=((o.vy*V.dpr*o.age)%T+T)%T;
       for(let r=-1,y=oy-T;y<Hh;y+=T,r++)for(let c=-1,x=ox-T+(r&1?T/2:0);x<W;x+=T,c++){const ff=(f+((r*3+c*5)%6+6))%6;ctx.drawImage(im,ff*192,0,192,192,Math.round(x),Math.round(y),Math.round(T),Math.round(T))}}
     else{ctx.setTransform(k,0,0,k,(-cam.x*o.p+sx*o.p)*k,top+sy*o.p*k);const z=o.sz,x=o.x-z/2,y=o.cen?o.y-z/2:o.bot?o.y-z:o.flat?o.y-z/2:o.y;
       ctx.drawImage(im,f*192,0,192,192,x,y,z,z)}
