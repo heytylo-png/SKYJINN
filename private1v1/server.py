@@ -9,10 +9,10 @@ ROOT = HERE.parent
 rooms = {}
 
 def page():
-    html = (ROOT/'index.html').read_text()
+    html = (ROOT/'index.html').read_text(encoding='utf8')
     marker = 'function lockTick(){'
     assert html.count(marker)==1
-    return html.replace('if(G&&!G.over&&!G.paused&&!G.hold)', 'if(G&&!G.privateRoom&&!G.over&&!G.paused&&!G.hold)').replace(marker,(HERE/'client.js').read_text()+'\n'+marker).encode()
+    return html.replace('if(G&&!G.over&&!G.paused&&!G.hold)', 'if(G&&!G.privateRoom&&!G.over&&!G.paused&&!G.hold)').replace(marker,(HERE/'client.js').read_text(encoding='utf8')+'\n'+marker).encode()
 
 def files(conn, req):
     path = urlsplit(req.path).path
@@ -89,5 +89,6 @@ async def handle(ws):
 
 async def main():
     async with serve(handle,os.getenv('BIND','127.0.0.1'),8765,process_request=files,max_size=4096,max_queue=4):
+        print('Open on both phones: http://'+os.getenv('BIND','127.0.0.1')+':8765/   Keep this window open. Ctrl+C stops hosting.',flush=True)
         await asyncio.Future()
 if __name__=='__main__': asyncio.run(main())
