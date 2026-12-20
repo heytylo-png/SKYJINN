@@ -3128,7 +3128,7 @@ cv.addEventListener('pointermove',e=>{if(!drag||!G)return;const r=cv.getBounding
   if(drag.moved){cam.x=drag.cx-dx/V.s;cam.idle=3;clampCam()}});
 cv.addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;if(!G||G.over||G.paused||d.moved||d.mini||!G.armed)return;
   const wx=Math.max(30,Math.min(WORLD-30,cam.x+d.lx/V.s));
-  if(G.armed==='bolt')castWish(0,wx);else{raiseShield(0,wx);tutEvent('wish')}
+  if(G.armed==='bolt')act({t:'wish',x:wx});else{act({t:'shield',x:wx});tutEvent('wish')}
   G.armed=null;G.wishWaves=0;refreshUI()});
 cv.addEventListener('pointercancel',()=>drag=null);
 const inMini=(x,y)=>x>=V.mini.x-10&&x<=V.mini.x+V.mini.w+10&&y>=V.mini.y&&y<=V.mini.y+V.mini.h;
@@ -3154,8 +3154,8 @@ function toast(msg,warn){const el=$('toast');el.textContent='';if(warn&&UI_KIT.b
 function onBuy(k){if(!G||G.over||G.paused)return;const T=TYPES[k];
   if(TUT){const st=TSTEPS[TUT.i];if(st&&st.wait&&st.wait.startsWith('buy:')&&st.wait!=='buy:'+k){toast('Follow the highlighted card');return}setTimeout(()=>tutEvent('buy:'+k),0)}
   if(T.champ&&(G.roster[0][k]||0)>0){toast(`${T.name} already leads your army`,1);snd('nope');return}
-  if(T.champ&&buy(0,k)){toast(`👑 ${T.name} joins next wave — respawns if it falls`);snd('shield');refreshUI();return}
-  if(buy(0,k)){toast(`+1 ${T.name}${T.spawn>1?` (×${T.spawn})`:''} every wave`);snd('buy')}else{toast(`Need ${T.cost} gold`,1);snd('nope')}refreshUI()}
+  if(T.champ&&act({t:'buy',k})){toast(`👑 ${T.name} joins next wave — respawns if it falls`);snd('shield');refreshUI();return}
+  if(act({t:'buy',k})){toast(`+1 ${T.name}${T.spawn>1?` (×${T.spawn})`:''} every wave`);snd('buy')}else{toast(`Need ${T.cost} gold`,1);snd('nope')}refreshUI()}
 let sheetK=null;
 function openSheet(k){if(!G||G.over)return;for(const c in cards)cards[c].classList.toggle('sel',c===k);sheetK=k;iconTo($('shIc'),k,0,tierOf(0,k));$('sheet').classList.remove('hide');fillSheet();tutEvent('sheet')}
 function fillSheet(){const k=sheetK,T=TYPES[k],t=tierOf(0,k);
@@ -3163,8 +3163,8 @@ function fillSheet(){const k=sheetK,T=TYPES[k],t=tierOf(0,k);
   const b=$('shUp');if(T.champ){$('shM').textContent=`${T.cost} gold · one per army · respawns next wave if it falls · ascends at 8 &amp; 20 kills · ${G.roster[0][k]?'in your army':'not recruited'}`;b.textContent='No upgrades';b.disabled=true}else if(t>=3){b.textContent='Max tier';b.disabled=true}else{b.textContent=`⬆ Upgrade · ${upCost(0,k)}g`;b.disabled=G.gold[0]<upCost(0,k)}}
 function closeSheet(){const was=sheetK;sheetK=null;for(const c in cards)cards[c].classList.remove('sel');$('sheet').classList.add('hide');if(was)tutEvent('sheetclose')}
 $('shX').onclick=closeSheet;
-$('shUp').onclick=()=>{if(upgrade(0,sheetK)){pvEl('ui_level-up',$('shIc'),{size:60,fy:0.9});toast(`${TYPES[sheetK].name} → Tier ${tierOf(0,sheetK)} (+30%)`);snd('upgrade');fillSheet();refreshUI();tutEvent('upgrade')}else snd('nope')};
-$('bInc').onclick=()=>{if(!G||G.over)return;if(buyIncome(0)){toast('+10 gold every wave');snd('buy');tutEvent('inc')}else snd('nope');refreshUI()};
+$('shUp').onclick=()=>{if(act({t:'up',k:sheetK})){pvEl('ui_level-up',$('shIc'),{size:60,fy:0.9});toast(`${TYPES[sheetK].name} → Tier ${tierOf(0,sheetK)} (+30%)`);snd('upgrade');fillSheet();refreshUI();tutEvent('upgrade')}else snd('nope')};
+$('bInc').onclick=()=>{if(!G||G.over)return;if(act({t:'inc'})){toast('+10 gold every wave');snd('buy');tutEvent('inc')}else snd('nope');refreshUI()};
 function arm(kind){if(!G||G.over)return;if(G.armed===kind)G.armed=null;else if(G.wishWaves>=WISH_WAVES){G.armed=kind;const W=WISHES[G.fac[0]];G.tips=G.tips||{};if(!G.tips[kind]&&(G.tips[kind]=1))toast(kind==='bolt'?`${W.icon} ${W.name}: ${W.desc}`:'🛡 Shield Dome: allies inside take 70% less damage for 6s')}refreshUI()}
 $('bBolt').onclick=()=>arm('bolt');$('bShield').onclick=()=>arm('shield');
 // ---- fullscreen + landscape lock (unsupported on iOS Safari: just carry on) ----
@@ -3201,7 +3201,7 @@ document.addEventListener('fullscreenchange',()=>{$('bFull').classList.toggle('o
 const PORT=window.matchMedia('(orientation:portrait)');
 function onOrient(){if(!G||G.over)return;if(PORT.matches){if(!G.paused){G.paused=true;G.rotP=true}}else if(G.rotP){G.rotP=false;if($('pause').classList.contains('hide'))G.paused=false}}
 try{PORT.addEventListener('change',onOrient)}catch(e){PORT.addListener(onOrient)}
-$('bPause').onclick=()=>{if(!G||G.over)return;G.paused=true;$('pause').classList.remove('hide')};
+$('bPause').onclick=()=>{if(!G||G.over)return;if(G.mp){toast('No pausing in an online match');return}G.paused=true;$('pause').classList.remove('hide')};
 $('bMusic').onclick=()=>{MUS.on=!MUS.on;$('bMusic').classList.toggle('off',!MUS.on);try{localStorage.setItem('skyjinn-music',MUS.on?'on':'off')}catch(e){}
   if(MUS.on){MUS.cur=null;musTrack(musScene())}else{clearInterval(MUS.fade);if(MUS.el)MUS.el.pause();stingStop();MUS.cur=null}};
 $('bMusic').classList.toggle('off',!MUS.on);
@@ -3219,7 +3219,7 @@ document.querySelectorAll('#cGold button').forEach(b=>b.onclick=()=>{optGold=+b.
 let selDiff='normal';try{const d=localStorage.getItem('skyjinn-diff');if(d==='easy'||d==='normal'||d==='hard')selDiff=d}catch(e){}
 document.querySelectorAll('#start [data-d]').forEach(b=>{b.classList.toggle('on',b.dataset.d===selDiff);
   b.onclick=()=>{selDiff=b.dataset.d;try{localStorage.setItem('skyjinn-diff',selDiff)}catch(e){}document.querySelectorAll('#start [data-d]').forEach(x=>x.classList.toggle('on',x===b))}});
-$('bPlay').onclick=()=>{if(!tutSeen()){startTutorial();return}newGame(selDiff)};
+$('bPlay').onclick=()=>{if(MPQ){mpJoin();return}if(!tutSeen()){startTutorial();return}newGame(selDiff)};
 // ---- menu fit: shrink a faction name that is wider than its card; fade a scrolling chip row's edge while more chips hide past it ----
 function fitFacNames(){document.querySelectorAll('.fac .fn').forEach(f=>{f.style.fontSize='';const q=f.parentNode.getBoundingClientRect(),r=f.getBoundingClientRect(),c=(r.left+r.right)/2,w=2*Math.min(c-q.left,q.right-c)-2,sw=r.width;   // centred on the content box, so fit the narrower half
   if(w>0&&sw>w){const fs=parseFloat(getComputedStyle(f).fontSize);f.style.fontSize=Math.max(7,Math.floor(fs*w/sw*10)/10)+'px'}})}
@@ -3441,7 +3441,7 @@ function loop(now){
   const el=(now-last)/1000,dt=Math.min(0.05,el);last=now;
   if(G&&G.hold&&G.sim)G.hold=0;
   if(G&&!G.over&&!G.paused&&!G.hold){
-    if(G.lock){if(!G.tut){G.acc=Math.min((G.acc||0)+Math.max(0,el),STEP*8);while(G.acc>=STEP&&!G.over){G.acc-=STEP;lockTick()}}}
+    if(G.lock){if(!G.tut){G.acc=Math.min((G.acc||0)+Math.max(0,el),STEP*8);while(G.acc>=STEP&&!G.over){if(G.mp&&!mpReady())break;G.acc-=STEP;if(G.mp)mpStep();lockTick()}}}
     else if(G.hs>0)G.hs-=dt;   // hit-stop
     else if(!G.tut){let d=dt,sp=G.speed||1;
       if(G.finale){d*=SLOWMO;sp=1;G.finale.t-=dt}   // final base kill: slow motion for SLOWMO_T real seconds
@@ -3465,7 +3465,64 @@ function stateHash(){let h=0x811c9dc5|0;const F=new Float64Array(1),W=new Uint32
   const zs=G.zones.filter(z=>!z.fx);n(zs.length);for(const z of zs){s(z.t);n(z.x);n(z.life)}   // fx:1 zones are drawn on screen only (champFx)n(G.shields.length);
   return (h>>>0).toString(16).padStart(8,'0')}
 // one scripted player action, as it will arrive over the network: {tick, side, t:'buy'|'up'|'inc'|'wish'|'shield', k or x}
-function applyInput(c){const s=c.side|0;if(c.t==='buy')buy(s,c.k);else if(c.t==='up')upgrade(s,c.k);else if(c.t==='inc')buyIncome(s);else if(c.t==='wish')castWish(s,c.x);else if(c.t==='shield')raiseShield(s,c.x)}
+function applyInput(c){const s=c.side|0;if(c.t==='buy')return buy(s,c.k);if(c.t==='up')return upgrade(s,c.k);if(c.t==='inc')return buyIncome(s);if(c.t==='wish'){castWish(s,c.x);return true}if(c.t==='shield'){raiseShield(s,c.x);return true}return false}
+// every player action goes through here. Solo applies it at once, exactly as before; an online match sends it to the
+// relay instead and both players run it on the same later tick (mpQueue)
+function act(c){if(G&&G.mp)return mpQueue(c);c.side=0;return applyInput(c)}
+
+// ======================= online match (prototype) =======================
+// Open the game with ?mp=<match id> (optionally &relay=ws://host:port), pick a faction and press PLAY. The first
+// player to join is side 0 (left), the second side 1 (right); the relay (tools/mp-relay.js) sends both the same seed
+// and factions, and both start an AI-free lockstep match. Each player then sends one frame per tick, stamped for
+// MP_DELAY ticks ahead, holding the actions tapped since the last frame (usually none) and the stateHash of their battle
+// at the current tick. A tick runs only once both frames for it are in, so both devices apply the same actions on the
+// same tick; a stateHash that differs from the other player's is logged as a desync. Not yet: the second player's
+// controls (side 1 watches for now), reconnecting, AI takeover. See docs/multiplayer-design.md.
+const MPQ=(()=>{const q=new URLSearchParams(location.search),m=q.get('mp');if(!m)return null;
+  return {match:m.slice(0,32),relay:q.get('relay')||(location.protocol==='https:'?'wss://':'ws://')+(location.hostname||'localhost')+':8790'}})();
+const MP_DELAY=4,MP_V=1;   // 4 ticks = 133 ms between a tap and its effect: covers the relay round trip on a decent connection
+let MP=null;
+function mpSend(o){if(MP&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify(o))}
+function mpJoin(){if(MP&&MP.ws)try{MP.ws.close()}catch(e){}
+  let pl='';try{pl=sessionStorage.getItem('skyjinn-mp-player')||''}catch(e){}
+  if(!pl){pl=Math.random().toString(36).slice(2,10);try{sessionStorage.setItem('skyjinn-mp-player',pl)}catch(e){}}
+  MP={match:MPQ.match,player:pl,side:-1,seq:0,sent:-1,frames:[{},{}],mine:{},theirs:{},checked:0,desync:0,first:-1,cmdSeq:0,pend:[],ws:null};
+  let ws;try{ws=new WebSocket(MPQ.relay)}catch(e){toast('Could not reach the match server',1);return}MP.ws=ws;const me=MP;
+  toast('Connecting…');
+  ws.onopen=()=>{if(MP===me)mpSend({type:'join',v:MP_V,match:me.match,player:me.player,fac:pickFac})};
+  ws.onmessage=e=>{if(MP!==me)return;let m;try{m=JSON.parse(e.data)}catch(x){return}mpMsg(m)};
+  ws.onclose=()=>{if(MP!==me)return;if(G&&G.mp===me&&!G.over)toast('Lost the match server',1)}}
+function mpMsg(m){
+  if(m.type==='joined'){MP.side=m.side;toast(m.side===0?`Match ${MP.match}: waiting for an opponent…`:`Match ${MP.match}: joining…`)}
+  else if(m.type==='full'||m.type==='error'){toast(m.type==='full'?'That match already has two players':'Match server: '+m.msg,1)}
+  else if(m.type==='start')mpStart(m);
+  else if(m.type==='frame'&&G&&G.mp===MP){const s=1-MP.side;   // the other player's frame (the relay never echoes our own)
+    MP.frames[s][m.tick]=m.cmds||[];
+    if(m.hash){const t=m.hash.tick;if(t in MP.mine)mpCheck(t,MP.mine[t],m.hash.h);else MP.theirs[t]=m.hash.h}}
+  else if(m.type==='left'&&G&&G.mp===MP&&!G.over)toast('Your opponent left the match',1)}
+function mpStart(m){const pf=pickFac,pg=optGold,pm=optMap;
+  pickFac=m.fac[0];pickEnemy=m.fac[1];optGold=200;optMap=m.map||'dunes';SIMOPT={seed:m.seed>>>0,ai:false,forge:[0,0]};   // same seed and factions, no AI, no Forge bonuses
+  try{newGame('normal',MP.side===1)}finally{SIMOPT=null;pickEnemy=null;pickFac=pf;optGold=pg;optMap=pm}
+  G.lock=1;G.tick=0;G.acc=0;G.mp=MP;MP.sent=-1;MP.frames=[{},{}];MP.mine={};MP.theirs={};MP.pend=[];
+  toast(MP.side===0?'Opponent found — battle!':'Watching side 0 (your controls come in the next build)')}
+// a tap in an online match: checked against our gold now for the card's feedback, applied for real when its tick comes
+function mpQueue(c){if(MP.side!==0&&MP.side!==1)return false;const s=MP.side,o={t:c.t};let ok=true;
+  if(c.k!=null)o.k=c.k;if(c.x!=null)o.x=Math.round(c.x);
+  if(c.t==='buy'){const T=TYPES[c.k];ok=!(T.champ&&(G.roster[s][c.k]||0)>=1)&&G.gold[s]>=T.cost}
+  else if(c.t==='up')ok=!TYPES[c.k].champ&&tierOf(s,c.k)<3&&G.gold[s]>=upCost(s,c.k);
+  else if(c.t==='inc')ok=G.incLvl[s]<5&&G.gold[s]>=incCost(s);
+  if(ok){o.seq=++MP.cmdSeq;MP.pend.push(o)}return ok}
+// before tick t: send our frame for t+MP_DELAY (once), then report whether the other player's frame for t is here
+function mpReady(){const t=G.tick|0;
+  if(MP.sent<t+MP_DELAY){const h=stateHash();MP.mine[t]=h;if(t in MP.theirs){mpCheck(t,h,MP.theirs[t]);delete MP.theirs[t]}
+    const cmds=MP.pend.splice(0);MP.sent=t+MP_DELAY;MP.frames[MP.side][MP.sent]=cmds;
+    mpSend({type:'frame',match:MP.match,player:MP.player,side:MP.side,tick:MP.sent,seq:++MP.seq,cmds,hash:{tick:t,h}})}
+  return t<MP_DELAY||(t in MP.frames[1-MP.side])}
+// tick t's actions, side 0's first then side 1's, each in the order it was tapped
+function mpStep(){const t=G.tick|0;
+  for(const s of [0,1]){const c=MP.frames[s][t];delete MP.frames[s][t];if(c)for(const o of c)applyInput({t:o.t,k:o.k,x:o.x,side:s})}}
+function mpCheck(t,a,b){delete MP.mine[t];MP.checked++;if(a===b)return;MP.desync++;if(MP.first<0){MP.first=t;toast(`⚠ Desync at tick ${t}`,1)}
+  console.warn('[mp] desync at tick',t,'mine',a,'theirs',b)}
 // headless match for tests and balance runs. opt: seed (same seed + same inputs = same match), inputs (see applyInput),
 // ai:false (no AI shopping or wishes), forge:[{hp,dmg,gold},{...}] per side, live:true (run the on-screen code path with the
 // lockstep timing instead of the lean sim path), draw:true (also draw every tick, to prove drawing never touches the battle), trace:N (hash every N ticks)
@@ -3475,7 +3532,7 @@ window.__sky={sim(f,diff,spec,ef,map,opt){opt=opt||{};if(map)optMap=map;pickFac=
   while(!G.over&&n<max){while(i<ins.length&&ins[i].tick<=n)applyInput(ins[i++]);if(opt.live)lockTick();else update(STEP);n++;if(ev&&n%ev===0)tr.push(stateHash());if(opt.draw)draw(n*STEP*1000)}
   if(!G.over)endGame();
   const r={fac:G.fac.slice(),win:G.res.win,why:G.res.why,a:G.anchor.slice(),w:G.wave,t:Math.round(G.time),k:G.kills.slice(),ch:[0,1].map(i=>keysOf(i).filter(k=>TYPES[k].champ).map(k=>G.roster[i][k]||0)[0]),
-    seed:G.seed,ticks:n,hash:stateHash(),trace:tr,ms:Math.round(performance.now()-t0)};G=null;return r},stateHash:()=>G&&stateHash(),game:()=>G};
+    seed:G.seed,ticks:n,hash:stateHash(),trace:tr,ms:Math.round(performance.now()-t0)};G=null;return r},stateHash:()=>G&&stateHash(),game:()=>G,mp:()=>MP&&{side:MP.side,tick:G&&G.tick,checked:MP.checked,desync:MP.desync,first:MP.first}};
 })();
 </script>
 </body>
