@@ -101,7 +101,7 @@ Proves that two clients run the same commands on the same tick and stay in the s
 1. On a computer on the same Wi-Fi as the phones, from the repository folder, run `node tools/mp-relay.js` and, in another terminal, `python3 -m http.server 8000`.
 2. Find the computer's LAN address: `ipconfig getifaddr en0` (Mac), `hostname -I` (Linux) or `ipconfig` (Windows). It looks like `192.168.1.23`. Allow ports 8000 and 8790 through the computer's firewall.
 3. On both phones, open `http://192.168.1.23:8000/?mp=wifi1`, turn the phone to landscape, pick a faction and press PLAY. Use a new match id for each match (`wifi2`, …). The page finds the relay at the same address, on port 8790.
-4. Check: both sides' taps work, the second phone sees its base on the left, the match plays to the end, and locking one phone for under 20 s pauses both and then carries on.
+4. Check: both sides' taps work, the second phone sees its base on the left, the match plays to the end, and locking one phone for under 20 s freezes both and then carries on. iOS may drop the connection of a locked phone; the match then ends with "Your opponent left the match", which is worth knowing before the hosted relay.
 
 Over plain `http://` on a LAN address the service worker doesn't install, so these phones always load the current files.
 
