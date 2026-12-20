@@ -28,11 +28,12 @@ So both browsers run the full simulation. They exchange only the players' comman
 
 ## When a match can't go on
 
-There is no AI to take over a player's side and no rejoin in this milestone. A match that can't continue ends for both players, with no result and no rewards.
+There is no AI to take over a player's side in this milestone. A match that can't continue ends for both players, with no result and no rewards. A dropped connection isn't a leave: the player gets their seat back if they return in time.
 
-- **A device stops sending ticks** (screen locked, app in the background, network gone): the other player can't advance past the missing tick, so the battle freezes for both. After 1 s the waiting player sees "Waiting for your opponent… Ns". If ticks resume within 20 s, the match carries on from where it froze. After 20 s the match ends for both: the waiting player sees "Your opponent stopped responding", and the frozen player sees "The match timed out" when they come back.
-- **A player leaves** (closes the page, or the relay loses their connection): the other player's match ends at once with "Your opponent left the match".
-- **Desync** (the two `stateHash` values differ for the same tick): the match ends at once for both with "Match out of sync", and both clients log the tick and both hashes. It doesn't carry on, because two players in different battles would each see a different winner.
+- **Explicit leave** (the player taps leave, or the page closes cleanly and sends `leave` on `pagehide`): the other player's match ends at once with "Your opponent left the match".
+- **Socket drop** (a locked phone, the app in the background, a network blip): the relay holds the seat and tells the other player "Your opponent lost connection — waiting…". The battle freezes for both, because nobody can advance past the missing tick. The dropped phone reconnects with its match and player ID when it can, for example when its page becomes visible again. The relay sends it the frames it missed, and it resends the frames that never reached the relay. The match then carries on.
+- **Grace timer:** the relay, not a browser, decides when a frozen match is over. If no frames arrive from either side for 20 s (`MP_GRACE`), whether a socket dropped or a page just stopped ticking, the relay sends both players `end`. The waiting player sees "Your opponent stopped responding", and the other sees "The match timed out while you were away" when they come back. Browsers can suspend a background tab's timers and sockets, so no client counts down.
+- **Desync** (the two `stateHash` values differ for the same tick): for the prototype, the first mismatch is logged with the tick, both hashes and both devices' user agents. It's logged in the browser console and on the relay's console, and the match carries on. `?desync=end` ends the match for both instead. The plan is to make ending the default once real-device logs show whether float differences between phones happen at all.
 
 ## Relay
 
