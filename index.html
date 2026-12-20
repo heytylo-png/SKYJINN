@@ -3545,7 +3545,9 @@ function mpMsg(m){
     if(m.hash){const ht=m.hash.tick|0;if(ht in MP.mine)mpCheck(ht,MP.mine[ht],m.hash.h);else if(ht>=(G.tick|0))MP.theirs[ht]=m.hash.h}}
   else if(m.type==='resumed'){const mine=m.mine|0;for(const f of MP.out)if(f.tick>mine)mpSend(f);   // resend what the relay never got
     for(const o of MP.evq||[])mpSend(o);MP.evq=[];if(mpLive())toast('Reconnected')}
-  else if(m.type==='peer'&&mpLive()){MP.away=m.state==='away'?performance.now():0;toast(m.state==='away'?'Your opponent lost connection — waiting…':'Your opponent is back',m.state==='away')}
+  else if(m.type==='peer'&&mpLive()&&m.state==='reloaded'){MP.away=MP.away||performance.now();MP.peerReload=performance.now()+Math.max(0,+m.left||0)*1000;   // they can't come back: say so, the relay still ends it
+    toast('Your opponent reloaded and can\'t resume this match',1)}
+  else if(m.type==='peer'&&mpLive()){MP.away=m.state==='away'?performance.now():0;if(m.state!=='away')MP.peerReload=0;toast(m.state==='away'?'Your opponent lost connection — waiting…':'Your opponent is back',m.state==='away')}
   else if(m.type==='end'&&G&&G.mp===MP){if(!G.over)mpAbort(m.why,m.why==='stall'?(m.side===MP.side?'The match timed out while you were away':'Your opponent stopped responding'):'The match ended while you were away')}
   else if(m.type==='bye'&&G&&G.mp===MP){if(m.why==='over')MP.peerOver={win:m.win,tick:m.tick|0}}   // they saw the end; every frame they sent is already here (same socket, in order)
   else if(m.type==='left'&&mpLive())mpAbort('left','Your opponent left the match')}
@@ -3553,7 +3555,7 @@ function mpStart(m){const pf=pickFac,pg=optGold,pm=optMap;
   pickFac=m.fac[0];pickEnemy=m.fac[1];optGold=200;optMap=m.map||'dunes';SIMOPT={seed:m.seed>>>0,ai:false,forge:[0,0]};   // same seed and factions, no AI, no Forge bonuses
   try{newGame('normal')}finally{SIMOPT=null;pickEnemy=null;pickFac=pf;optGold=pg;optMap=pm}
   G.lock=1;G.tick=0;G.acc=0;G.mp=MP;MP.started=true;MP.ua=m.ua||[];MP.mirror=MPQ.mirror!=null?MPQ.mirror:MP.side===1?1:0;
-  MP.sent=-1;MP.frames=[{},{}];MP.out=[];MP.have=-1;MP.mine={};MP.theirs={};MP.log={};MP.pend=[];MP.stall0=0;MP.ended=null;MP.peerOver=0;
+  MP.sent=-1;MP.frames=[{},{}];MP.out=[];MP.have=-1;MP.mine={};MP.theirs={};MP.log={};MP.pend=[];MP.stall0=0;MP.ended=null;MP.peerOver=0;MP.peerReload=0;
   buildCards();setWishIcon(G.fac[MP.side]);refreshUI();   // the cards and wish of this device's own side
   toast(`Battle! You are the ${FAC[G.fac[MP.side]].name}`)}
 // a tap in an online match: checked against our gold now for the card's feedback, applied for real when its tick comes
@@ -3578,7 +3580,7 @@ function mpReady(){const t=G.tick|0;
   if(MP.peerOver){mpAbort('unconfirmed','Result unconfirmed');return false}   // their battle ended and this one did not: no frame will come
   // waiting on the other player: say so; ending the match is the relay's call ('end'), not this device's clock
   const now=performance.now();if(!MP.stall0)MP.stall0=now;const w=(now-MP.stall0)/1000;
-  if(w>=1&&now>=(MP.stallN||0)&&MP.ws){MP.stallN=now+1500;toast(MP.away?`Your opponent lost connection — waiting… ${Math.floor(w)}s`:`Waiting for your opponent… ${Math.floor(w)}s`)}
+  if(w>=1&&now>=(MP.stallN||0)&&MP.ws){MP.stallN=now+1500;toast(MP.peerReload?`Your opponent reloaded and can't resume — the match ends in about ${Math.max(0,Math.ceil((MP.peerReload-now)/1000))}s`:MP.away?`Your opponent lost connection — waiting… ${Math.floor(w)}s`:`Waiting for your opponent… ${Math.floor(w)}s`)}
   return false}
 // tick t's actions, side 0's first then side 1's, each in the order it was tapped
 function mpStep(){const t=G.tick|0;if(MPQ.dtest&&t===MPQ.dtest)G.gold[MP.side]+=1;

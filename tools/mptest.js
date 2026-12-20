@@ -22,7 +22,8 @@
 //   left      the pause button (leave, confirmed): the other page's match ends at once
 //   close     a page that closes without Leave: only a lifecycle hint (pagehide), the seat is held, the relay ends it
 //             as a stall after 20 s
-//   reload    a page that reloads mid-match: seat held, it's told it can't resume, the relay ends it as a stall
+//   reload    a page freezes 8 s, then reloads: seat held, it's told it can't resume, the other page is told it reloaded,
+//             and the relay ends it as a stall 20 s after the last real frame (the reload doesn't reset the clock)
 //   solo      tools/detcheck.js gives the same solo hashes as the tag Solo_baseline_v0
 // Pass a test name to run only that one (e.g. node tools/mptest.js mirror).
 const {spawn,execFileSync}=require('child_process'),http=require('http'),fs=require('fs'),path=require('path'),os=require('os');
@@ -225,13 +226,19 @@ await test('close',async()=>{const Pr=await pair();try{const {H,U}=Pr;
   return {ok:!mid.over&&u.ended==='stall'&&after>=19&&after<=23&&rl.some(l=>/pagehide final/.test(l))&&rl.some(l=>/socket dropped/.test(l))&&!rl.some(l=>/left the match/.test(l))&&/"status":"stall"/.test(fin),
     overAt3s:mid.over,ended:u.ended,after,endT:u.endT,relay:rl.filter(l=>/pagehide|left|dropped|ended/.test(l))}}finally{await Pr.close().catch(()=>{})}});
 
-await test('reload',async()=>{const Pr=await pair();try{const {H,U}=Pr;   // a reload is a dropped socket too, not a leave
-  await H.p.reload();const t0=Date.now();await H.p.waitForFunction(()=>window.__sky);await H.p.click('#start .fac button[data-f="djinn"]');await H.p.click('#bPlay');   // and presses PLAY again
-  await sleep(3000);const mid=await st(U.p);
+// a page that freezes for 8 s (like a lock), then reloads and presses PLAY again: a reload is a dropped socket too, not a
+// leave. It must not reset the grace clock (the match ends ~20 s after the last real frame, not 20 s after the reload),
+// the reloaded page is told it can't resume, and the other page is told its opponent reloaded
+await test('reload',async()=>{const Pr=await pair();try{const {H,U}=Pr;
+  await H.p.evaluate(()=>{window.__sky.game().paused=true});const t0=Date.now();await sleep(8000);
+  await H.p.reload();await H.p.waitForFunction(()=>window.__sky);await H.p.click('#start .fac button[data-f="djinn"]');await H.p.click('#bPlay');
   const told=await H.p.waitForFunction(()=>/resumed after a reload/.test(document.body.innerText),null,{timeout:8000}).then(()=>true,()=>false);
+  const peerTold=await U.p.waitForFunction(()=>/opponent reloaded/.test(document.body.innerText),null,{timeout:5000}).then(()=>true,()=>false);
+  const mid=await st(U.p);
   await U.p.waitForFunction(()=>window.__sky.game().over,null,{timeout:30000}).catch(()=>{});const u=await st(U.p),after=Math.round((Date.now()-t0)/1000);
-  const rl=rlog(Pr.match);
-  return {ok:!mid.over&&told&&u.ended==='stall'&&after>=18&&after<=23&&!rl.some(l=>/left the match/.test(l)),overAt3s:mid.over,told,ended:u.ended,after,relay:rl.filter(l=>/pagehide|reload|left|dropped|ended/.test(l))}}finally{await Pr.close().catch(()=>{})}});
+  const rl=rlog(Pr.match),fins=rl.filter(l=>/FINAL/.test(l));
+  return {ok:!mid.over&&told&&peerTold&&u.ended==='stall'&&after>=19&&after<=23&&fins.length===1&&/"status":"stall"/.test(fins[0])&&!rl.some(l=>/left the match/.test(l)),
+    told,peerTold,ended:u.ended,secsFromFreeze:after,finals:fins.length,relay:rl.filter(l=>/reload|left|dropped|ended/.test(l))}}finally{await Pr.close().catch(()=>{})}});
 
 await test('solo',async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sky-base-'));fs.mkdirSync(path.join(dir,'tools'));
   let base;try{base=execFileSync('git',['show','Solo_baseline_v0:index.html'],{cwd:ROOT,maxBuffer:1<<26})}catch(e){return {ok:false,error:'tag Solo_baseline_v0 not found (git fetch --tags)'}}

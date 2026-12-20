@@ -11,7 +11,8 @@
 //   relay -> both    {type:'start', match, seed, fac:[f0,f1], map, ua:[ua0,ua1]}
 //   client -> relay -> other client   {type:'frame', match, player, side, tick, seq, cmds:[{t,k?,x?,seq}], hash:{tick,h}}
 //   relay -> rejoiner {type:'resumed', side, mine}  (mine: the last tick the relay has from it), then the frames it missed
-//   relay -> other   {type:'peer', state:'away'|'back'}   (the other player's socket dropped / came back)
+//   relay -> other   {type:'peer', state:'away'|'back'|'reloaded', left?}   (the other player's socket dropped / came back /
+//                     came back from a reloaded page and can't resume; left = seconds until the grace timer ends it)
 //   client -> relay  {type:'leave', why:'quit'}   (the Leave button: the other gets {type:'left'} at once. Nothing else is a
 //                     leave: a closed tab, reload, lock or crash is a dropped socket, and the seat is held)
 //   client -> relay -> other client   {type:'bye', why:'over'|'desync', win, tick, desync, first}   (the match ended on the
@@ -105,7 +106,10 @@ function onMsg(c,m){
     if(!r){r={id,seat:[null,null],started:false,ended:null,buf:[[],[]],last:[-1,-1],t0:0,prog:0,bye:[null,null],dsync:null};rooms.set(id,r)}
     if(r.started&&r.seat.some(s=>s&&s.player===pl)){   // the same player from a fresh page (a reload): its battle state is gone
       send(c,{type:'error',msg:'This match can\'t be resumed after a reload. Your seat is held; the match ends for both in about 20 s.'});
-      log(`match ${id}: ${pl} came back from a fresh page (reload); it can't resume, its seat stays held`);return}
+      // the grace clock is not touched: r.prog stays at the last real frame, so a reload never buys another 20 s
+      const rs=r.seat.findIndex(s=>s&&s.player===pl),o=r.seat[1-rs],left=Math.max(0,Math.round(GRACE-(Date.now()-r.prog)/1000));
+      if(o&&o.c&&!r.ended)send(o.c,{type:'peer',state:'reloaded',left});
+      log(`match ${id}: side ${rs} (${pl}) came back from a fresh page (reload); it can't resume, its seat stays held; ${left} s left on the grace timer`);return}
     const side=r.started?-1:r.seat[0]?(r.seat[1]?-1:1):0;if(side<0){send(c,{type:'full'});return}
     c.room=r;c.side=side;c.player=pl;r.seat[side]={c,player:pl,fac:String(m.fac||'djinn').slice(0,16),ua:String(m.ua||'?').slice(0,160),away:0};
     send(c,{type:'joined',side});log(`match ${id}: ${pl} joined as side ${side} (${r.seat[side].fac})`);
