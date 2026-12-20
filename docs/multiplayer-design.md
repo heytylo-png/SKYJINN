@@ -30,7 +30,9 @@ So both browsers run the full simulation. They exchange only the players' comman
 
 There is no AI to take over a player's side in this milestone. A match that can't continue ends for both players, with no result and no rewards. A dropped connection isn't a leave: the player gets their seat back if they return in time.
 
-- **Explicit leave** (the player taps leave, or the page closes cleanly and sends `leave` on `pagehide`): the other player's match ends at once with "Your opponent left the match".
+- **Explicit leave** (only the in-game Leave match button, with a confirm): the other player's match ends at once with "Your opponent left the match". Nothing else is a leave.
+- **Page lifecycle is never a leave.** A closed tab, a reload, a lock, backgrounding or a crash all count as a dropped socket. `pagehide` fires on a phone for a lock, backgrounding, a reload and a close alike, so it isn't proof that the player meant to quit. The page reports `pagehide` (`final` or `kept`), `hidden`, `visible` and the rest to the relay as lifecycle events, for the log only. The trade-off: an opponent who really closed the tab keeps the other player waiting up to 20 s.
+- **Reload:** the reloaded page keeps its player ID but has lost its battle, so it can't resume (that would need a full replay). The relay tells it so, and the seat stays held until the grace timer ends the match.
 - **Socket drop** (a locked phone, the app in the background, a network blip): the relay holds the seat and tells the other player "Your opponent lost connection — waiting…". The battle freezes for both, because nobody can advance past the missing tick. The dropped phone reconnects with its match and player ID when it can, for example when its page becomes visible again. The relay sends it the frames it missed, and it resends the frames that never reached the relay. The match then carries on.
 - **Grace timer:** the relay, not a browser, decides when a frozen match is over. If no frames arrive from either side for 20 s (`MP_GRACE`), whether a socket dropped or a page just stopped ticking, the relay sends both players `end`. The waiting player sees "Your opponent stopped responding", and the other sees "The match timed out while you were away" when they come back. Browsers can suspend a background tab's timers and sockets, so no client counts down.
 - **Desync** (the two `stateHash` values differ for the same tick): for the prototype, the first mismatch is logged with the tick, both hashes and both devices' user agents. It's logged in the browser console and on the relay's console, and the match carries on. `?desync=end` ends the match for both instead. The plan is to make ending the default once real-device logs show whether float differences between phones happen at all.
@@ -100,7 +102,8 @@ Proves that two clients run the same commands on the same tick and stay in the s
 | `stall` | A page stops ticking but stays connected. The relay ends the match on both after 20 s. The other page kept its socket open and kept rendering, but stopped sending at the barrier: its last frame is at most a few ticks past the frozen page's, so it didn't keep the match alive. |
 | `drop5` | A page's socket drops and its battle freezes for 5 s. The relay holds the seat, the page rejoins and catches up, and both carry on with no desync. |
 | `drop25` | The same for 25 s. The relay ends the match at 20 s; the page that comes back is told it timed out while away. |
-| `left` / `close` | The leave button, and a page closing, both end the other page's match at once (`leave`). |
+| `left` | The Leave match button ends the other page's match at once (`leave`). |
+| `close` / `reload` | A page that closes or reloads without Leave: the other page is still waiting after 3 s, the relay logs `pagehide final` and `socket dropped`, holds the seat, and ends the match as a stall after about 20 s. The reloaded page is told it can't resume. |
 | `solo` | `tools/detcheck.js` gives the same solo hashes as tag `Solo_baseline_v0`. |
 
 `?mprate=N` (lockstep clock ×N), `?mirror=0|1` (force the view) and `?mpdesync=T` (this device alone adds 1 gold to its own side at tick T, to cause a desync on a phone) are test switches that only apply to an online match. The relay's `MP_SEED` environment variable gives every match the same seed, `MP_GRACE` sets the grace time, and `MP_LOG` writes its log to a file.
@@ -130,12 +133,14 @@ The relay's console and `relay-log.txt` record each phone's user agent, every so
 | 5 | Lock A for 25 s, then unlock | At about 20 s the relay ends the match. B shows "Your opponent stopped responding"; A shows "The match timed out while you were away" when unlocked. `FINAL` says `stall`. | As 3, plus the `ended by the relay` and `FINAL` lines |
 | 6 | Lock B for 25 s, then unlock | As 5, the other way round | As 5 |
 | 7 | Leave from inside the game (pause button, confirm) | The other phone shows "Your opponent left the match" at once. `FINAL` says `left`. | What each screen showed |
-| 8 | Close the browser tab or swipe the app away, without leaving | See "Close or suspend" below: either it ends at once (`left`, `pagehide`) or the seat is held and it ends at 20 s (`stall`). | Which of the two happened, and the lines around it |
+| 8 | Close the browser tab or swipe the app away, without Leave | Same as a 25 s lock: the other phone shows "lost connection — waiting…", and at about 20 s the relay ends the match. `FINAL` says `stall`, not `left`. | What the closed phone reported (see "Close or suspend" below) |
 | 9 | Deliberate desync: open the match link on A with `&mpdesync=300` added (B's link stays plain) | At about tick 300 (10 s in) both phones show "Out of sync at tick N (logged)" and the match goes on. When it's played out, its end reads "Result unconfirmed" on both. `FINAL` says `desynced`. | The `DESYNC` and `FINAL` lines, what each end screen said |
 
-**Close or suspend.** The relay log tells them apart:
-- **Closed** (the page was unloaded): `side N left the match (pagehide)`, then `socket closed`. The page sends `leave` from `pagehide` when the browser says the page won't be kept (`persisted` false). If the browser kills the page without firing `pagehide` (iOS can do this when an app is swiped away), the log shows only `socket dropped … holding its seat`, no `rejoined`, then `ended by the relay (stall)` about 20 s later.
-- **Suspended** (locked or backgrounded, page kept): `side N hidden at tick T`, maybe `pagehide`/`freeze` events, `socket dropped … holding its seat` (at once, later or never), then `visible`, `rejoined after X s away` and `resume`/`pageshow` when it comes back.
+**Close or suspend.** None of this changes the outcome; it's recorded to learn what each phone reports. For rows 3–6 and 8, note which of these the relay log shows for the phone that locked or closed:
+- `pagehide final` (or `pagehide kept`) followed by `socket dropped`;
+- only `hidden` (no drop while it was away);
+- `visible` followed by `rejoined after X s away`;
+- an abrupt `socket dropped` with no lifecycle event before it (the browser was killed or the network went first).
 
 If the stall doesn't work on iOS (for example, Safari kills the page instead of only the socket, or never fires `visibilitychange`), keep the log before changing anything, because that changes the relay design.
 

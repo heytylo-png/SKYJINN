@@ -12,7 +12,8 @@
 //   client -> relay -> other client   {type:'frame', match, player, side, tick, seq, cmds:[{t,k?,x?,seq}], hash:{tick,h}}
 //   relay -> rejoiner {type:'resumed', side, mine}  (mine: the last tick the relay has from it), then the frames it missed
 //   relay -> other   {type:'peer', state:'away'|'back'}   (the other player's socket dropped / came back)
-//   client -> relay  {type:'leave'}   (the player quit or closed the page: the other gets {type:'left'} at once)
+//   client -> relay  {type:'leave', why:'quit'}   (the Leave button: the other gets {type:'left'} at once. Nothing else is a
+//                     leave: a closed tab, reload, lock or crash is a dropped socket, and the seat is held)
 //   client -> relay -> other client   {type:'bye', why:'over'|'desync', win, tick, desync, first}   (the match ended on the
 //                     sender's device: win is the side it saw win, -1 a draw, null if it never saw an end; desync/first:
 //                     how many hash mismatches it found and the first one's tick)
@@ -102,6 +103,9 @@ function onMsg(c,m){
       const o=r.seat[1-side];if(o&&o.c)send(o.c,{type:'peer',state:'back'});
       log(`match ${id}: side ${side} rejoined after ${away} s away; relay has its frames to tick ${r.last[side]}, sent it ${miss.length} missed frames`);return}
     if(!r){r={id,seat:[null,null],started:false,ended:null,buf:[[],[]],last:[-1,-1],t0:0,prog:0,bye:[null,null],dsync:null};rooms.set(id,r)}
+    if(r.started&&r.seat.some(s=>s&&s.player===pl)){   // the same player from a fresh page (a reload): its battle state is gone
+      send(c,{type:'error',msg:'This match can\'t be resumed after a reload. Your seat is held; the match ends for both in about 20 s.'});
+      log(`match ${id}: ${pl} came back from a fresh page (reload); it can't resume, its seat stays held`);return}
     const side=r.started?-1:r.seat[0]?(r.seat[1]?-1:1):0;if(side<0){send(c,{type:'full'});return}
     c.room=r;c.side=side;c.player=pl;r.seat[side]={c,player:pl,fac:String(m.fac||'djinn').slice(0,16),ua:String(m.ua||'?').slice(0,160),away:0};
     send(c,{type:'joined',side});log(`match ${id}: ${pl} joined as side ${side} (${r.seat[side].fac})`);
@@ -122,6 +126,7 @@ function onMsg(c,m){
     log(`match ${r.id}: side ${c.side} says ${why} at tick ${rep.tick}: it saw ${win==null?'no end':win<0?'a draw':'side '+win+' win'}${rep.desync?`, ${rep.desync} hash mismatches from tick ${rep.first}`:''}`);
     if(!r.ended){r.ended={why};closeLater(r)}
     if(r.bye[0]&&r.bye[1]||why==='desync')final(r);return}
+  if(m.type==='leave'&&m.why!=='quit'){log(`match ${r.id}: side ${c.side} sent leave (${String(m.why).slice(0,12)}), treated as a hint only`);return}
   if(m.type==='leave'){c.left=true;log(`match ${r.id}: side ${c.side} left the match (${m.why||'quit'})`);
     const o=r.seat[1-c.side];if(o&&o.c&&!r.ended)send(o.c,{type:'left'});if(!r.ended)r.ended={why:'left',side:c.side};final(r);closeLater(r);return}
   if(m.type==='desync'){if(!r.dsync)r.dsync={tick:m.tick|0,side:c.side,mine:String(m.mine).slice(0,16),theirs:String(m.theirs).slice(0,16)};log(`match ${r.id}: DESYNC reported by side ${c.side} at tick ${m.tick}: its hash ${m.mine}, the other side's ${m.theirs} | side 0: ${r.seat[0].ua} | side 1: ${r.seat[1].ua}`);return}

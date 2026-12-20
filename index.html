@@ -3529,7 +3529,9 @@ function mpRetry(){const me=MP;if(!me||me.ended||me.ws)return;clearTimeout(me.re
 function mpEvent(e){if(!MP||!MP.started||MP.ended)return;const o={type:'event',match:MP.match,player:MP.player,e,tick:G&&G.tick|0,at:new Date().toISOString().slice(11,23)};
   if(!mpSend(o))(MP.evq||(MP.evq=[])).push(o)}
 document.addEventListener('visibilitychange',()=>{mpEvent(document.hidden?'hidden':'visible');if(!document.hidden&&MP&&MP.started&&!MP.ended&&!MP.ws&&performance.now()>=MP.noRetry)mpConnect()});
-addEventListener('pagehide',e=>{if(mpLive()&&!e.persisted)mpSend({type:'leave',match:MP.match,player:MP.player,why:'pagehide'});else mpEvent('pagehide')});
+// pagehide is only a hint: a phone fires it on lock, backgrounding, reload or close alike, so it never ends the match.
+// The seat is held like any dropped socket; only the Leave button sends 'leave'. 'final' = the browser says the page won't be kept.
+addEventListener('pagehide',e=>mpEvent(e.persisted?'pagehide kept':'pagehide final'));
 addEventListener('pageshow',e=>{if(e.persisted)mpEvent('pageshow')});
 document.addEventListener('freeze',()=>mpEvent('freeze'));document.addEventListener('resume',()=>mpEvent('resume'));
 addEventListener('online',()=>mpEvent('online'));addEventListener('offline',()=>mpEvent('offline'));
