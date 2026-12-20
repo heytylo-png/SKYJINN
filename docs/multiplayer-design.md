@@ -60,17 +60,45 @@ Proves that two clients run the same commands on the same tick and stay in the s
   `{type:'frame', match, player, side, tick, seq, cmds:[{t:'buy', k:'cog', seq:3}], hash:{tick, h}}`.
   `cmds` is usually empty. `seq` counts frames per player, and each command has its own `seq` too. `hash` is the client's `stateHash()` at the current tick.
 - **Tick barrier:** `lockTick` runs tick `t` only once both players' frames for `t` are in. It applies side 0's commands, then side 1's, each in tap order (`mpReady` / `mpStep` in `index.html`).
-- **Desync check:** every tick each client compares its own hash with the other player's hash for the same tick. A mismatch is logged (`console.warn('[mp] desync …')`), counted, and shown once as a toast.
+- **Desync check:** every tick each client compares its own hash with the other player's hash for the same tick. A mismatch is logged (`console.warn('[mp] desync …')`) and, since step 2, ends the match (see "When a match can't go on").
 - **Match setup:** the relay assigns sides by join order and sends both clients one `start` message: `{seed, fac:[f0,f1], map:'dunes'}`. Both start an AI-free lockstep match with 200 gold, no Forge bonuses and no pause.
-- **Not yet:** side 1's own controls (the second player watches in spectator view for now; their taps need the mirrored view), lobby and invite codes, reconnecting, AI takeover, prediction, cheat checks (the relay forwards commands without validating them; wishes are only charge-gated by the UI).
+- **Left for step 2:** side 1's own controls. In step 1 the second player could only watch.
 
 **Try it:** run `node tools/mp-relay.js`, serve the folder (`python3 -m http.server 8000`), then open `http://localhost:8000/?mp=test` in two windows. Pick a faction in each and press PLAY in both. Without `?mp=` the game is the normal solo game.
 
-**Test:** `node tools/mptest.js [seconds]` (needs Playwright with Chromium). It runs a host and a guest page through the relay, has the host tap cards, an upgrade and income, then checks that both battles hold the same army, that every tick's hash matched, and that a deliberate change on one page is caught as a desync.
+### Step 2: both players play, in their own view
+
+- **Controls:** both players use the same five actions through `act()`: unit cards, upgrade, income, wish and shield. The card bar, gold, upgrade sheet, wish button, end screen and HUD all show this device's own side (`ME()`: 0 in solo, the relay's side online).
+- **Mirrored view (side 1):** only the drawing is mirrored. On the screen canvas, every `setTransform` gets an x-flip in front of it, and text is turned back so it reads normally. The top HUD is drawn unmirrored, with this device's base on the left. The battle's sides, x coordinates, ticks and state are the same on both devices.
+- **Taps:** a pointer's x is mirrored in one place (`ptrX`). From there a tap becomes the same battlefield x, and the same command payload, in either view. Tap scheduling, frames, sequence numbers and hash checks are unchanged from step 1.
+- **Edge cases:** stall, leave and desync end the match for both players, as described in "When a match can't go on". A normal end tells the other player (`bye`) but keeps the connection open, so a player a few ticks behind still finishes.
+- **Not yet:** lobby and invite codes, reconnecting, AI takeover, prediction, and cheat checks. The relay forwards commands without validating them, and wishes are only charge-gated by the UI.
+
+**Test:** `node tools/mptest.js [test]` (needs Playwright with Chromium, and git for `solo`). Every tap is a real click at a screen pixel. `__sky.mpAt` pins the tick a tap runs on, so runs can be compared.
+
+| Test | What it checks |
+|---|---|
+| `play` | The host taps alone, the guest taps alone, then both tap for the same tick. Each tap lands on its own side, identically on both pages. |
+| `side` | Income, an upgrade and a shield from each player hit the right side. Each shield shows on screen where its player tapped: 300 px from that player's own left edge, mirrored for the guest. |
+| `mirror` | One tap plan runs three ways: guest mirrored, nobody mirrored, everybody mirrored. All three give identical `stateHash` logs. |
+| `narrow` | On 568×320, 640×360, iPhone SE and Pixel 5 screens, every control is inside the screen, at least 28 px, and doesn't overlap another. Taps at the battlefield's edges stay on it and map the right way round. |
+| `full` | Both players play a whole match on an 8× lockstep clock. Both end on the same tick and state, one sees Victory and the other Defeat. |
+| `desync`, `stall`, `left` | The three ways a match can't go on. |
+| `solo` | `tools/detcheck.js` gives the same solo hashes as tag `Solo_baseline_v0`. |
+
+`?mprate=N` (lockstep clock ×N) and `?mirror=0|1` (force the view) are test switches that only apply to an online match. The relay's `MP_SEED` environment variable gives every match the same seed.
+
+### Testing on real phones over local Wi-Fi
+
+1. On a computer on the same Wi-Fi as the phones, from the repository folder, run `node tools/mp-relay.js` and, in another terminal, `python3 -m http.server 8000`.
+2. Find the computer's LAN address: `ipconfig getifaddr en0` (Mac), `hostname -I` (Linux) or `ipconfig` (Windows). It looks like `192.168.1.23`. Allow ports 8000 and 8790 through the computer's firewall.
+3. On both phones, open `http://192.168.1.23:8000/?mp=wifi1`, turn the phone to landscape, pick a faction and press PLAY. Use a new match id for each match (`wifi2`, …). The page finds the relay at the same address, on port 8790.
+4. Check: both sides' taps work, the second phone sees its base on the left, the match plays to the end, and locking one phone for under 20 s pauses both and then carries on.
+
+Over plain `http://` on a LAN address the service worker doesn't install, so these phones always load the current files.
 
 ### Next
 
-1. Side 1 controls: a mirrored view, so the second player sees their base on the left and their taps become side-1 commands.
-2. The Cloudflare Worker + Durable Object relay, with the same messages as `tools/mp-relay.js`.
-3. Real-device tests: iPhone Safari against Android Chrome, over mobile data.
-4. Lobby: create a match, join by code, waiting and connection-lost screens.
+1. Real phones over local Wi-Fi (above): iPhone Safari against Android Chrome.
+2. The Cloudflare Worker + Durable Object relay, with the same messages as `tools/mp-relay.js`, in its own PR.
+3. Lobby: create a match, join by code, waiting and connection-lost screens.

@@ -64,7 +64,7 @@ Store pages and installability:
   - `node tools/simrun.js <reps> out.json` runs every ordered faction pair on all 3 maps at Normal and Hard, 4 browsers in parallel.
   - `python3 tools/simstat.py out.json` prints the summary.
   - Target search, rank blocking and separation scan x-sorted lists, which keeps big late-game armies fast.
-- **Online match (prototype):** open the game with `?mp=<match id>` in two windows while `node tools/mp-relay.js` runs; `node tools/mptest.js` checks it with two browsers. Without `?mp=` nothing changes. See [docs/multiplayer-design.md](docs/multiplayer-design.md).
+- **Online match (prototype):** open the game with `?mp=<match id>` in two windows while `node tools/mp-relay.js` runs; Both players play; the second sees the battle mirrored. `node tools/mptest.js` runs the two-browser tests. Without `?mp=` nothing changes. See [docs/multiplayer-design.md](docs/multiplayer-design.md).
 
 **Camera.** Each map shows a vertical slice of the 300-unit world (`VIEW`, set in `setView()`), cropped from the top so the sky and mid layers lose their upper part instead of shrinking.
 

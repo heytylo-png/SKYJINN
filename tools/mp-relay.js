@@ -10,9 +10,10 @@
 //   relay -> client  {type:'joined', side} | {type:'full'} | {type:'error', msg}
 //   relay -> both    {type:'start', match, seed, fac:[f0,f1], map}
 //   client -> relay -> other client   {type:'frame', match, player, side, tick, seq, cmds:[{t,k?,x?,seq}], hash:{tick,h}}
+//   client -> relay -> other client   {type:'bye', why:'over'|'desync'|'stall'}  (the match ended on the sender's side)
 //   relay -> client  {type:'left'}  (the other player disconnected)
 const http=require('http'),crypto=require('crypto');
-const PORT=+process.argv[2]||8790,V=1,MAX=64*1024,QUIET=!!process.env.MP_QUIET;
+const PORT=+process.argv[2]||8790,V=1,MAX=64*1024,QUIET=!!process.env.MP_QUIET,SEED=process.env.MP_SEED;   // MP_SEED: tests only, every match gets this seed
 const rooms=new Map();   // match id -> {p:[conn|null, conn|null], started}
 const log=(...a)=>{if(!QUIET)console.log(new Date().toISOString().slice(11,19),...a)};
 
@@ -58,12 +59,14 @@ function onMsg(c,m){
     const side=r.started?-1:r.p[0]?(r.p[1]?-1:1):0;if(side<0){send(c,{type:'full'});return}
     c.room=r;c.side=side;c.player=String(m.player||'').slice(0,16);c.fac=String(m.fac||'djinn').slice(0,16);r.p[side]=c;
     send(c,{type:'joined',side});log(`match ${id}: ${c.player} joined as side ${side} (${c.fac})`);
-    if(r.p[0]&&r.p[1]){r.started=true;const st={type:'start',match:id,seed:crypto.randomBytes(4).readUInt32LE(0),fac:[r.p[0].fac,r.p[1].fac],map:'dunes'};
+    if(r.p[0]&&r.p[1]){r.started=true;const st={type:'start',match:id,seed:SEED!=null?(+SEED>>>0):crypto.randomBytes(4).readUInt32LE(0),fac:[r.p[0].fac,r.p[1].fac],map:'dunes'};
       for(const p of r.p)send(p,st);log(`match ${id}: start, seed ${st.seed}, ${st.fac.join(' vs ')}`)}
     return}
   if(m.type==='frame'){const r=c.room;if(!r||!r.started||m.match!==r.id||m.player!==c.player)return;
     m.side=c.side;const o=r.p[1-c.side];if(o)send(o,m);
-    if(m.cmds&&m.cmds.length)log(`match ${r.id}: side ${c.side} tick ${m.tick} ${JSON.stringify(m.cmds)}`)}
+    if(m.cmds&&m.cmds.length)log(`match ${r.id}: side ${c.side} tick ${m.tick} ${JSON.stringify(m.cmds)}`);return}
+  if(m.type==='bye'){const r=c.room;if(!r||!r.started||m.player!==c.player)return;const o=r.p[1-c.side];   // the match ended here (over, desync or timed out)
+    if(o)send(o,{type:'bye',why:String(m.why||'').slice(0,12)});log(`match ${r.id}: side ${c.side} ended (${m.why})`)}
 }
 function gone(c){c.open=false;const r=c.room;if(!r)return;c.room=null;
   if(r.p[c.side]===c)r.p[c.side]=null;const o=r.p[1-c.side];if(o)send(o,{type:'left'});

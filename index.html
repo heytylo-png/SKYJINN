@@ -894,6 +894,16 @@ const DIFF={easy:{gold:0.8,rand:40,smart:0.3,eco:0.2,upg:0.2,wish:0},normal:{gol
 
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
+// The second player of an online match sees the battle mirrored, with their own base on the left. Only the drawing
+// is mirrored: setTransform on the screen canvas gets an x-flip in front of it (every other transform call builds on
+// one of those) and text is flipped back so it still reads left to right. The battle's x coordinates never change.
+let NOMIR=0;   // the top HUD is drawn unmirrored, with this device's side on the left
+const mirOn=()=>!NOMIR&&!!(G&&G.mp&&G.mp.mirror);
+{const st=ctx.setTransform.bind(ctx),ft=ctx.fillText.bind(ctx),sk=ctx.strokeText.bind(ctx),FA={left:'right',right:'left',start:'end',end:'start'};
+  ctx.setTransform=function(a,b,c,d,e,f){if(typeof a==='object'||a===undefined)return a===undefined?st():st(a);return mirOn()?st(-a,b,-c,d,cv.width-e,f):st(a,b,c,d,e,f)};
+  const tx=fn=>function(t,x,y,mw){if(!mirOn())return mw===undefined?fn(t,x,y):fn(t,x,y,mw);const al=ctx.textAlign;ctx.save();ctx.translate(x,y);ctx.scale(-1,1);ctx.textAlign=FA[al]||al;
+    if(mw===undefined)fn(t,0,0);else fn(t,0,0,mw);ctx.restore()};
+  ctx.fillText=tx(ft);ctx.strokeText=tx(sk)}
 let G=null,V={s:1,w:0,h:0,dpr:1,visW:1200},cam={x:0,idle:0},pickFac='djinn',pickEnemy=null,optEnemy='random',optGold=200,optMap='dunes';
 const T0=performance.now()/1000;
 const rnd=(a,b)=>a+Math.random()*(b-a);   // looks only (sparks, particles, shake, sounds): never anything that changes the battle
@@ -1295,13 +1305,14 @@ function newGame(diff,spec,camp,daily){setTimeout(()=>{try{onOrient()}catch(e){}
 function modBanner(m){let el=$('modBan');if(!el){el=document.createElement('div');el.id='modBan';$('stage').appendChild(el)}clearTimeout(el._t);el.classList.remove('show');
   const md=m&&MAP_MODS[m];if(!md)return;el.textContent=`${md.icon} ${md.name}: ${md.text}`;void el.offsetWidth;el.classList.add('show');el._t=setTimeout(()=>el.classList.remove('show'),4200)}
 const keysOf=s=>FAC[G.fac[s]].keys;
+const ME=()=>G&&G.mp?G.mp.side:0;   // the side this device plays: 0 in solo, the relay's choice online
 const incCost=s=>80+40*G.incLvl[s];
 const tierOf=(s,k)=>G.tier[s][k]||1;
 const upCost=(s,k)=>Math.round(TYPES[k].cost*1.5*tierOf(s,k));
 function buy(s,k){const c=TYPES[k].cost;if(TYPES[k].champ&&(G.roster[s][k]||0)>=1)return false;if(G.gold[s]<c)return false;G.gold[s]-=c;G.roster[s][k]=(G.roster[s][k]||0)+1;return true}
-function upgrade(s,k){if(TYPES[k].champ||tierOf(s,k)>=3)return false;const c=upCost(s,k);if(G.gold[s]<c)return false;G.gold[s]-=c;G.tier[s][k]=tierOf(s,k)+1;warm(k,G.tier[s][k],s);if(s===0&&!G.sim)tierIcons(k);return true}
+function upgrade(s,k){if(TYPES[k].champ||tierOf(s,k)>=3)return false;const c=upCost(s,k);if(G.gold[s]<c)return false;G.gold[s]-=c;G.tier[s][k]=tierOf(s,k)+1;warm(k,G.tier[s][k],s);if(s===ME()&&!G.sim)tierIcons(k);return true}
 // a unit's card (and its open info sheet) switch to the new tier's frame
-function tierIcons(k){const t=tierOf(0,k);if(cards[k]){const cv=cards[k].querySelector('canvas');if(cv)iconTo(cv,k,0,t)}if(sheetK===k)iconTo($('shIc'),k,0,t)}
+function tierIcons(k){const t=tierOf(ME(),k);if(cards[k]){const cv=cards[k].querySelector('canvas');if(cv)iconTo(cv,k,ME(),t)}if(sheetK===k)iconTo($('shIc'),k,ME(),t)}
 function buyIncome(s){if(G.incLvl[s]>=5)return false;const c=incCost(s);if(G.gold[s]<c)return false;G.gold[s]-=c;G.incLvl[s]++;G.income[s]+=10;return true}
 // ground units march in 5 rows spread across the lane depth; each new unit takes the next row (with a little jitter)
 const ROWS=5,rowH=()=>(GY[1]-GY[0])/(ROWS-1);
@@ -1495,7 +1506,7 @@ function hurt(side,k,dmg,e,src){
   if(e.hp<=0&&!e.dead&&G.fac[side]==='undead'&&!e.T.champ&&k!=='zone'&&G.units.length<220&&(G.units.some(n=>n.side===side&&!n.dead&&n.T.raise&&Math.abs(n.x-e.x)<=110)||srand()<0.25)){
     const sk=mkUnit(side,'skl');sk.x=e.x;sk.y=Math.max(GY[0],Math.min(GY[1],e.y));sk.cd=0.6;G.units.push(sk);G.fx.push({t:'ring',x:e.x,y:sk.y,r:12,life:0.5,max:0.5,c:GHOST});pvfx('shadow_grave-rise',sk.x,sk.y+1,{z:sk.y+0.01})}
   if(e.hp<=0&&!e.dead){e.dead=true;G.kills[side]++;
-    if(!G.sim){if(src&&src.tier>=3)hitStop(0.05);const w=G.wk&&G.wk[side];if(w&&(k==='wish'||k==='zone')&&G.time<=w.t&&++w.n===3)hitStop(0.08)}{const gb=Math.max(1,Math.round(e.T.cost/e.T.spawn*0.1))*(T.fac==='goblin'?1.5:1);G.gold[side]+=gb;if(!G.sim){G.st.gold[side]+=gb;if(side===0)coinPop(e.x,bodyY(e),gb)}}dissolve(e);snd(e.T.champ?'explosion_big':matOf(e)==='machine'?(SFXB.death_machine?'death_machine':'explosion'):'die',e.x);
+    if(!G.sim){if(src&&src.tier>=3)hitStop(0.05);const w=G.wk&&G.wk[side];if(w&&(k==='wish'||k==='zone')&&G.time<=w.t&&++w.n===3)hitStop(0.08)}{const gb=Math.max(1,Math.round(e.T.cost/e.T.spawn*0.1))*(T.fac==='goblin'?1.5:1);G.gold[side]+=gb;if(!G.sim){G.st.gold[side]+=gb;if(side===ME())coinPop(e.x,bodyY(e),gb)}}dissolve(e);snd(e.T.champ?'explosion_big':matOf(e)==='machine'?(SFXB.death_machine?'death_machine':'explosion'):'die',e.x);
     if(src&&src.T.fac==='void'&&!src.dead)src.hp=Math.min(src.max,src.hp+src.max*0.15);   // Devour
     if(e.T.fac==='demon'){const bd=e.max*0.2;for(const f of G.units)if(f.side!==e.side&&!f.dead&&!f.T.air&&hyp(f.x-e.x,(f.y-e.y)*0.6)<=30)hurt(e.side,'zone',bd,f);   // Death Burst
       if(!G.sim){G.fx.push({t:'ring',x:e.x,y:e.y,r:30,life:0.35,max:0.35,c:'#ff6a2a'});emberBurst(e.x,bodyY(e),6,40)}}
@@ -1944,7 +1955,7 @@ function drawEndTowers(){const cv=$('endTw');if(!cv)return;const c=cv.getContext
   cv.classList.toggle('hide',!ok)}
 function endGame(){
   G.over=true;G.res=result();if(G.sim||G.quiet)return;{const l=G.anchor[0]<=0?0:G.anchor[1]<=0?1:-1;if(l>=0)ambCrack(BX[l]+(l?-30:30),GY[0]+10)}   // the fallen tower cracks the ground
-  closeSheet();const a=G.anchor,R=G.res;musSting(!G.spec&&R.win===0||G.spec&&R.win>=0);let t=R.win<0?'Draw':R.win===0?'Victory!':'Defeat';
+  closeSheet();const a=G.anchor,R=G.res;musSting(!G.spec&&R.win===ME()||G.spec&&R.win>=0);let t=R.win<0?'Draw':R.win===ME()?'Victory!':'Defeat';
   if(G.spec){t=R.win<0?'Draw':`Winner: ${FAC[G.fac[R.win]].name}`;snd('win')}else snd(t==='Victory!'?'win':'lose');
   $('endT').textContent=t;{const e=$('endT'),c=G.spec?'':t==='Victory!'?'bwin':t==='Defeat'?'blose':'';e.className='';void e.offsetWidth;e.className=c}$('endT').style.color=G.spec?'#ffd77a':t==='Victory!'?'#7ef0c8':t==='Defeat'?'#ff8a6a':'#ffd77a';
   $('endS').innerHTML=`${FAC[G.fac[0]].name} vs ${FAC[G.fac[1]].name} · ${G.spec?'AI vs AI':G.diff} · ${G.wave} waves · ${Math.floor(G.time/60)}:${String(Math.floor(G.time%60)).padStart(2,'0')}`+(R.why==='ground'?'<br>Bases level: won on ground taken':R.why==='kills'?'<br>Bases level and front lines even: won on kills':'');
@@ -1956,8 +1967,8 @@ function endGame(){
     $('endS').innerHTML=`Stage ${c.i+1}: ${c.st.name} · vs ${FAC[c.st.e].name}<br>`+$('endS').innerHTML;
     if(win){const r=a[0]/ANCHOR,st=R.why==='ground'||R.why==='kills'?1:r>=0.75?3:r>=0.4?2:1;c.newStars=Math.max(0,st-(P.stars[c.i]||0));P.stars[c.i]=Math.max(P.stars[c.i]||0,st);P.cleared=Math.max(P.cleared,c.i+1);saveProg();updCampBtn();
       $('endStars').innerHTML=starsHTML(st);$('endStars').classList.remove('hide');starBursts(st);if(c.i<5)$('endNext').classList.remove('hide')}}
-  $('endGems').classList.add('hide');$('rematch').classList.toggle('teal',$('endNext').classList.contains('hide'));
-  if(!G.spec&&!TUT){const win=t==='Victory!';let g=win?10:3,why=[];
+  $('endGems').classList.add('hide');$('rematch').classList.toggle('teal',$('endNext').classList.contains('hide'));$('rematch').classList.toggle('hide',!!G.mp);if(G.mp)mpEnd('over');
+  if(!G.spec&&!TUT&&!G.mp){const win=t==='Victory!';let g=win?10:3,why=[];
     if(G.camp&&win){const ns=Math.max(0,(G.camp.newStars||0));if(ns){g+=5*ns;why.push('new ★')}}
     if(G.daily&&win&&META.daily!==G.daily.id){META.daily=G.daily.id;g+=30*(G.daily.gm||1);why.push('daily')}
     META.gems+=g;saveMeta();$('endGems').innerHTML=`+${g} ${GEM}${why.length?' ('+why.join(', ')+')':''} · total ${META.gems}`;$('endGems').classList.remove('hide');setTimeout(()=>pvEl('ui_gem-pickup',$('endGems').querySelector('.gm')||$('endGems'),{size:56}),350)}
@@ -1965,7 +1976,7 @@ function endGame(){
 }
 
 // end-screen stats: kills, units lost, gold earned, damage to base, and the MVP (the unit type that dealt the most damage)
-function endStats(R){const me=G.spec?(R.win>=0?R.win:0):0,fo=1-me,nm=G.spec?FAC[G.fac[me]].name+' ':'',row=(l,v)=>`<div><span>${l}</span><b>${v}</b></div>`;
+function endStats(R){const me=G.spec?(R.win>=0?R.win:0):ME(),fo=1-me,nm=G.spec?FAC[G.fac[me]].name+' ':'',row=(l,v)=>`<div><span>${l}</span><b>${v}</b></div>`;
   $('endStats').innerHTML=row(nm+'Kills',G.kills[me])+row(G.spec?nm+'lost':'Units lost',G.kills[fo])+row('Gold earned',Math.round(G.st.gold[me]).toLocaleString())+row('Damage to base',Math.round(G.st.bdmg[me]).toLocaleString());
   const D=G.dmgBy[me];let bk=null,bv=0;for(const k in D)if(D[k]>bv){bv=D[k];bk=k}
   $('mvp').classList.toggle('hide',!bk);if(bk){iconTo($('mvpC'),bk,me,tierOf(me,bk));$('mvpN').textContent=(TYPES[bk].champ?'👑 ':'')+TYPES[bk].name;$('mvpD').textContent=`${Math.round(bv).toLocaleString()} damage`}}
@@ -1982,7 +1993,7 @@ function resize(){
   V={s,oy,w:r.width,h:r.height,dpr,visW:r.width/s,mini:V.mini};clampCam();
   const mb=$('bFull');if(mb){const b=mb.getBoundingClientRect();if(b.width)HUD_BTNS=Math.round(b.right-r.left+8)}
 }
-function draw(now){const zk=zoomIn();try{drawFrame(now)}finally{if(zk){V=zk[0];cam.x=zk[1]}}}
+function draw(now){NOMIR=0;const zk=zoomIn();try{drawFrame(now)}finally{if(zk){V=zk[0];cam.x=zk[1]}}}
 function drawFrame(now){
   const {s,w,h,dpr}=V,t=now/1000-T0;bakeBudget=2;
   if(LAB){drawLab(t);return}
@@ -2050,11 +2061,11 @@ function drawBattle(t,w,h,dpr){G._pvb=PV_AURA;pvGoldTick();
   drawModFx(t);drawJuice();drawWeather(G.map,t);drawAmbience(t);ambLayer('front');
   for(const f of G.fx)if(f.t==='screen'&&!(f.dl>0)){ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=(f.fade?Math.min(1,f.life/f.fade):f.life/f.max)*f.a;ctx.fillStyle=f.c;ctx.fillRect(0,0,w,h);ctx.restore()}
   if(G.armed){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='rgba(0,0,0,0.1)';ctx.fillRect(0,0,w,h);
-    const wx=AIM.x!=null?cam.x+AIM.x/V.s:cam.x+V.visW/2,R=G.armed==='bolt'?(WISH_R[G.fac[0]]||90):80,cxs=(wx-cam.x)*V.s,cys=((GY[0]+GY[1])/2)*V.s+V.oy,rx=R*V.s,ry=rx*0.32,c=G.armed==='bolt'?'#ffe9a8':'#8ff3ea';
+    const wx=AIM.x!=null?cam.x+AIM.x/V.s:cam.x+V.visW/2,R=G.armed==='bolt'?(WISH_R[G.fac[ME()]]||90):80,cxs=(wx-cam.x)*V.s,cys=((GY[0]+GY[1])/2)*V.s+V.oy,rx=R*V.s,ry=rx*0.32,c=G.armed==='bolt'?'#ffe9a8':'#8ff3ea';
     ctx.save();ctx.setLineDash([7,6]);ctx.lineDashOffset=-t*20;ctx.lineWidth=2;ctx.strokeStyle='rgba(10,6,12,0.6)';ctx.beginPath();ctx.ellipse(cxs,cys+1,rx,ry,0,0,7);ctx.stroke();
     ctx.strokeStyle=c;ctx.beginPath();ctx.ellipse(cxs,cys,rx,ry,0,0,7);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=0.12;ctx.fillStyle=c;ctx.fill();ctx.restore();
     ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,0.5)';ctx.lineWidth=3;ctx.font='bold 15px system-ui';ctx.textAlign='center';
-    const msg=G.armed==='bolt'?WISHES[G.fac[0]].tip:'Tap where to raise the shield 🛡';ctx.strokeText(msg,w/2,h*0.42);ctx.fillText(msg,w/2,h*0.42)}
+    const msg=G.armed==='bolt'?WISHES[G.fac[ME()]].tip:'Tap where to raise the shield 🛡';ctx.strokeText(msg,w/2,h*0.42);ctx.fillText(msg,w/2,h*0.42)}
   drawHUD(t);
 }
 function drawPortal(f,t){const a=f.life/f.max,P=PAL[f.side],ver=G.fac[f.side]==='verdant',k=1-a;
@@ -2182,7 +2193,7 @@ function pvEl(n,el,o={}){const D=PVFX_DATA[n];if(!D||!el||LAB||PV_OFF.has(n))ret
 // the on-screen box of the first `str` inside el's text (to put an overlay on an emoji), or el itself
 function pvTextEl(el,str){try{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const i=n.data.indexOf(str);if(i>=0){const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+str.length);const b=r.getBoundingClientRect();if(b.width)return {getBoundingClientRect:()=>b}}}}catch(e){}return el}
 let pvGold=null,pvGoldT=0;
-function pvGoldTick(){if(!G||G.sim||G.spec){pvGold=null;return}const g=Math.floor(G.gold[0]);if(pvGold!=null&&g>pvGold&&performance.now()>pvGoldT){pvGoldT=performance.now()+350;pvEl('ui_coin-pickup',document.querySelector('#goldL .ki')||$('gold'),{size:29,fx:0.2,fy:0.05})}pvGold=g}
+function pvGoldTick(){if(!G||G.sim||G.spec){pvGold=null;return}const g=Math.floor(G.gold[ME()]);if(pvGold!=null&&g>pvGold&&performance.now()>pvGoldT){pvGoldT=performance.now()+350;pvEl('ui_coin-pickup',document.querySelector('#goldL .ki')||$('gold'),{size:29,fx:0.2,fy:0.05})}pvGold=g}
 const TWI={};for(const k in TOWER_DATA)lazyArt(TOWER_DATA[k].d,k,im=>{TWI[k]=im});
 const towerState=f=>f>0.66?0:f>0.33?1:f>0?2:3;             // f = HP fraction: intact, damaged, burning, destroyed
 const TOWER_SIZE={demon:0.85,frost:0.85,void:0.8};   // per-faction size: the newer towers are drawn a little smaller so they look less pixelated
@@ -3058,12 +3069,12 @@ function hudIcon(k,s){const t=G&&G.tier?tierOf(s,k):1,id=k+s+t+(s?'':activeTint(
 let HUD_BTNS=126;   // x where the left HP column starts: just right of the pause/sound/music buttons (measured on resize)
 function drawHUD(t){
   if(G&&G.hold){const {w,h,dpr}=V;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,0.6)';ctx.lineWidth=3;const m='Loading art'+'.'.repeat(1+Math.floor(t*3)%3);ctx.strokeText(m,w/2,h*0.42);ctx.fillText(m,w/2,h*0.42);ctx.restore()}
-    const {w,h,dpr}=V;ctx.setTransform(dpr,0,0,dpr,0,0);
+    const {w,h,dpr}=V;NOMIR=1;ctx.setTransform(dpr,0,0,dpr,0,0);const me=ME(),fo=1-me;
   const gr=ctx.createLinearGradient(0,0,0,58);gr.addColorStop(0,'rgba(30,18,8,0.8)');gr.addColorStop(1,'rgba(30,18,8,0)');ctx.fillStyle=gr;ctx.fillRect(0,0,w,62);
   // three columns that never overlap: player HP | wave + timer | enemy HP. The left column starts after the 3 buttons.
   const L0=HUD_BTNS,gap=8,cw=Math.min(110,Math.max(64,w*0.2)),side=Math.max(40,(w-L0-10-cw-gap*2)/2);
   const bw=Math.min(190,side),lx=L0,rx=w-10-bw,cx=w/2;
-  hpBar(lx,6,bw,0,false);hpBar(rx,6,bw,1,true);
+  hpBar(lx,6,bw,me,false);hpBar(rx,6,bw,fo,true);
   const wx=Math.max(lx+bw+gap+cw/2,Math.min(rx-gap-cw/2,cx));   // keep the centre column clear of both HP columns
   ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font=`800 ${cw<80?13:15}px system-ui`;otext('WAVE '+G.wave,wx,18);
   const pw=Math.min(100,cw),f=1-G.waveT/(G.wave===0?FIRST:WAVE),ph=14,py=23,pk=kit3('bar_progress',wx-pw/2,py,pw,ph);
@@ -3076,7 +3087,7 @@ function drawHUD(t){
   // scaled so the whole row fits the column width
   const strip=(x0,cw,side,counts,right)=>{const ks=keysOf(side).filter(k=>counts[k]);if(!ks.length)return;
     ctx.font='800 10px system-ui';let need=0;for(const k of ks)need+=ctx.measureText('×'+counts[k]).width+16;
-    const lab=!G.spec&&side===1?'LAST WAVE ':'',lw=lab?(ctx.font='700 8px system-ui',ctx.measureText(lab).width):0,sc=Math.min(1,(cw-8-lw)/need),isz=Math.max(9,14*sc),y=43,sh=17;
+    const lab=!G.spec&&side!==me?'LAST WAVE ':'',lw=lab?(ctx.font='700 8px system-ui',ctx.measureText(lab).width):0,sc=Math.min(1,(cw-8-lw)/need),isz=Math.max(9,14*sc),y=43,sh=17;
     ctx.fillStyle='rgba(20,10,4,0.72)';rrS(x0,y,cw,sh,5);ctx.fill();
     let x=right?x0+cw-4:x0+4;ctx.textAlign=right?'right':'left';ctx.font=`800 ${Math.max(7,Math.round(10*sc))}px system-ui`;
     const order=right?ks.slice().reverse():ks;
@@ -3084,8 +3095,9 @@ function drawHUD(t){
       if(right){ctx.fillStyle=side?'#ffd0a8':'#b8fff6';ctx.fillText(txt,x,y+12);x-=tw+1;ctx.drawImage(hudIcon(k,side),x-isz,y+(sh-isz)/2,isz,isz);x-=isz+3}
       else{ctx.drawImage(hudIcon(k,side),x,y+(sh-isz)/2,isz,isz);x+=isz+1;ctx.fillStyle=side?'#ffd0a8':'#b8fff6';ctx.fillText(txt,x,y+12);x+=tw+3}}
     if(lab){ctx.fillStyle='#e8cfa8';ctx.font='700 8px system-ui';ctx.textAlign=right?'right':'left';ctx.fillText(lab,right?x:x0+4,y+11.5)}};
-  strip(rx,bw,1,G.lastEnemy,true);
+  strip(rx,bw,fo,fo?G.lastEnemy:G.lastOwn,true);
   if(G.spec)strip(lx,bw,0,G.lastOwn,false);
+  NOMIR=0;ctx.setTransform(dpr,0,0,dpr,0,0);   // the minimap is mirrored with the battlefield
   const mw=Math.min(240,w*0.38),mx=w/2-mw/2,my=h-8,mh=5,k=mw/WORLD;
   ctx.fillStyle='rgba(30,18,8,0.7)';rrS(mx-3,my-2,mw+6,mh+4,3);ctx.fill();
   for(const sh of G.shields){ctx.fillStyle=PAL[sh.side].glow;ctx.globalAlpha=0.3;ctx.fillRect(mx+(sh.x-sh.r)*k,my,sh.r*2*k,mh);ctx.globalAlpha=1}
@@ -3101,10 +3113,10 @@ function hpBar(x,y,bw,side,right){
   if(hk){const il=x+103*hk,iw=bw-(103+102)*hk,it=y+46*hk,ih=69*hk,fw=iw*f;ctx.fillStyle=fc;ctx.fillRect(right?il+iw-fw:il,it,fw,ih);ctx.fillStyle='rgba(255,255,255,0.3)';ctx.fillRect(right?il+iw-fw:il,it,fw,Math.max(1,ih*0.3))}
   else{ctx.fillStyle='rgba(20,10,4,0.6)';rrS(x,y+6,bw,10,5);ctx.fill();ctx.fillStyle=fc;const fw=bw*f;rrS(right?x+bw-fw:x,y+6,fw,10,5);ctx.fill()}
   y+=10;ctx.fillStyle='#fff';ctx.font='700 11px system-ui';ctx.textAlign=right?'right':'left';
-  let lab=(G.spec?FAC[G.fac[side]].name.toUpperCase()+' ':side?'ENEMY ':'YOU ')+Math.ceil(G.anchor[side]);
-  if(ctx.measureText(lab).width>bw)lab=(G.spec?'':side?'ENEMY ':'YOU ')+Math.ceil(G.anchor[side]);   // narrow column: drop the faction name
+  let lab=(G.spec?FAC[G.fac[side]].name.toUpperCase()+' ':side!==ME()?'ENEMY ':'YOU ')+Math.ceil(G.anchor[side]);
+  if(ctx.measureText(lab).width>bw)lab=(G.spec?'':side!==ME()?'ENEMY ':'YOU ')+Math.ceil(G.anchor[side]);   // narrow column: drop the faction name
   const em=G.spec&&EMB[G.fac[side]],es=em&&em.complete?14:0,eo=es?es+3:0;   // AI vs AI: faction emblem beside the label
-  if(ctx.measureText(lab).width>bw-eo)lab=(G.spec?'':side?'ENEMY ':'YOU ')+Math.ceil(G.anchor[side]);
+  if(ctx.measureText(lab).width>bw-eo)lab=(G.spec?'':side!==ME()?'ENEMY ':'YOU ')+Math.ceil(G.anchor[side]);
   if(ctx.measureText(lab).width>bw-eo)ctx.font='700 9px system-ui';
   if(es){ctx.imageSmoothingEnabled=false;ctx.drawImage(em,right?x+bw-es:x,y+13,es,es);ctx.imageSmoothingEnabled=true}
   otext(lab,right?x+bw-eo:x+eo,y+23);
@@ -3118,13 +3130,15 @@ function rrS(x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));ctx.beginPath();if(w<=
 let drag=null;
 // where the finger / mouse is over the battlefield (screen px), for the wish aim circle
 const AIM={x:null};const WISH_R={valk:100,dwarf:100,para:100,abyss:110,kitsune:110,djinn:60,verdant:95,mutant:100,auto:110,goblin:95,knight:60,dragon:95,undead:60};
-cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();AIM.x=e.clientX-r.left});
-cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();AIM.x=e.clientX-r.left});
-cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();drag={x0:e.clientX,cx:cam.x,moved:false,lx:e.clientX-r.left,ly:e.clientY-r.top};
+// a pointer's x over the battlefield in unmirrored screen px: the mirrored view turns it around here, and only here
+const ptrX=(e,r)=>{const x=e.clientX-r.left;return mirOn()?r.width-x:x};
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();AIM.x=ptrX(e,r)});
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();AIM.x=ptrX(e,r)});
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();drag={x0:ptrX(e,r),cx:cam.x,moved:false,lx:ptrX(e,r),ly:e.clientY-r.top};
   if(G&&V.mini&&inMini(drag.lx,drag.ly)){drag.mini=true;miniJump(drag.lx)}});
 cv.addEventListener('pointermove',e=>{if(!drag||!G)return;const r=cv.getBoundingClientRect();
-  if(drag.mini){miniJump(e.clientX-r.left);return}
-  const dx=e.clientX-drag.x0;if(Math.abs(dx)>8)drag.moved=true;
+  if(drag.mini){miniJump(ptrX(e,r));return}
+  const dx=ptrX(e,r)-drag.x0;if(Math.abs(dx)>8)drag.moved=true;
   if(drag.moved){cam.x=drag.cx-dx/V.s;cam.idle=3;clampCam()}});
 cv.addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;if(!G||G.over||G.paused||d.moved||d.mini||!G.armed)return;
   const wx=Math.max(30,Math.min(WORLD-30,cam.x+d.lx/V.s));
@@ -3138,9 +3152,9 @@ function miniJump(x){cam.x=(x-V.mini.x)/V.mini.k-V.visW/2;cam.idle=3;clampCam()}
 let cards={};
 function buildCards(){
   const wrap=$('units');wrap.innerHTML='';cards={};
-  for(const k of keysOf(0)){const b=document.createElement('button');b.className='card';
+  for(const k of keysOf(ME())){const b=document.createElement('button');b.className='card';
     b.innerHTML=`<span class="tier"></span><canvas width="76" height="72"></canvas><span class="ct">${TYPES[k].cost}</span><span class="badge"></span>`;
-    iconTo(b.querySelector('canvas'),k,0,tierOf(0,k));if(TYPES[k].champ)b.classList.add('champ');
+    iconTo(b.querySelector('canvas'),k,ME(),tierOf(ME(),k));if(TYPES[k].champ)b.classList.add('champ');
     let timer=null,held=false;
     b.addEventListener('pointerdown',()=>{held=false;timer=setTimeout(()=>{held=true;openSheet(k)},420)});
     const cancel=()=>clearTimeout(timer);
@@ -3157,15 +3171,15 @@ function onBuy(k){if(!G||G.over||G.paused)return;const T=TYPES[k];
   if(T.champ&&act({t:'buy',k})){toast(`👑 ${T.name} joins next wave — respawns if it falls`);snd('shield');refreshUI();return}
   if(act({t:'buy',k})){toast(`+1 ${T.name}${T.spawn>1?` (×${T.spawn})`:''} every wave`);snd('buy')}else{toast(`Need ${T.cost} gold`,1);snd('nope')}refreshUI()}
 let sheetK=null;
-function openSheet(k){if(!G||G.over)return;for(const c in cards)cards[c].classList.toggle('sel',c===k);sheetK=k;iconTo($('shIc'),k,0,tierOf(0,k));$('sheet').classList.remove('hide');fillSheet();tutEvent('sheet')}
-function fillSheet(){const k=sheetK,T=TYPES[k],t=tierOf(0,k);
-  $('shN').textContent=T.name;$('shM').textContent=`${T.cost} gold · Tier ${t}/3 · ${G.roster[0][k]||0} in your wave`;$('shD').textContent=T.desc+(TRAIT[T.fac]?' '+TRAIT[T.fac]:'');
-  const b=$('shUp');if(T.champ){$('shM').textContent=`${T.cost} gold · one per army · respawns next wave if it falls · ascends at 8 &amp; 20 kills · ${G.roster[0][k]?'in your army':'not recruited'}`;b.textContent='No upgrades';b.disabled=true}else if(t>=3){b.textContent='Max tier';b.disabled=true}else{b.textContent=`⬆ Upgrade · ${upCost(0,k)}g`;b.disabled=G.gold[0]<upCost(0,k)}}
+function openSheet(k){if(!G||G.over)return;for(const c in cards)cards[c].classList.toggle('sel',c===k);sheetK=k;iconTo($('shIc'),k,ME(),tierOf(ME(),k));$('sheet').classList.remove('hide');fillSheet();tutEvent('sheet')}
+function fillSheet(){const k=sheetK,T=TYPES[k],t=tierOf(ME(),k);
+  $('shN').textContent=T.name;$('shM').textContent=`${T.cost} gold · Tier ${t}/3 · ${G.roster[ME()][k]||0} in your wave`;$('shD').textContent=T.desc+(TRAIT[T.fac]?' '+TRAIT[T.fac]:'');
+  const b=$('shUp');if(T.champ){$('shM').textContent=`${T.cost} gold · one per army · respawns next wave if it falls · ascends at 8 &amp; 20 kills · ${G.roster[ME()][k]?'in your army':'not recruited'}`;b.textContent='No upgrades';b.disabled=true}else if(t>=3){b.textContent='Max tier';b.disabled=true}else{b.textContent=`⬆ Upgrade · ${upCost(ME(),k)}g`;b.disabled=G.gold[ME()]<upCost(ME(),k)}}
 function closeSheet(){const was=sheetK;sheetK=null;for(const c in cards)cards[c].classList.remove('sel');$('sheet').classList.add('hide');if(was)tutEvent('sheetclose')}
 $('shX').onclick=closeSheet;
-$('shUp').onclick=()=>{if(act({t:'up',k:sheetK})){pvEl('ui_level-up',$('shIc'),{size:60,fy:0.9});toast(`${TYPES[sheetK].name} → Tier ${tierOf(0,sheetK)} (+30%)`);snd('upgrade');fillSheet();refreshUI();tutEvent('upgrade')}else snd('nope')};
+$('shUp').onclick=()=>{if(act({t:'up',k:sheetK})){pvEl('ui_level-up',$('shIc'),{size:60,fy:0.9});toast(`${TYPES[sheetK].name} → Tier ${tierOf(ME(),sheetK)} (+30%)`);snd('upgrade');fillSheet();refreshUI();tutEvent('upgrade')}else snd('nope')};
 $('bInc').onclick=()=>{if(!G||G.over)return;if(act({t:'inc'})){toast('+10 gold every wave');snd('buy');tutEvent('inc')}else snd('nope');refreshUI()};
-function arm(kind){if(!G||G.over)return;if(G.armed===kind)G.armed=null;else if(G.wishWaves>=WISH_WAVES){G.armed=kind;const W=WISHES[G.fac[0]];G.tips=G.tips||{};if(!G.tips[kind]&&(G.tips[kind]=1))toast(kind==='bolt'?`${W.icon} ${W.name}: ${W.desc}`:'🛡 Shield Dome: allies inside take 70% less damage for 6s')}refreshUI()}
+function arm(kind){if(!G||G.over)return;if(G.armed===kind)G.armed=null;else if(G.wishWaves>=WISH_WAVES){G.armed=kind;const W=WISHES[G.fac[ME()]];G.tips=G.tips||{};if(!G.tips[kind]&&(G.tips[kind]=1))toast(kind==='bolt'?`${W.icon} ${W.name}: ${W.desc}`:'🛡 Shield Dome: allies inside take 70% less damage for 6s')}refreshUI()}
 $('bBolt').onclick=()=>arm('bolt');$('bShield').onclick=()=>arm('shield');
 // ---- fullscreen + landscape lock (unsupported on iOS Safari: just carry on) ----
 async function goFull(){const el=document.documentElement;
@@ -3414,12 +3428,12 @@ function tutEvent(ev){if(!TUT||!G)return;const st=TSTEPS[TUT.i];if(!st)return;
 $('coachB').onclick=tutNext;$('coachS').onclick=tutEnd;
 function refreshUI(){
   if(!G)return;
-  $('gold').innerHTML=`${Math.floor(G.gold[0])} <small>+${G.income[0]}</small>`;
-  for(const k of keysOf(0)){const b=cards[k],n=G.roster[0][k]||0,t=tierOf(0,k);
-    b.classList.toggle('off',!(TYPES[k].champ&&n)&&G.gold[0]<TYPES[k].cost);b.querySelector('.badge').textContent=TYPES[k].champ?(n?'✓':''):n?n:'';b.querySelector('.tier').textContent=t>1?'★'.repeat(t-1):'';b.classList.toggle('t2',t===2);b.classList.toggle('t3',t>=3)}
-  const bi=$('bInc');if(G.incLvl[0]>=5){bi.innerHTML=KI('icon_income')+'MAX';bi.disabled=true}else{bi.innerHTML=KI('icon_income')+`+${incCost(0)}g`;bi.disabled=G.gold[0]<incCost(0)}
+  $('gold').innerHTML=`${Math.floor(G.gold[ME()])} <small>+${G.income[ME()]}</small>`;
+  for(const k of keysOf(ME())){const b=cards[k],n=G.roster[ME()][k]||0,t=tierOf(ME(),k);
+    b.classList.toggle('off',!(TYPES[k].champ&&n)&&G.gold[ME()]<TYPES[k].cost);b.querySelector('.badge').textContent=TYPES[k].champ?(n?'✓':''):n?n:'';b.querySelector('.tier').textContent=t>1?'★'.repeat(t-1):'';b.classList.toggle('t2',t===2);b.classList.toggle('t3',t>=3)}
+  const bi=$('bInc');if(G.incLvl[ME()]>=5){bi.innerHTML=KI('icon_income')+'MAX';bi.disabled=true}else{bi.innerHTML=KI('icon_income')+`+${incCost(ME())}g`;bi.disabled=G.gold[ME()]<incCost(ME())}
   const ready=G.wishWaves>=WISH_WAVES,left=WISH_WAVES-G.wishWaves;
-  for(const [id,kind,label] of [['bBolt','bolt',WISHES[G.fac[0]].short],['bShield','shield','Shield']]){const b=$(id);b.classList.remove('ready','armed');
+  for(const [id,kind,label] of [['bBolt','bolt',WISHES[G.fac[ME()]].short],['bShield','shield','Shield']]){const b=$(id);b.classList.remove('ready','armed');
     if(G.armed===kind){b.classList.add('armed');b.querySelector('span').textContent='Cancel';b.disabled=false}
     else if(ready){b.classList.add('ready');b.querySelector('span').textContent=label;b.disabled=false}
     else{b.querySelector('span').textContent=left===1?'1 wave':`${left} waves`;b.disabled=true}
@@ -3441,7 +3455,7 @@ function loop(now){
   const el=(now-last)/1000,dt=Math.min(0.05,el);last=now;
   if(G&&G.hold&&G.sim)G.hold=0;
   if(G&&!G.over&&!G.paused&&!G.hold){
-    if(G.lock){if(!G.tut){G.acc=Math.min((G.acc||0)+Math.max(0,el),STEP*8);while(G.acc>=STEP&&!G.over){if(G.mp&&!mpReady())break;G.acc-=STEP;if(G.mp)mpStep();lockTick()}}}
+    if(G.lock){if(!G.tut){const rt=G.mp?MPQ.rate:1;G.acc=Math.min((G.acc||0)+Math.max(0,el)*rt,STEP*8*rt);while(G.acc>=STEP&&!G.over){if(G.mp&&!mpReady())break;G.acc-=STEP;if(G.mp)mpStep();lockTick()}}}
     else if(G.hs>0)G.hs-=dt;   // hit-stop
     else if(!G.tut){let d=dt,sp=G.speed||1;
       if(G.finale){d*=SLOWMO;sp=1;G.finale.t-=dt}   // final base kill: slow motion for SLOWMO_T real seconds
@@ -3476,22 +3490,26 @@ function act(c){if(G&&G.mp)return mpQueue(c);c.side=0;return applyInput(c)}
 // and factions, and both start an AI-free lockstep match. Each player then sends one frame per tick, stamped for
 // MP_DELAY ticks ahead, holding the actions tapped since the last frame (usually none) and the stateHash of their battle
 // at the current tick. A tick runs only once both frames for it are in, so both devices apply the same actions on the
-// same tick; a stateHash that differs from the other player's is logged as a desync. Not yet: the second player's
-// controls (side 1 watches for now), reconnecting, AI takeover. See docs/multiplayer-design.md.
-const MPQ=(()=>{const q=new URLSearchParams(location.search),m=q.get('mp');if(!m)return null;
-  return {match:m.slice(0,32),relay:q.get('relay')||(location.protocol==='https:'?'wss://':'ws://')+(location.hostname||'localhost')+':8790'}})();
-const MP_DELAY=4,MP_V=1;   // 4 ticks = 133 ms between a tap and its effect: covers the relay round trip on a decent connection
+// same tick. Both sides play with the same controls; side 1 sees the battle mirrored (mirOn), so its base is on the left.
+// If the other player stops sending (screen locked, app in the background, bad network) the battle freezes for both
+// and ends after MP_STALL seconds; if the two battles ever differ (a desync) the match ends for both.
+// Not yet: reconnecting, AI takeover, prediction. See docs/multiplayer-design.md.
+const MPQ=(()=>{const q=new URLSearchParams(location.search),m=q.get('mp');if(!m)return null;const mi=q.get('mirror');
+  return {match:m.slice(0,32),relay:q.get('relay')||(location.protocol==='https:'?'wss://':'ws://')+(location.hostname||'localhost')+':8790',
+    mirror:mi==='0'?0:mi==='1'?1:null,   // test override; by default only side 1 is mirrored
+    rate:Math.max(1,Math.min(16,+q.get('mprate')||1))}})();   // test only: run the lockstep clock faster (both pages must match)
+const MP_DELAY=4,MP_V=1,MP_STALL=20;   // 4 ticks = 133 ms between a tap and its effect: covers the relay round trip on a decent connection
 let MP=null;
 function mpSend(o){if(MP&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify(o))}
 function mpJoin(){if(MP&&MP.ws)try{MP.ws.close()}catch(e){}
   let pl='';try{pl=sessionStorage.getItem('skyjinn-mp-player')||''}catch(e){}
   if(!pl){pl=Math.random().toString(36).slice(2,10);try{sessionStorage.setItem('skyjinn-mp-player',pl)}catch(e){}}
-  MP={match:MPQ.match,player:pl,side:-1,seq:0,sent:-1,frames:[{},{}],mine:{},theirs:{},checked:0,desync:0,first:-1,cmdSeq:0,pend:[],ws:null};
+  MP={match:MPQ.match,player:pl,side:-1,mirror:0,seq:0,sent:-1,frames:[{},{}],mine:{},theirs:{},log:{},checked:0,desync:0,first:-1,cmdSeq:0,pend:[],at:null,late:0,stall0:0,stallN:0,ended:null,ws:null};
   let ws;try{ws=new WebSocket(MPQ.relay)}catch(e){toast('Could not reach the match server',1);return}MP.ws=ws;const me=MP;
   toast('Connecting…');
   ws.onopen=()=>{if(MP===me)mpSend({type:'join',v:MP_V,match:me.match,player:me.player,fac:pickFac})};
   ws.onmessage=e=>{if(MP!==me)return;let m;try{m=JSON.parse(e.data)}catch(x){return}mpMsg(m)};
-  ws.onclose=()=>{if(MP!==me)return;if(G&&G.mp===me&&!G.over)toast('Lost the match server',1)}}
+  ws.onclose=()=>{if(MP!==me)return;if(G&&G.mp===me&&!G.over)mpAbort('lost','Lost the match server')}}
 function mpMsg(m){
   if(m.type==='joined'){MP.side=m.side;toast(m.side===0?`Match ${MP.match}: waiting for an opponent…`:`Match ${MP.match}: joining…`)}
   else if(m.type==='full'||m.type==='error'){toast(m.type==='full'?'That match already has two players':'Match server: '+m.msg,1)}
@@ -3499,30 +3517,54 @@ function mpMsg(m){
   else if(m.type==='frame'&&G&&G.mp===MP){const s=1-MP.side;   // the other player's frame (the relay never echoes our own)
     MP.frames[s][m.tick]=m.cmds||[];
     if(m.hash){const t=m.hash.tick;if(t in MP.mine)mpCheck(t,MP.mine[t],m.hash.h);else MP.theirs[t]=m.hash.h}}
-  else if(m.type==='left'&&G&&G.mp===MP&&!G.over)toast('Your opponent left the match',1)}
+  else if(m.type==='bye'&&G&&G.mp===MP){if(m.why==='over')MP.peerOver=1;   // they saw the end; their frames up to it are already here
+    else if(!G.over)mpAbort(m.why==='desync'?'desync':'stall',m.why==='desync'?'Match out of sync':'The match timed out')}
+  else if(m.type==='left'&&G&&G.mp===MP&&!G.over&&!MP.peerOver)mpAbort('left','Your opponent left the match')}
 function mpStart(m){const pf=pickFac,pg=optGold,pm=optMap;
   pickFac=m.fac[0];pickEnemy=m.fac[1];optGold=200;optMap=m.map||'dunes';SIMOPT={seed:m.seed>>>0,ai:false,forge:[0,0]};   // same seed and factions, no AI, no Forge bonuses
-  try{newGame('normal',MP.side===1)}finally{SIMOPT=null;pickEnemy=null;pickFac=pf;optGold=pg;optMap=pm}
-  G.lock=1;G.tick=0;G.acc=0;G.mp=MP;MP.sent=-1;MP.frames=[{},{}];MP.mine={};MP.theirs={};MP.pend=[];
-  toast(MP.side===0?'Opponent found — battle!':'Watching side 0 (your controls come in the next build)')}
+  try{newGame('normal')}finally{SIMOPT=null;pickEnemy=null;pickFac=pf;optGold=pg;optMap=pm}
+  G.lock=1;G.tick=0;G.acc=0;G.mp=MP;MP.mirror=MPQ.mirror!=null?MPQ.mirror:MP.side===1?1:0;
+  MP.sent=-1;MP.frames=[{},{}];MP.mine={};MP.theirs={};MP.log={};MP.pend=[];MP.stall0=0;MP.ended=null;MP.peerOver=0;
+  buildCards();setWishIcon(G.fac[MP.side]);refreshUI();   // the cards and wish of this device's own side
+  toast(`Battle! You are the ${FAC[G.fac[MP.side]].name}`)}
 // a tap in an online match: checked against our gold now for the card's feedback, applied for real when its tick comes
-function mpQueue(c){if(MP.side!==0&&MP.side!==1)return false;const s=MP.side,o={t:c.t};let ok=true;
+function mpQueue(c){if(MP.side!==0&&MP.side!==1||G.over)return false;const s=MP.side,o={t:c.t};let ok=true;
   if(c.k!=null)o.k=c.k;if(c.x!=null)o.x=Math.round(c.x);
   if(c.t==='buy'){const T=TYPES[c.k];ok=!(T.champ&&(G.roster[s][c.k]||0)>=1)&&G.gold[s]>=T.cost}
   else if(c.t==='up')ok=!TYPES[c.k].champ&&tierOf(s,c.k)<3&&G.gold[s]>=upCost(s,c.k);
   else if(c.t==='inc')ok=G.incLvl[s]<5&&G.gold[s]>=incCost(s);
-  if(ok){o.seq=++MP.cmdSeq;MP.pend.push(o)}return ok}
+  if(ok){o.seq=++MP.cmdSeq;if(MP.at!=null)o.at=MP.at;MP.pend.push(o)}return ok}
 // before tick t: send our frame for t+MP_DELAY (once), then report whether the other player's frame for t is here
 function mpReady(){const t=G.tick|0;
-  if(MP.sent<t+MP_DELAY){const h=stateHash();MP.mine[t]=h;if(t in MP.theirs){mpCheck(t,h,MP.theirs[t]);delete MP.theirs[t]}
-    const cmds=MP.pend.splice(0);MP.sent=t+MP_DELAY;MP.frames[MP.side][MP.sent]=cmds;
-    mpSend({type:'frame',match:MP.match,player:MP.player,side:MP.side,tick:MP.sent,seq:++MP.seq,cmds,hash:{tick:t,h}})}
-  return t<MP_DELAY||(t in MP.frames[1-MP.side])}
+  if(MP.sent<t+MP_DELAY){const h=stateHash(),T=t+MP_DELAY;MP.mine[t]=h;if(t%30===0)MP.log[t]=h;if(t in MP.theirs){mpCheck(t,h,MP.theirs[t]);delete MP.theirs[t]}
+    const cmds=[],keep=[];for(const o of MP.pend){if(o.at!=null&&o.at>T){keep.push(o);continue}if(o.at!=null&&o.at<T){MP.late++;console.warn('[mp] late command',o.at,'sent for',T)}
+      const c={t:o.t,seq:o.seq};if(o.k!=null)c.k=o.k;if(o.x!=null)c.x=o.x;cmds.push(c)}
+    MP.pend=keep;MP.sent=T;MP.frames[MP.side][T]=cmds;
+    mpSend({type:'frame',match:MP.match,player:MP.player,side:MP.side,tick:T,seq:++MP.seq,cmds,hash:{tick:t,h}})}
+  if(G.over)return false;
+  const ok=t<MP_DELAY||(t in MP.frames[1-MP.side]);
+  if(ok){MP.stall0=0;return true}
+  const now=performance.now();if(!MP.stall0)MP.stall0=now;const w=(now-MP.stall0)/1000;   // waiting on the other player
+  if(w>=MP_STALL)mpAbort('stall','Your opponent stopped responding');
+  else if(w>=1&&now>=(MP.stallN||0)){MP.stallN=now+1500;toast(`Waiting for your opponent… ${Math.ceil(MP_STALL-w)}s`)}
+  return false}
 // tick t's actions, side 0's first then side 1's, each in the order it was tapped
 function mpStep(){const t=G.tick|0;
   for(const s of [0,1]){const c=MP.frames[s][t];delete MP.frames[s][t];if(c)for(const o of c)applyInput({t:o.t,k:o.k,x:o.x,side:s})}}
-function mpCheck(t,a,b){delete MP.mine[t];MP.checked++;if(a===b)return;MP.desync++;if(MP.first<0){MP.first=t;toast(`⚠ Desync at tick ${t}`,1)}
-  console.warn('[mp] desync at tick',t,'mine',a,'theirs',b)}
+function mpCheck(t,a,b){delete MP.mine[t];MP.checked++;if(a===b)return;MP.desync++;if(MP.first<0)MP.first=t;
+  console.warn('[mp] desync at tick',t,'mine',a,'theirs',b);if(G&&G.mp===MP&&!G.over)mpAbort('desync','Match out of sync')}
+// a match that cannot go on (desync, the other player gone or frozen): stop both battles, no winner, no rewards
+function mpAbort(why,msg){if(!G||G.over)return;G.over=true;G.res={win:-2,why};G.armed=null;closeSheet();
+  if(why==='desync'||why==='stall')mpSend({type:'bye',match:MP.match,player:MP.player,why});
+  mpEnd(why);snd('lose');
+  $('endT').textContent=msg;$('endT').className='';$('endT').style.color='#ffd77a';
+  $('endS').textContent=why==='desync'?`The two battles stopped matching at tick ${MP.first}. No result.`:'No result.';
+  $('endStats').innerHTML='';for(const i of ['mvp','endGems','endStars','endNext','rematch'])$(i).classList.add('hide');
+  $('end').classList.remove('hide')}
+// the match is over on this device: a normal end tells the other player and keeps the line open (they may still be a
+// few ticks behind, and closing would look like leaving); an abort closes it
+function mpEnd(why){if(!MP||MP.ended)return;MP.ended=why;if(why==='over'){mpSend({type:'bye',match:MP.match,player:MP.player,why});return}
+  const ws=MP.ws;setTimeout(()=>{try{ws&&ws.close()}catch(e){}},300)}
 // headless match for tests and balance runs. opt: seed (same seed + same inputs = same match), inputs (see applyInput),
 // ai:false (no AI shopping or wishes), forge:[{hp,dmg,gold},{...}] per side, live:true (run the on-screen code path with the
 // lockstep timing instead of the lean sim path), draw:true (also draw every tick, to prove drawing never touches the battle), trace:N (hash every N ticks)
@@ -3532,7 +3574,13 @@ window.__sky={sim(f,diff,spec,ef,map,opt){opt=opt||{};if(map)optMap=map;pickFac=
   while(!G.over&&n<max){while(i<ins.length&&ins[i].tick<=n)applyInput(ins[i++]);if(opt.live)lockTick();else update(STEP);n++;if(ev&&n%ev===0)tr.push(stateHash());if(opt.draw)draw(n*STEP*1000)}
   if(!G.over)endGame();
   const r={fac:G.fac.slice(),win:G.res.win,why:G.res.why,a:G.anchor.slice(),w:G.wave,t:Math.round(G.time),k:G.kills.slice(),ch:[0,1].map(i=>keysOf(i).filter(k=>TYPES[k].champ).map(k=>G.roster[i][k]||0)[0]),
-    seed:G.seed,ticks:n,hash:stateHash(),trace:tr,ms:Math.round(performance.now()-t0)};G=null;return r},stateHash:()=>G&&stateHash(),game:()=>G,mp:()=>MP&&{side:MP.side,tick:G&&G.tick,checked:MP.checked,desync:MP.desync,first:MP.first}};
+    seed:G.seed,ticks:n,hash:stateHash(),trace:tr,ms:Math.round(performance.now()-t0)};G=null;return r},stateHash:()=>G&&stateHash(),game:()=>G,
+  // online-match test hooks (tools/mptest.js): status, a tap routed like the UI's, the tick the next taps run on, and
+  // where a battlefield x is on this device's screen (mirrored or not)
+  mp:()=>MP&&{side:MP.side,mirror:MP.mirror,tick:G&&G.tick,checked:MP.checked,desync:MP.desync,first:MP.first,late:MP.late,ended:MP.ended,log:MP.log,pend:MP.pend.length},
+  act:c=>act(c),mpAt:t=>{if(MP)MP.at=t==null?null:t|0},
+  toScreen:wx=>{const r=cv.getBoundingClientRect(),x=(wx-cam.x)*V.s;return {x:r.left+(mirOn()?r.width-x:x),y:r.top+((GY[0]+GY[1])/2)*V.s+V.oy,camX:cam.x}},
+  pinCam:x=>{cam.x=x;cam.idle=1e9;clampCam();return cam.x}};
 })();
 </script>
 </body>
