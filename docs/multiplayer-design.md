@@ -26,6 +26,14 @@ So both browsers run the full simulation. They exchange only the players' comman
 4. **Check:** every N ticks each client sends its `stateHash`. A mismatch (a desync) ends the match with a message and is logged for debugging.
 5. **End:** the normal win check (`result()`, `endGame`) runs on both clients from the same state, so both see the same result.
 
+## When a match can't go on
+
+There is no AI to take over a player's side and no rejoin in this milestone. A match that can't continue ends for both players, with no result and no rewards.
+
+- **A device stops sending ticks** (screen locked, app in the background, network gone): the other player can't advance past the missing tick, so the battle freezes for both. After 1 s the waiting player sees "Waiting for your opponent… Ns". If ticks resume within 20 s, the match carries on from where it froze. After 20 s the match ends for both: the waiting player sees "Your opponent stopped responding", and the frozen player sees "The match timed out" when they come back.
+- **A player leaves** (closes the page, or the relay loses their connection): the other player's match ends at once with "Your opponent left the match".
+- **Desync** (the two `stateHash` values differ for the same tick): the match ends at once for both with "Match out of sync", and both clients log the tick and both hashes. It doesn't carry on, because two players in different battles would each see a different winner.
+
 ## Relay
 
 A small WebSocket relay. It creates rooms, pairs two clients by code, forwards messages, and closes idle rooms. It does not run the game, so it is small and cheap to host.
