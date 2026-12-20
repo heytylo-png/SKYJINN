@@ -10,9 +10,13 @@
 //   narrow    phone-sized screens: every control inside the screen, big enough and not overlapping; taps at the
 //             battlefield's edges stay on the battlefield and map the right way round
 //   full      both players play a whole match (lockstep clock x8); both see the same end, from their own side
-//   desync    a battle changed on one page ends the match on both
-//   stall     a page that stops ticking ends the match on both after the stall limit (about 21 s)
-//   left      a page that closes ends the match on the other
+//   desync    a battle changed on one page: logged on both pages and at the relay, with both devices; the match goes on
+//   desyncEnd the same with ?desync=end: the match ends on both
+//   stall     a page that stops ticking but stays connected: the relay ends the match on both after its grace time (20 s)
+//   drop5     a page's socket drops and its battle freezes for 5 s: the relay holds the seat, the page rejoins, both go on
+//   drop25    the same for 25 s: the relay ends the match at 20 s; the page that comes back is told it timed out
+//   left      the pause button (leave, confirmed): the other page's match ends at once
+//   close     a page that closes: what the other page sees (a clean close sends 'leave' on pagehide)
 //   solo      tools/detcheck.js gives the same solo hashes as the tag Solo_baseline_v0
 // Pass a test name to run only that one (e.g. node tools/mptest.js mirror).
 const {spawn,execFileSync}=require('child_process'),http=require('http'),fs=require('fs'),path=require('path'),os=require('os');
@@ -22,20 +26,22 @@ const TYPES={'.html':'text/html','.js':'text/javascript','.webp':'image/webp','.
 const web=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/,'/index.html'));
   if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);r.end();return}
   r.writeHead(200,{'content-type':TYPES[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(HP,'127.0.0.1');
-const relay=spawn(process.execPath,[path.join(__dirname,'mp-relay.js'),String(RP)],{env:{...process.env,MP_QUIET:'1',MP_SEED:String(SEED)},stdio:'inherit'});
+const RLOG=path.join(os.tmpdir(),`mp-relay-test-${process.pid}.log`);try{fs.unlinkSync(RLOG)}catch(e){}
+const relay=spawn(process.execPath,[path.join(__dirname,'mp-relay.js'),String(RP)],{env:{...process.env,MP_QUIET:'1',MP_SEED:String(SEED),MP_LOG:RLOG},stdio:'inherit'});
+const rlog=match=>{try{return fs.readFileSync(RLOG,'utf8').split('\n').filter(l=>l.includes(`match ${match}:`)).map(l=>l.replace(/^\S+ match \S+ /,''))}catch(e){return []}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let B,N=0;
 
 // ---- a host page and a guest page in one match ----
 async function pair(o={}){const match=`t${Date.now().toString(36)}${N++}`;const P=[];
   for(const [i,fac] of [[0,o.hf||'djinn'],[1,o.gf||'knight']]){
-    const q=new URLSearchParams({mp:match,relay:`ws://127.0.0.1:${RP}`});const mi=(o.mirror||[])[i];if(mi!=null)q.set('mirror',String(mi));if(o.rate)q.set('mprate',String(o.rate));
+    const q=new URLSearchParams({mp:match,relay:`ws://127.0.0.1:${RP}`});if(o.desync)q.set('desync',o.desync);const mi=(o.mirror||[])[i];if(mi!=null)q.set('mirror',String(mi));if(o.rate)q.set('mprate',String(o.rate));
     const ctx=await B.newContext(o.device?{...devices[o.device]}:{viewport:o.vp||{width:1280,height:720}});const p=await ctx.newPage();const errs=[];
     p.on('pageerror',e=>errs.push(String(e)));p.on('console',m=>{if(m.type()==='warning'&&/\[mp\]/.test(m.text()))errs.push(m.text())});
     await p.goto(`http://127.0.0.1:${HP}/?${q}`);await p.waitForFunction(()=>window.__sky);await p.click(`#start .fac button[data-f="${fac}"]`);P.push({p,ctx,errs})}
   await P[0].p.click('#bPlay');await sleep(250);await P[1].p.click('#bPlay');
   for(const x of P)await x.p.waitForFunction(()=>{const g=window.__sky.game();return g&&g.mp&&g.tick>3},null,{timeout:30000});
-  return {H:P[0],U:P[1],all:P,close:async()=>{for(const x of P)await x.ctx.close()}}}
+  return {match,H:P[0],U:P[1],all:P,close:async()=>{for(const x of P)await x.ctx.close()}}}
 const st=p=>p.evaluate(()=>{const g=window.__sky.game(),m=window.__sky.mp();return {...m,fac:g.fac,roster:g.roster,tier:g.tier,inc:g.incLvl,gold:g.gold,over:g.over,res:g.res,shields:g.shields.map(s=>({side:s.side,x:s.x})),wave:g.wave,hash:window.__sky.stateHash(),endT:document.getElementById('endT').textContent,endShown:!document.getElementById('end').classList.contains('hide')}});
 const tick=p=>p.evaluate(()=>window.__sky.game().tick);
 const waitTick=async(p,t,ms=30000)=>p.waitForFunction(t=>window.__sky.game().tick>=t||window.__sky.game().over,t,{timeout:ms});
@@ -152,20 +158,41 @@ await test('full',async()=>{const Pr=await pair({rate:8,hf:'verdant',gf:'undead'
 
 await test('desync',async()=>{const Pr=await pair();try{const {H,U}=Pr;
   await U.p.evaluate(()=>{window.__sky.game().gold[1]+=1});
+  await Promise.all([H,U].map(x=>x.p.waitForFunction(()=>window.__sky.mp().desync>0,null,{timeout:8000}).catch(()=>{})));
+  const t1=await tick(H.p);await sleep(1500);const [h,u]=await Promise.all([st(H.p),st(U.p)]);
+  const rl=rlog(Pr.match).filter(l=>/DESYNC/.test(l));
+  return {ok:h.desync>0&&u.desync>0&&!h.over&&!u.over&&h.tick>t1&&rl.length>=1&&/side 0: .+\| side 1: /.test(rl[0]),first:[h.first,u.first],goesOn:h.tick>t1,relayLog:rl[0]&&rl[0].slice(0,160)}}finally{await Pr.close()}});
+
+await test('desyncEnd',async()=>{const Pr=await pair({desync:'end'});try{const {H,U}=Pr;
+  await U.p.evaluate(()=>{window.__sky.game().gold[1]+=1});
   await Promise.all([H,U].map(x=>x.p.waitForFunction(()=>window.__sky.game().over,null,{timeout:8000}).catch(()=>{})));
   const [h,u]=await Promise.all([st(H.p),st(U.p)]);
   return {ok:h.ended==='desync'&&u.ended==='desync'&&h.endShown&&u.endShown,ended:[h.ended,u.ended],endT:[h.endT,u.endT],first:[h.first,u.first]}}finally{await Pr.close()}});
 
 await test('stall',async()=>{const Pr=await pair();try{const {H,U}=Pr;
-  await H.p.evaluate(()=>{window.__sky.game().paused=true});   // the host stops ticking (like a locked screen) but stays connected
-  const t0=Date.now();await U.p.waitForFunction(()=>window.__sky.game().over,null,{timeout:30000});const waited=Math.round((Date.now()-t0)/1000);
+  await H.p.evaluate(()=>{window.__sky.game().paused=true});   // the host stops ticking (like a frozen page) but stays connected
+  const t0=Date.now();await U.p.waitForFunction(()=>window.__sky.game().over,null,{timeout:40000});const waited=Math.round((Date.now()-t0)/1000);
   await H.p.waitForFunction(()=>window.__sky.game().over,null,{timeout:5000}).catch(()=>{});
   const [h,u]=await Promise.all([st(H.p),st(U.p)]);
-  return {ok:u.ended==='stall'&&h.ended==='stall'&&waited>=19&&waited<=26,waited,ended:[h.ended,u.ended],endT:[h.endT,u.endT]}}finally{await Pr.close()}});
+  return {ok:u.ended==='stall'&&h.ended==='stall'&&waited>=19&&waited<=23,waited,endT:[h.endT,u.endT],relay:rlog(Pr.match).filter(l=>/ended/.test(l))}}finally{await Pr.close()}});
+
+for(const [name,ms] of [['drop5',5000],['drop25',25000]])await test(name,async()=>{const Pr=await pair();try{const {H,U}=Pr;
+  const t0=await tick(H.p);await U.p.evaluate(ms=>window.__sky.mpDrop(ms),ms);
+  await sleep(1500);const away=await H.p.evaluate(()=>document.getElementById('toast').textContent);
+  await sleep(ms-1500+4000);
+  const [h,u]=await Promise.all([st(H.p),st(U.p)]);const rl=rlog(Pr.match).filter(l=>/dropped|rejoin|ended|gone/.test(l));
+  if(ms<20000)return {ok:!h.over&&!u.over&&h.tick>t0+60&&u.tick>t0+60&&h.desync===0&&u.desync===0&&u.open&&rl.some(l=>/rejoined/.test(l)),hostSaw:away,ticks:[h.tick-t0,u.tick-t0],checked:[h.checked,u.checked],relay:rl};
+  return {ok:h.ended==='stall'&&u.ended==='stall'&&/stopped responding/.test(h.endT)&&/while you were away/.test(u.endT),hostSaw:away,endT:[h.endT,u.endT],relay:rl}}finally{await Pr.close()}});
 
 await test('left',async()=>{const Pr=await pair();try{const {H,U}=Pr;
-  await H.ctx.close();await U.p.waitForFunction(()=>window.__sky.game().over,null,{timeout:8000}).catch(()=>{});const u=await st(U.p);
-  return {ok:u.ended==='left'&&u.endShown,ended:u.ended,endT:u.endT}}finally{await Pr.U.ctx.close()}});
+  H.p.once('dialog',d=>d.accept());await H.p.click('#bPause');
+  const t0=Date.now();await U.p.waitForFunction(()=>window.__sky.game().over,null,{timeout:8000}).catch(()=>{});const [h,u]=await Promise.all([st(H.p),st(U.p)]);
+  return {ok:h.ended==='quit'&&u.ended==='left'&&u.endShown&&Date.now()-t0<3000,ended:[h.ended,u.ended],endT:[h.endT,u.endT]}}finally{await Pr.close()}});
+
+await test('close',async()=>{const Pr=await pair();try{const {H,U}=Pr;
+  await H.p.close({runBeforeUnload:true});const t0=Date.now();
+  await U.p.waitForFunction(()=>window.__sky.game().over,null,{timeout:30000}).catch(()=>{});const u=await st(U.p);
+  return {ok:u.over,ended:u.ended,after:Math.round((Date.now()-t0)/1000),endT:u.endT,relay:rlog(Pr.match).filter(l=>/left|dropped|ended/.test(l))}}finally{await Pr.close().catch(()=>{})}});
 
 await test('solo',async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sky-base-'));fs.mkdirSync(path.join(dir,'tools'));
   let base;try{base=execFileSync('git',['show','Solo_baseline_v0:index.html'],{cwd:ROOT,maxBuffer:1<<26})}catch(e){return {ok:false,error:'tag Solo_baseline_v0 not found (git fetch --tags)'}}

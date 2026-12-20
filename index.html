@@ -3215,7 +3215,7 @@ document.addEventListener('fullscreenchange',()=>{$('bFull').classList.toggle('o
 const PORT=window.matchMedia('(orientation:portrait)');
 function onOrient(){if(!G||G.over)return;if(PORT.matches){if(!G.paused){G.paused=true;G.rotP=true}}else if(G.rotP){G.rotP=false;if($('pause').classList.contains('hide'))G.paused=false}}
 try{PORT.addEventListener('change',onOrient)}catch(e){PORT.addListener(onOrient)}
-$('bPause').onclick=()=>{if(!G||G.over)return;if(G.mp){toast('No pausing in an online match');return}G.paused=true;$('pause').classList.remove('hide')};
+$('bPause').onclick=()=>{if(!G||G.over)return;if(G.mp){if(confirm('Leave this match? It ends for both players.'))mpLeave();return}G.paused=true;$('pause').classList.remove('hide')};
 $('bMusic').onclick=()=>{MUS.on=!MUS.on;$('bMusic').classList.toggle('off',!MUS.on);try{localStorage.setItem('skyjinn-music',MUS.on?'on':'off')}catch(e){}
   if(MUS.on){MUS.cur=null;musTrack(musScene())}else{clearInterval(MUS.fade);if(MUS.el)MUS.el.pause();stingStop();MUS.cur=null}};
 $('bMusic').classList.toggle('off',!MUS.on);
@@ -3491,40 +3491,67 @@ function act(c){if(G&&G.mp)return mpQueue(c);c.side=0;return applyInput(c)}
 // MP_DELAY ticks ahead, holding the actions tapped since the last frame (usually none) and the stateHash of their battle
 // at the current tick. A tick runs only once both frames for it are in, so both devices apply the same actions on the
 // same tick. Both sides play with the same controls; side 1 sees the battle mirrored (mirOn), so its base is on the left.
-// If the other player stops sending (screen locked, app in the background, bad network) the battle freezes for both
-// and ends after MP_STALL seconds; if the two battles ever differ (a desync) the match ends for both.
-// Not yet: reconnecting, AI takeover, prediction. See docs/multiplayer-design.md.
+// Connection trouble: if the other player stops sending, the battle freezes for both. A dropped socket reconnects by
+// itself ('rejoin'): the relay holds the seat, sends the frames this device missed, and this device resends the frames
+// the relay didn't get. Only the relay ends a frozen match (MP_GRACE s with no frames: 'end'), because a phone in the
+// background can't be trusted to keep time. Quitting or closing the page sends 'leave', which ends it at once.
+// Desync: logged here and at the relay, with the tick, both hashes and both devices; the match carries on (?desync=end
+// ends it instead). Not yet: AI takeover, prediction. See docs/multiplayer-design.md.
 const MPQ=(()=>{const q=new URLSearchParams(location.search),m=q.get('mp');if(!m)return null;const mi=q.get('mirror');
   return {match:m.slice(0,32),relay:q.get('relay')||(location.protocol==='https:'?'wss://':'ws://')+(location.hostname||'localhost')+':8790',
     mirror:mi==='0'?0:mi==='1'?1:null,   // test override; by default only side 1 is mirrored
+    desync:q.get('desync')==='end'?'end':'log',
     rate:Math.max(1,Math.min(16,+q.get('mprate')||1))}})();   // test only: run the lockstep clock faster (both pages must match)
-const MP_DELAY=4,MP_V=1,MP_STALL=20;   // 4 ticks = 133 ms between a tap and its effect: covers the relay round trip on a decent connection
+const MP_DELAY=4,MP_V=2,MP_KEEP=3600;   // 4 ticks = 133 ms between a tap and its effect; frames kept for resending (2 min)
 let MP=null;
-function mpSend(o){if(MP&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify(o))}
+function mpSend(o){if(MP&&MP.ws&&MP.ws.readyState===1){MP.ws.send(JSON.stringify(o));return true}return false}
+const mpLive=()=>!!(MP&&G&&G.mp===MP&&!G.over);
 function mpJoin(){if(MP&&MP.ws)try{MP.ws.close()}catch(e){}
   let pl='';try{pl=sessionStorage.getItem('skyjinn-mp-player')||''}catch(e){}
   if(!pl){pl=Math.random().toString(36).slice(2,10);try{sessionStorage.setItem('skyjinn-mp-player',pl)}catch(e){}}
-  MP={match:MPQ.match,player:pl,side:-1,mirror:0,seq:0,sent:-1,frames:[{},{}],mine:{},theirs:{},log:{},checked:0,desync:0,first:-1,cmdSeq:0,pend:[],at:null,late:0,stall0:0,stallN:0,ended:null,ws:null};
-  let ws;try{ws=new WebSocket(MPQ.relay)}catch(e){toast('Could not reach the match server',1);return}MP.ws=ws;const me=MP;
-  toast('Connecting…');
-  ws.onopen=()=>{if(MP===me)mpSend({type:'join',v:MP_V,match:me.match,player:me.player,fac:pickFac})};
-  ws.onmessage=e=>{if(MP!==me)return;let m;try{m=JSON.parse(e.data)}catch(x){return}mpMsg(m)};
-  ws.onclose=()=>{if(MP!==me)return;if(G&&G.mp===me&&!G.over)mpAbort('lost','Lost the match server')}}
+  MP={match:MPQ.match,player:pl,side:-1,mirror:0,started:false,seq:0,sent:-1,frames:[{},{}],out:[],have:-1,mine:{},theirs:{},log:{},checked:0,desync:0,first:-1,dlog:[],
+    cmdSeq:0,pend:[],at:null,late:0,stall0:0,stallN:0,ended:null,peerOver:0,away:0,drops:0,noRetry:0,ws:null};
+  toast('Connecting…');mpConnect()}
+// open (or reopen) the socket: a first connection joins, a later one rejoins the same seat
+function mpConnect(){const me=MP;if(!me||me.ended)return;let ws;try{ws=new WebSocket(MPQ.relay)}catch(e){toast('Could not reach the match server',1);return}
+  me.ws=ws;clearTimeout(me.retryT);
+  ws.onopen=()=>{if(MP!==me||me.ws!==ws)return;
+    if(me.started)mpSend({type:'rejoin',v:MP_V,match:me.match,player:me.player,have:me.have});
+    else mpSend({type:'join',v:MP_V,match:me.match,player:me.player,fac:pickFac,ua:navigator.userAgent})};
+  ws.onmessage=e=>{if(MP!==me||me.ws!==ws)return;let m;try{m=JSON.parse(e.data)}catch(x){return}mpMsg(m)};
+  ws.onclose=()=>{if(MP!==me||me.ws!==ws)return;me.ws=null;
+    if(!me.started){toast('Lost the match server',1);return}
+    if(me.ended)return;me.drops++;mpRetry()}}
+function mpRetry(){const me=MP;if(!me||me.ended||me.ws)return;clearTimeout(me.retryT);
+  const wait=Math.max(1000,me.noRetry-performance.now());me.retryT=setTimeout(()=>{if(MP===me&&!me.ws&&!me.ended)mpConnect()},wait);
+  if(mpLive()&&performance.now()>=(me.stallN||0)){me.stallN=performance.now()+1500;toast('Connection lost — reconnecting…',1)}}
+// lifecycle events go to the relay's log (device tests: what a locked phone actually does), and a returning page reconnects now
+function mpEvent(e){if(!MP||!MP.started||MP.ended)return;const o={type:'event',match:MP.match,player:MP.player,e,tick:G&&G.tick|0,at:new Date().toISOString().slice(11,23)};
+  if(!mpSend(o))(MP.evq||(MP.evq=[])).push(o)}
+document.addEventListener('visibilitychange',()=>{mpEvent(document.hidden?'hidden':'visible');if(!document.hidden&&MP&&MP.started&&!MP.ended&&!MP.ws&&performance.now()>=MP.noRetry)mpConnect()});
+addEventListener('pagehide',e=>{if(mpLive()&&!e.persisted)mpSend({type:'leave',match:MP.match,player:MP.player,why:'pagehide'});else mpEvent('pagehide')});
+addEventListener('pageshow',e=>{if(e.persisted)mpEvent('pageshow')});
+document.addEventListener('freeze',()=>mpEvent('freeze'));document.addEventListener('resume',()=>mpEvent('resume'));
+addEventListener('online',()=>mpEvent('online'));addEventListener('offline',()=>mpEvent('offline'));
 function mpMsg(m){
-  if(m.type==='joined'){MP.side=m.side;toast(m.side===0?`Match ${MP.match}: waiting for an opponent…`:`Match ${MP.match}: joining…`)}
+  if(m.type==='joined'){MP.side=m.side;toast((m.side===0?`Match ${MP.match}: waiting for an opponent…`:`Match ${MP.match}: joining…`)+` (protocol v${MP_V})`)}
   else if(m.type==='full'||m.type==='error'){toast(m.type==='full'?'That match already has two players':'Match server: '+m.msg,1)}
   else if(m.type==='start')mpStart(m);
-  else if(m.type==='frame'&&G&&G.mp===MP){const s=1-MP.side;   // the other player's frame (the relay never echoes our own)
-    MP.frames[s][m.tick]=m.cmds||[];
-    if(m.hash){const t=m.hash.tick;if(t in MP.mine)mpCheck(t,MP.mine[t],m.hash.h);else MP.theirs[t]=m.hash.h}}
-  else if(m.type==='bye'&&G&&G.mp===MP){if(m.why==='over')MP.peerOver=1;   // they saw the end; their frames up to it are already here
-    else if(!G.over)mpAbort(m.why==='desync'?'desync':'stall',m.why==='desync'?'Match out of sync':'The match timed out')}
-  else if(m.type==='left'&&G&&G.mp===MP&&!G.over&&!MP.peerOver)mpAbort('left','Your opponent left the match')}
+  else if(m.type==='frame'&&G&&G.mp===MP){const s=1-MP.side,t=m.tick|0;   // the other player's frame (the relay never echoes our own)
+    if(t>MP.have)MP.have=t;
+    if(t>=(G.tick|0))MP.frames[s][t]=m.cmds||[];   // an older tick already ran (a resend after a rejoin)
+    if(m.hash){const ht=m.hash.tick|0;if(ht in MP.mine)mpCheck(ht,MP.mine[ht],m.hash.h);else if(ht>=(G.tick|0))MP.theirs[ht]=m.hash.h}}
+  else if(m.type==='resumed'){const mine=m.mine|0;for(const f of MP.out)if(f.tick>mine)mpSend(f);   // resend what the relay never got
+    for(const o of MP.evq||[])mpSend(o);MP.evq=[];if(mpLive())toast('Reconnected')}
+  else if(m.type==='peer'&&mpLive()){MP.away=m.state==='away'?performance.now():0;toast(m.state==='away'?'Your opponent lost connection — waiting…':'Your opponent is back',m.state==='away')}
+  else if(m.type==='end'&&G&&G.mp===MP){if(!G.over)mpAbort(m.why,m.why==='stall'?(m.side===MP.side?'The match timed out while you were away':'Your opponent stopped responding'):'The match ended while you were away')}
+  else if(m.type==='bye'&&G&&G.mp===MP){if(m.why==='over')MP.peerOver=1}   // they saw the end; their frames up to it are already here
+  else if(m.type==='left'&&mpLive())mpAbort('left','Your opponent left the match')}
 function mpStart(m){const pf=pickFac,pg=optGold,pm=optMap;
   pickFac=m.fac[0];pickEnemy=m.fac[1];optGold=200;optMap=m.map||'dunes';SIMOPT={seed:m.seed>>>0,ai:false,forge:[0,0]};   // same seed and factions, no AI, no Forge bonuses
   try{newGame('normal')}finally{SIMOPT=null;pickEnemy=null;pickFac=pf;optGold=pg;optMap=pm}
-  G.lock=1;G.tick=0;G.acc=0;G.mp=MP;MP.mirror=MPQ.mirror!=null?MPQ.mirror:MP.side===1?1:0;
-  MP.sent=-1;MP.frames=[{},{}];MP.mine={};MP.theirs={};MP.log={};MP.pend=[];MP.stall0=0;MP.ended=null;MP.peerOver=0;
+  G.lock=1;G.tick=0;G.acc=0;G.mp=MP;MP.started=true;MP.ua=m.ua||[];MP.mirror=MPQ.mirror!=null?MPQ.mirror:MP.side===1?1:0;
+  MP.sent=-1;MP.frames=[{},{}];MP.out=[];MP.have=-1;MP.mine={};MP.theirs={};MP.log={};MP.pend=[];MP.stall0=0;MP.ended=null;MP.peerOver=0;
   buildCards();setWishIcon(G.fac[MP.side]);refreshUI();   // the cards and wish of this device's own side
   toast(`Battle! You are the ${FAC[G.fac[MP.side]].name}`)}
 // a tap in an online match: checked against our gold now for the card's feedback, applied for real when its tick comes
@@ -3540,30 +3567,40 @@ function mpReady(){const t=G.tick|0;
     const cmds=[],keep=[];for(const o of MP.pend){if(o.at!=null&&o.at>T){keep.push(o);continue}if(o.at!=null&&o.at<T){MP.late++;console.warn('[mp] late command',o.at,'sent for',T)}
       const c={t:o.t,seq:o.seq};if(o.k!=null)c.k=o.k;if(o.x!=null)c.x=o.x;cmds.push(c)}
     MP.pend=keep;MP.sent=T;MP.frames[MP.side][T]=cmds;
-    mpSend({type:'frame',match:MP.match,player:MP.player,side:MP.side,tick:T,seq:++MP.seq,cmds,hash:{tick:t,h}})}
+    const f={type:'frame',match:MP.match,player:MP.player,side:MP.side,tick:T,seq:++MP.seq,cmds,hash:{tick:t,h}};
+    MP.out.push(f);if(MP.out.length>MP_KEEP)MP.out.splice(0,MP.out.length-MP_KEEP);mpSend(f)}   // kept: a frame sent into a dead socket is resent on rejoin
   if(G.over)return false;
   const ok=t<MP_DELAY||(t in MP.frames[1-MP.side]);
   if(ok){MP.stall0=0;return true}
-  const now=performance.now();if(!MP.stall0)MP.stall0=now;const w=(now-MP.stall0)/1000;   // waiting on the other player
-  if(w>=MP_STALL)mpAbort('stall','Your opponent stopped responding');
-  else if(w>=1&&now>=(MP.stallN||0)){MP.stallN=now+1500;toast(`Waiting for your opponent… ${Math.ceil(MP_STALL-w)}s`)}
+  // waiting on the other player: say so; ending the match is the relay's call ('end'), not this device's clock
+  const now=performance.now();if(!MP.stall0)MP.stall0=now;const w=(now-MP.stall0)/1000;
+  if(w>=1&&now>=(MP.stallN||0)&&MP.ws){MP.stallN=now+1500;toast(MP.away?`Your opponent lost connection — waiting… ${Math.floor(w)}s`:`Waiting for your opponent… ${Math.floor(w)}s`)}
   return false}
 // tick t's actions, side 0's first then side 1's, each in the order it was tapped
 function mpStep(){const t=G.tick|0;
   for(const s of [0,1]){const c=MP.frames[s][t];delete MP.frames[s][t];if(c)for(const o of c)applyInput({t:o.t,k:o.k,x:o.x,side:s})}}
-function mpCheck(t,a,b){delete MP.mine[t];MP.checked++;if(a===b)return;MP.desync++;if(MP.first<0)MP.first=t;
-  console.warn('[mp] desync at tick',t,'mine',a,'theirs',b);if(G&&G.mp===MP&&!G.over)mpAbort('desync','Match out of sync')}
-// a match that cannot go on (desync, the other player gone or frozen): stop both battles, no winner, no rewards
+// the two battles' hashes for tick t. A mismatch is logged with both devices; it ends the match only with ?desync=end
+function mpCheck(t,a,b){delete MP.mine[t];MP.checked++;if(a===b)return;MP.desync++;
+  if(MP.dlog.length<20)MP.dlog.push({tick:t,mine:a,theirs:b});
+  if(MP.first<0){MP.first=t;const ua=MP.ua||[];
+    console.warn('[mp] desync at tick',t,'mine',a,'theirs',b,'| side 0:',ua[0],'| side 1:',ua[1]);
+    mpSend({type:'desync',match:MP.match,player:MP.player,tick:t,mine:a,theirs:b});
+    if(MPQ.desync==='end'){if(G&&G.mp===MP&&!G.over)mpAbort('desync','Match out of sync')}
+    else toast(`⚠ Out of sync at tick ${t} (logged)`,1)}}
+// a match that cannot go on (the other player left or froze, or a desync with ?desync=end): stop the battle here,
+// no winner, no rewards
 function mpAbort(why,msg){if(!G||G.over)return;G.over=true;G.res={win:-2,why};G.armed=null;closeSheet();
-  if(why==='desync'||why==='stall')mpSend({type:'bye',match:MP.match,player:MP.player,why});
+  if(why==='desync')mpSend({type:'bye',match:MP.match,player:MP.player,why});
   mpEnd(why);snd('lose');
   $('endT').textContent=msg;$('endT').className='';$('endT').style.color='#ffd77a';
   $('endS').textContent=why==='desync'?`The two battles stopped matching at tick ${MP.first}. No result.`:'No result.';
   $('endStats').innerHTML='';for(const i of ['mvp','endGems','endStars','endNext','rematch'])$(i).classList.add('hide');
   $('end').classList.remove('hide')}
+// leave on purpose (the pause button in an online match): the other player's match ends at once
+function mpLeave(){if(!mpLive())return;mpSend({type:'leave',match:MP.match,player:MP.player,why:'quit'});mpAbort('quit','You left the match')}
 // the match is over on this device: a normal end tells the other player and keeps the line open (they may still be a
-// few ticks behind, and closing would look like leaving); an abort closes it
-function mpEnd(why){if(!MP||MP.ended)return;MP.ended=why;if(why==='over'){mpSend({type:'bye',match:MP.match,player:MP.player,why});return}
+// few ticks behind, and closing would look like a drop); any other end closes it
+function mpEnd(why){if(!MP||MP.ended)return;MP.ended=why;clearTimeout(MP.retryT);if(why==='over'){mpSend({type:'bye',match:MP.match,player:MP.player,why});return}
   const ws=MP.ws;setTimeout(()=>{try{ws&&ws.close()}catch(e){}},300)}
 // headless match for tests and balance runs. opt: seed (same seed + same inputs = same match), inputs (see applyInput),
 // ai:false (no AI shopping or wishes), forge:[{hp,dmg,gold},{...}] per side, live:true (run the on-screen code path with the
@@ -3577,8 +3614,10 @@ window.__sky={sim(f,diff,spec,ef,map,opt){opt=opt||{};if(map)optMap=map;pickFac=
     seed:G.seed,ticks:n,hash:stateHash(),trace:tr,ms:Math.round(performance.now()-t0)};G=null;return r},stateHash:()=>G&&stateHash(),game:()=>G,
   // online-match test hooks (tools/mptest.js): status, a tap routed like the UI's, the tick the next taps run on, and
   // where a battlefield x is on this device's screen (mirrored or not)
-  mp:()=>MP&&{side:MP.side,mirror:MP.mirror,tick:G&&G.tick,checked:MP.checked,desync:MP.desync,first:MP.first,late:MP.late,ended:MP.ended,log:MP.log,pend:MP.pend.length},
+  mp:()=>MP&&{side:MP.side,mirror:MP.mirror,tick:G&&G.tick,checked:MP.checked,desync:MP.desync,first:MP.first,dlog:MP.dlog,late:MP.late,ended:MP.ended,log:MP.log,pend:MP.pend.length,drops:MP.drops,open:!!(MP.ws&&MP.ws.readyState===1)},
   act:c=>act(c),mpAt:t=>{if(MP)MP.at=t==null?null:t|0},
+  // a dropped socket plus a frozen battle for ms, like a locked phone whose browser closed the connection
+  mpDrop:ms=>{if(!MP||!MP.ws)return false;MP.noRetry=performance.now()+ms;const ws=MP.ws;MP.ws=null;MP.drops++;ws.close();G.paused=true;setTimeout(()=>{if(G)G.paused=false;mpRetry()},ms);return true},
   toScreen:wx=>{const r=cv.getBoundingClientRect(),x=(wx-cam.x)*V.s;return {x:r.left+(mirOn()?r.width-x:x),y:r.top+((GY[0]+GY[1])/2)*V.s+V.oy,camX:cam.x}},
   pinCam:x=>{cam.x=x;cam.idle=1e9;clampCam();return cam.x}};
 })();
