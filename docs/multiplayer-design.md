@@ -23,7 +23,7 @@ So both browsers run the full simulation. They exchange only the players' comman
 1. **Create:** the host asks the relay for a room and gets an invite code.
 2. **Join:** the guest enters the code. The relay pairs them and sends both the same match settings: seed, map, both factions, and which side each player is.
 3. **Play:** each player's taps become commands stamped for a tick a little in the future (the input delay, about 3–4 ticks, or 100–130 ms). A command is sent to the relay, which forwards it to the other player; both apply it on that tick. A tick runs only once both players' commands for it are in. Each client sends an empty "nothing this tick" message so the other side can advance.
-4. **Check:** every N ticks each client sends its `stateHash`. A mismatch (a desync) ends the match with a message and is logged for debugging.
+4. **Check:** every tick each client sends its `stateHash`. A mismatch (a desync) is logged for debugging; see "When a match can't go on" for what happens next.
 5. **End:** the normal win check (`result()`, `endGame`) runs on both clients from the same state, so both see the same result.
 
 ## When a match can't go on
@@ -34,6 +34,9 @@ There is no AI to take over a player's side in this milestone. A match that can'
 - **Socket drop** (a locked phone, the app in the background, a network blip): the relay holds the seat and tells the other player "Your opponent lost connection — waiting…". The battle freezes for both, because nobody can advance past the missing tick. The dropped phone reconnects with its match and player ID when it can, for example when its page becomes visible again. The relay sends it the frames it missed, and it resends the frames that never reached the relay. The match then carries on.
 - **Grace timer:** the relay, not a browser, decides when a frozen match is over. If no frames arrive from either side for 20 s (`MP_GRACE`), whether a socket dropped or a page just stopped ticking, the relay sends both players `end`. The waiting player sees "Your opponent stopped responding", and the other sees "The match timed out while you were away" when they come back. Browsers can suspend a background tab's timers and sockets, so no client counts down.
 - **Desync** (the two `stateHash` values differ for the same tick): for the prototype, the first mismatch is logged with the tick, both hashes and both devices' user agents. It's logged in the browser console and on the relay's console, and the match carries on. `?desync=end` ends the match for both instead. The plan is to make ending the default once real-device logs show whether float differences between phones happen at all.
+- **A desynced match that reaches an end** isn't reported as a normal result. Each phone shows "Result unconfirmed" with "The two battles stopped matching at tick N; this device saw a victory/defeat/draw" instead of Victory or Defeat. If only one phone's battle reaches the end, the other runs out of frames and shows "Result unconfirmed" too, instead of waiting. Online matches give no rewards either way.
+
+**The relay's match record.** Every match that started ends with one `FINAL {…}` line in the relay log: `status` (`over`, `desynced`, `stall` or `left`), the winner each phone reported (`win`, by side; `null` if it never saw an end), the tick each phone ended on, both sides' last frame ticks, the first desync report (tick, reporting side, both hashes), both player IDs, both user agents and the duration. `desynced` means any hash mismatch, phones that disagree on the winner, or a phone that never saw the end.
 
 ## Relay
 
@@ -69,7 +72,7 @@ Proves that two clients run the same commands on the same tick and stay in the s
   `{type:'frame', match, player, side, tick, seq, cmds:[{t:'buy', k:'cog', seq:3}], hash:{tick, h}}`.
   `cmds` is usually empty. `seq` counts frames per player, and each command has its own `seq` too. `hash` is the client's `stateHash()` at the current tick.
 - **Tick barrier:** `lockTick` runs tick `t` only once both players' frames for `t` are in. It applies side 0's commands, then side 1's, each in tap order (`mpReady` / `mpStep` in `index.html`).
-- **Desync check:** every tick each client compares its own hash with the other player's hash for the same tick. A mismatch is logged (`console.warn('[mp] desync …')`) and, since step 2, ends the match (see "When a match can't go on").
+- **Desync check:** every tick each client compares its own hash with the other player's hash for the same tick. A mismatch is logged (`console.warn('[mp] desync …')`); for what happens next see "When a match can't go on".
 - **Match setup:** the relay assigns sides by join order and sends both clients one `start` message: `{seed, fac:[f0,f1], map:'dunes'}`. Both start an AI-free lockstep match with 200 gold, no Forge bonuses and no pause.
 - **Left for step 2:** side 1's own controls. In step 1 the second player could only watch.
 
@@ -92,37 +95,47 @@ Proves that two clients run the same commands on the same tick and stay in the s
 | `side` | Income, an upgrade and a shield from each player hit the right side. Each shield shows on screen where its player tapped: 300 px from that player's own left edge, mirrored for the guest. |
 | `mirror` | One tap plan runs three ways: guest mirrored, nobody mirrored, everybody mirrored. All three give identical `stateHash` logs. |
 | `narrow` | On 568×320, 640×360, iPhone SE and Pixel 5 screens, every control is inside the screen, at least 28 px, and doesn't overlap another. Taps at the battlefield's edges stay on it and map the right way round. |
-| `full` | Both players play a whole match on an 8× lockstep clock. Both end on the same tick and state, one sees Victory and the other Defeat. |
-| `desync` | A battle changed on one page: logged on both pages and at the relay with both user agents, and the match goes on. `desyncEnd`: with `?desync=end` it ends on both. |
-| `stall` | A page stops ticking but stays connected. The relay ends the match on both after 20 s. |
+| `full` | Both players play a whole match on an 8× lockstep clock. Both end on the same tick and state, one sees Victory and the other Defeat. The relay's `FINAL` record says `over`, with the same winner from both phones. |
+| `desync` | A battle changed on one page: logged on both pages and at the relay with both user agents, and the match goes on. When it then ends, both pages show "Result unconfirmed" and the `FINAL` record says `desynced`, with the first mismatch's tick and hashes, both player IDs and both user agents. `desyncEnd`: with `?desync=end` it ends on both. `oneEnd`: only one page's battle reaches the end; the other shows "Result unconfirmed" instead of waiting, and the record says `desynced`. |
+| `stall` | A page stops ticking but stays connected. The relay ends the match on both after 20 s. The other page kept its socket open and kept rendering, but stopped sending at the barrier: its last frame is at most a few ticks past the frozen page's, so it didn't keep the match alive. |
 | `drop5` | A page's socket drops and its battle freezes for 5 s. The relay holds the seat, the page rejoins and catches up, and both carry on with no desync. |
 | `drop25` | The same for 25 s. The relay ends the match at 20 s; the page that comes back is told it timed out while away. |
 | `left` / `close` | The leave button, and a page closing, both end the other page's match at once (`leave`). |
 | `solo` | `tools/detcheck.js` gives the same solo hashes as tag `Solo_baseline_v0`. |
 
-`?mprate=N` (lockstep clock ×N) and `?mirror=0|1` (force the view) are test switches that only apply to an online match. The relay's `MP_SEED` environment variable gives every match the same seed, `MP_GRACE` sets the grace time, and `MP_LOG` writes its log to a file.
+`?mprate=N` (lockstep clock ×N), `?mirror=0|1` (force the view) and `?mpdesync=T` (this device alone adds 1 gold to its own side at tick T, to cause a desync on a phone) are test switches that only apply to an online match. The relay's `MP_SEED` environment variable gives every match the same seed, `MP_GRACE` sets the grace time, and `MP_LOG` writes its log to a file.
+
+**What the grace timer counts.** Only a frame for a new tick resets it. A page sends exactly one frame per tick it simulates, and only once it has the other player's frame for the tick it is about to run, so a page waiting at the barrier sends nothing. There are no heartbeat packets. Resent frames after a rejoin, joins, lifecycle events and desync reports don't reset it. Frames with no commands still count, because a quiet stretch of battle (nobody buying) is real progress.
 
 The tests can't stand in for a locked phone. Chrome's page-lifecycle freeze doesn't freeze a visible headless page, so `drop5` and `stall` each test one half of a lock: the socket drop and the frozen battle. What a real phone does is what the device test below records.
 
 ### Testing on real phones over local Wi-Fi
 
 **Setup**
-1. On a computer on the same Wi-Fi as the phones, from the repository folder (branch `multiplayer-controls`), run `MP_LOG=relay-log.txt node tools/mp-relay.js`. In another terminal run `python3 -m http.server 8000`.
+1. On a computer on the same Wi-Fi as the phones, from the repository folder (branch `multiplayer-controls`, at the commit named in PR #96), run `MP_LOG=relay-log.txt node tools/mp-relay.js`. In another terminal run `python3 -m http.server 8000`.
 2. Find the computer's LAN address: `ipconfig getifaddr en0` (Mac), `hostname -I` (Linux) or `ipconfig` (Windows). It looks like `192.168.1.23`. Allow ports 8000 and 8790 through the computer's firewall.
 3. **Fresh build on both phones.** Over plain `http://` on a LAN address the service worker can't install, so the page always loads the computer's current files. To be sure, clear the site data for that address first. On iPhone: Settings → Apps → Safari → Advanced → Website Data. On Android Chrome: ⋮ → Settings → Site settings → All sites → the address → Clear. When a phone joins, its toast must say "protocol v2"; the relay turns away anything older.
 4. On both phones, open `http://192.168.1.23:8000/?mp=wifi1`, turn to landscape, pick a faction and press PLAY. Use a new match id for each run (`wifi2`, …).
 
 The relay's console and `relay-log.txt` record each phone's user agent, every socket drop and rejoin, page lifecycle events (hidden, visible, pagehide, freeze, resume, online, offline) with the tick and the phone's clock, any desync with both hashes, and how each match ended.
 
-**Matrix.** Record the device, OS and browser for each phone, and attach `relay-log.txt`.
+**Matrix.** Record the device, OS and browser for each phone, and attach `relay-log.txt`. A is the phone that joined first (side 0), B the second (side 1). Use a new match id for each row.
 
 | # | Check | Expect | Record |
 |---|---|---|---|
-| 1 | Both join and pick factions | Both see "Battle! You are the …". The second phone sees its own base on the left, and the HUD says YOU on the left on both. | Factions, any wrong-way-round view |
-| 2 | Play a full match | Both phones end on the same result from their own side (Victory / Defeat). No "Out of sync" toast. | Result on each phone, any desync line in the log |
-| 3a | Lock one phone for 5 s, then unlock | The other phone shows "Waiting…" or "lost connection — waiting…", then both carry on. | Does the log show `socket dropped` and `rejoined`? When? Which lifecycle events? What each screen showed |
-| 3b | Lock one phone for 25 s, then unlock | At about 20 s the relay ends the match. The waiting phone shows "Your opponent stopped responding", and the locked one shows "The match timed out while you were away" when unlocked. | The same, plus the `ended by the relay` line |
-| 4 | Swap roles (the other phone locks) and repeat 3a | As 3a | As 3a |
+| 1 | Both join and pick factions | Both see "Battle! You are the …". B sees its own base on the left, and the HUD says YOU on the left on both. | Factions, any wrong-way-round view |
+| 2 | Play a full match | Both phones end on the same result from their own side (Victory / Defeat). No "Out of sync" toast. `FINAL` says `over`. | Result on each phone, the `FINAL` line |
+| 3 | Lock A for 5 s, then unlock | B shows "Waiting…" or "lost connection — waiting…", then both carry on. | Does the log show `socket dropped` and `rejoined`, and when? Which lifecycle events? What each screen showed |
+| 4 | Lock B for 5 s, then unlock | As 3, the other way round | As 3 |
+| 5 | Lock A for 25 s, then unlock | At about 20 s the relay ends the match. B shows "Your opponent stopped responding"; A shows "The match timed out while you were away" when unlocked. `FINAL` says `stall`. | As 3, plus the `ended by the relay` and `FINAL` lines |
+| 6 | Lock B for 25 s, then unlock | As 5, the other way round | As 5 |
+| 7 | Leave from inside the game (pause button, confirm) | The other phone shows "Your opponent left the match" at once. `FINAL` says `left`. | What each screen showed |
+| 8 | Close the browser tab or swipe the app away, without leaving | See "Close or suspend" below: either it ends at once (`left`, `pagehide`) or the seat is held and it ends at 20 s (`stall`). | Which of the two happened, and the lines around it |
+| 9 | Deliberate desync: open the match link on A with `&mpdesync=300` added (B's link stays plain) | At about tick 300 (10 s in) both phones show "Out of sync at tick N (logged)" and the match goes on. When it's played out, its end reads "Result unconfirmed" on both. `FINAL` says `desynced`. | The `DESYNC` and `FINAL` lines, what each end screen said |
+
+**Close or suspend.** The relay log tells them apart:
+- **Closed** (the page was unloaded): `side N left the match (pagehide)`, then `socket closed`. The page sends `leave` from `pagehide` when the browser says the page won't be kept (`persisted` false). If the browser kills the page without firing `pagehide` (iOS can do this when an app is swiped away), the log shows only `socket dropped … holding its seat`, no `rejoined`, then `ended by the relay (stall)` about 20 s later.
+- **Suspended** (locked or backgrounded, page kept): `side N hidden at tick T`, maybe `pagehide`/`freeze` events, `socket dropped … holding its seat` (at once, later or never), then `visible`, `rejoined after X s away` and `resume`/`pageshow` when it comes back.
 
 If the stall doesn't work on iOS (for example, Safari kills the page instead of only the socket, or never fires `visibilitychange`), keep the log before changing anything, because that changes the relay design.
 

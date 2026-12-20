@@ -13,9 +13,13 @@
 //   relay -> rejoiner {type:'resumed', side, mine}  (mine: the last tick the relay has from it), then the frames it missed
 //   relay -> other   {type:'peer', state:'away'|'back'}   (the other player's socket dropped / came back)
 //   client -> relay  {type:'leave'}   (the player quit or closed the page: the other gets {type:'left'} at once)
-//   client -> relay -> other client   {type:'bye', why:'over'}   (the match ended normally on the sender's device)
+//   client -> relay -> other client   {type:'bye', why:'over'|'desync', win, tick, desync, first}   (the match ended on the
+//                     sender's device: win is the side it saw win, -1 a draw, null if it never saw an end; desync/first:
+//                     how many hash mismatches it found and the first one's tick)
 //   relay -> both    {type:'end', why:'stall'|'gone', side}   (no frame from either side for MP_GRACE s; side = the one that stopped)
 //   client -> relay  {type:'desync', tick, mine, theirs} | {type:'event', e, tick}   (logged here, for device tests)
+// Every match that started ends with one log line 'FINAL {...}': status over|desynced|stall|left, what each device
+// reported, both sides' last ticks, the first desync report, player ids, browsers and the duration (see final()).
 // Env: MP_GRACE (seconds, default 20), MP_LOG (append log lines to a file), MP_SEED (tests: fixed seed), MP_QUIET.
 const http=require('http'),crypto=require('crypto'),fs=require('fs');
 const PORT=+process.argv[2]||8790,V=2,MAX=64*1024,QUIET=!!process.env.MP_QUIET,SEED=process.env.MP_SEED;   // MP_SEED: tests only, every match gets this seed
@@ -67,8 +71,20 @@ function seatOf(r,c){return r.seat[c.side]}
 function startRoom(r){r.started=true;r.t0=Date.now();r.prog=Date.now();
   const st={type:'start',match:r.id,seed:SEED!=null?(+SEED>>>0):crypto.randomBytes(4).readUInt32LE(0),fac:[r.seat[0].fac,r.seat[1].fac],map:'dunes',ua:[r.seat[0].ua,r.seat[1].ua]};
   for(const s of r.seat)send(s.c,st);log(`match ${r.id}: start, seed ${st.seed}, ${st.fac.join(' vs ')} | side 0: ${r.seat[0].ua} | side 1: ${r.seat[1].ua}`)}
-function endRoom(r,why,side){if(r.ended)return;r.ended={why,side};log(`match ${r.id}: ended by the relay (${why}${side!=null?', side '+side:''}) after ${Math.round((Date.now()-r.t0)/1000)} s`);
-  for(const s of r.seat)if(s&&s.c)send(s.c,{type:'end',why,side});setTimeout(()=>rooms.delete(r.id),60000)}
+function endRoom(r,why,side){if(r.ended)return;r.ended={why,side};
+  log(`match ${r.id}: ended by the relay (${why}${side!=null?', side '+side:''}) after ${Math.round((Date.now()-r.t0)/1000)} s; last frames: side 0 tick ${r.last[0]}, side 1 tick ${r.last[1]}`);
+  for(const s of r.seat)if(s&&s.c)send(s.c,{type:'end',why,side});final(r);closeLater(r)}
+// one record per match, written once, when the outcome is known (or when the room is dropped, whichever is first).
+// status: over (both devices saw the same end, no mismatch), desynced (any hash mismatch, devices that disagree on the
+// winner, or a device that never saw the end), stall (the grace timer ended it), left (a player quit or closed the page)
+function final(r){if(r.final||!r.started)return;r.final=true;const e=r.ended||{why:'dropped'},b=r.bye;
+  const split=e.why==='over'&&(b.some(x=>x&&x.win==null)||!!(b[0]&&b[1])&&b[0].win!==b[1].win);   // a missing report alone (closed too soon) is not a split
+  const bad=!!r.dsync||b.some(x=>x&&x.desync>0);
+  const status=e.why==='over'?(bad||split?'desynced':'over'):e.why==='desync'?'desynced':e.why;
+  const rec={status,ended:e.why,side:e.side!=null?e.side:null,win:b.map(x=>x?x.win:'none'),endTick:b.map(x=>x?x.tick:null),last:r.last,
+    desync:r.dsync||null,players:r.seat.map(s=>s&&s.player),ua:r.seat.map(s=>s&&s.ua),secs:Math.round((Date.now()-r.t0)/1000)};
+  log(`match ${r.id}: FINAL ${JSON.stringify(rec)}`)}
+function closeLater(r){if(r.closing)return;r.closing=setTimeout(()=>{final(r);rooms.delete(r.id)},60000)}
 function onMsg(c,m){
   if(m.type==='join'||m.type==='rejoin'){
     if(c.room)return;
@@ -85,22 +101,30 @@ function onMsg(c,m){
       send(c,{type:'resumed',side,mine:r.last[side]});for(const f of miss)send(c,f);
       const o=r.seat[1-side];if(o&&o.c)send(o.c,{type:'peer',state:'back'});
       log(`match ${id}: side ${side} rejoined after ${away} s away; relay has its frames to tick ${r.last[side]}, sent it ${miss.length} missed frames`);return}
-    if(!r){r={id,seat:[null,null],started:false,ended:null,buf:[[],[]],last:[-1,-1],t0:0,prog:0};rooms.set(id,r)}
+    if(!r){r={id,seat:[null,null],started:false,ended:null,buf:[[],[]],last:[-1,-1],t0:0,prog:0,bye:[null,null],dsync:null};rooms.set(id,r)}
     const side=r.started?-1:r.seat[0]?(r.seat[1]?-1:1):0;if(side<0){send(c,{type:'full'});return}
     c.room=r;c.side=side;c.player=pl;r.seat[side]={c,player:pl,fac:String(m.fac||'djinn').slice(0,16),ua:String(m.ua||'?').slice(0,160),away:0};
     send(c,{type:'joined',side});log(`match ${id}: ${pl} joined as side ${side} (${r.seat[side].fac})`);
     if(r.seat[0]&&r.seat[1])startRoom(r);
     return}
   const r=c.room;if(!r||!r.started||m.player!==c.player)return;
+  // Only a frame for a new tick counts as progress for the grace timer. A browser sends exactly one frame per simulated
+  // tick (mpReady), and only once the other player's frame for the tick it is about to run is there, so a page that is
+  // waiting at the barrier sends nothing; resends after a rejoin are dropped here; joins, events and desync reports do not
+  // touch r.prog. A quiet battle (nobody buying) still advances ticks, which is real progress: it is not a heartbeat.
   if(m.type==='frame'){if(m.match!==r.id||r.ended)return;if((m.tick|0)<=r.last[c.side])return;   // already have it (a resend after a rejoin)
     m.side=c.side;r.last[c.side]=m.tick|0;r.prog=Date.now();const b=r.buf[c.side];b.push(m);if(b.length>KEEP)b.splice(0,b.length-KEEP);
     const o=r.seat[1-c.side];if(o&&o.c)send(o.c,m);
     if(m.cmds&&m.cmds.length)log(`match ${r.id}: side ${c.side} tick ${m.tick} ${JSON.stringify(m.cmds)}`);return}
-  if(m.type==='bye'){const o=r.seat[1-c.side];if(o&&o.c)send(o.c,{type:'bye',why:String(m.why||'').slice(0,12)});   // the match ended on that device (over)
-    if(m.why==='over'&&!r.ended){r.ended={why:'over'};setTimeout(()=>rooms.delete(r.id),60000)}log(`match ${r.id}: side ${c.side} says ${m.why}`);return}
+  if(m.type==='bye'){const why=m.why==='desync'?'desync':'over',win=m.win==null?null:Math.max(-1,Math.min(1,m.win|0));
+    const rep={win,tick:m.tick|0,desync:m.desync|0,first:m.first==null?-1:m.first|0};if(!r.bye[c.side])r.bye[c.side]=rep;
+    const o=r.seat[1-c.side];if(o&&o.c)send(o.c,{type:'bye',why,win,tick:rep.tick});   // the match ended on that device
+    log(`match ${r.id}: side ${c.side} says ${why} at tick ${rep.tick}: it saw ${win==null?'no end':win<0?'a draw':'side '+win+' win'}${rep.desync?`, ${rep.desync} hash mismatches from tick ${rep.first}`:''}`);
+    if(!r.ended){r.ended={why};closeLater(r)}
+    if(r.bye[0]&&r.bye[1]||why==='desync')final(r);return}
   if(m.type==='leave'){c.left=true;log(`match ${r.id}: side ${c.side} left the match (${m.why||'quit'})`);
-    const o=r.seat[1-c.side];if(o&&o.c&&!r.ended)send(o.c,{type:'left'});if(!r.ended)r.ended={why:'left',side:c.side};setTimeout(()=>rooms.delete(r.id),60000);return}
-  if(m.type==='desync'){log(`match ${r.id}: DESYNC reported by side ${c.side} at tick ${m.tick}: its hash ${m.mine}, the other side's ${m.theirs} | side 0: ${r.seat[0].ua} | side 1: ${r.seat[1].ua}`);return}
+    const o=r.seat[1-c.side];if(o&&o.c&&!r.ended)send(o.c,{type:'left'});if(!r.ended)r.ended={why:'left',side:c.side};final(r);closeLater(r);return}
+  if(m.type==='desync'){if(!r.dsync)r.dsync={tick:m.tick|0,side:c.side,mine:String(m.mine).slice(0,16),theirs:String(m.theirs).slice(0,16)};log(`match ${r.id}: DESYNC reported by side ${c.side} at tick ${m.tick}: its hash ${m.mine}, the other side's ${m.theirs} | side 0: ${r.seat[0].ua} | side 1: ${r.seat[1].ua}`);return}
   if(m.type==='event'){log(`match ${r.id}: side ${c.side} ${String(m.e).slice(0,20)} at tick ${m.tick|0}${m.at?` (device clock ${m.at})`:''}`);return}
 }
 function gone(c){c.open=false;const r=c.room;if(!r)return;c.room=null;const S=r.seat[c.side];if(!S||S.c!==c)return;S.c=null;

@@ -9,10 +9,14 @@
 //             stateHash logs
 //   narrow    phone-sized screens: every control inside the screen, big enough and not overlapping; taps at the
 //             battlefield's edges stay on the battlefield and map the right way round
-//   full      both players play a whole match (lockstep clock x8); both see the same end, from their own side
-//   desync    a battle changed on one page: logged on both pages and at the relay, with both devices; the match goes on
+//   full      both players play a whole match (lockstep clock x8); both see the same end, from their own side;
+//             the relay's FINAL record says 'over' with the same winner from both devices
+//   desync    a battle changed on one page: logged on both pages and at the relay, with both devices; the match goes on, and
+//             its end reads 'Result unconfirmed' on both pages and 'desynced' in the relay's FINAL record
 //   desyncEnd the same with ?desync=end: the match ends on both
-//   stall     a page that stops ticking but stays connected: the relay ends the match on both after its grace time (20 s)
+//   oneEnd    only one page's battle reaches the end: both show 'Result unconfirmed', the relay records 'desynced'
+//   stall     a page that stops ticking but stays connected: the relay ends the match on both after its grace time (20 s);
+//             the waiting page stopped sending at the barrier, so the relay saw no progress from it either
 //   drop5     a page's socket drops and its battle freezes for 5 s: the relay holds the seat, the page rejoins, both go on
 //   drop25    the same for 25 s: the relay ends the match at 20 s; the page that comes back is told it timed out
 //   left      the pause button (leave, confirmed): the other page's match ends at once
@@ -35,7 +39,7 @@ let B,N=0;
 // ---- a host page and a guest page in one match ----
 async function pair(o={}){const match=`t${Date.now().toString(36)}${N++}`;const P=[];
   for(const [i,fac] of [[0,o.hf||'djinn'],[1,o.gf||'knight']]){
-    const q=new URLSearchParams({mp:match,relay:`ws://127.0.0.1:${RP}`});if(o.desync)q.set('desync',o.desync);const mi=(o.mirror||[])[i];if(mi!=null)q.set('mirror',String(mi));if(o.rate)q.set('mprate',String(o.rate));
+    const q=new URLSearchParams({mp:match,relay:`ws://127.0.0.1:${RP}`});if(o.desync)q.set('desync',o.desync);const mi=(o.mirror||[])[i];if(mi!=null)q.set('mirror',String(mi));if(o.rate)q.set('mprate',String(o.rate));if(o.dtest&&o.dtest[i])q.set('mpdesync',String(o.dtest[i]));
     const ctx=await B.newContext(o.device?{...devices[o.device]}:{viewport:o.vp||{width:1280,height:720}});const p=await ctx.newPage();const errs=[];
     p.on('pageerror',e=>errs.push(String(e)));p.on('console',m=>{if(m.type()==='warning'&&/\[mp\]/.test(m.text()))errs.push(m.text())});
     await p.goto(`http://127.0.0.1:${HP}/?${q}`);await p.waitForFunction(()=>window.__sky);await p.click(`#start .fac button[data-f="${fac}"]`);P.push({p,ctx,errs})}
@@ -154,14 +158,31 @@ await test('full',async()=>{const Pr=await pair({rate:8,hf:'verdant',gf:'undead'
   const win=h.res&&h.res.win,agree=h.over&&u.over&&same(h.res,u.res)&&h.hash===u.hash;
   const view=win<0?h.endT==='Draw'&&u.endT==='Draw':(h.endT===(win===0?'Victory!':'Defeat')&&u.endT===(win===1?'Victory!':'Defeat'));
   const clean=h.desync===0&&u.desync===0&&!H.errs.length&&!U.errs.length;
-  return {ok:agree&&view&&clean&&h.endShown&&u.endShown,agree,view,clean,res:h.res,endT:[h.endT,u.endT],wave:h.wave,ticks:h.tick,checked:[h.checked,u.checked],taps:n,errors:[...H.errs,...U.errs].slice(0,3)}}finally{await Pr.close()}});
+  const fin=rlog(Pr.match).find(l=>/FINAL/.test(l))||'',rec=/"status":"over"/.test(fin)&&fin.includes(`"win":[${win},${win}]`);
+  return {ok:agree&&view&&clean&&rec&&h.endShown&&u.endShown,agree,view,clean,rec,final:fin.replace(/"ua":\[[^\]]*\]/,'"ua":[…]'),res:h.res,endT:[h.endT,u.endT],wave:h.wave,ticks:h.tick,checked:[h.checked,u.checked],taps:n,errors:[...H.errs,...U.errs].slice(0,3)}}finally{await Pr.close()}});
 
-await test('desync',async()=>{const Pr=await pair();try{const {H,U}=Pr;
-  await U.p.evaluate(()=>{window.__sky.game().gold[1]+=1});
+await test('desync',async()=>{const Pr=await pair({dtest:[0,30]});try{const {H,U}=Pr;   // the guest alone adds 1 gold at tick 30 (?mpdesync=30)
   await Promise.all([H,U].map(x=>x.p.waitForFunction(()=>window.__sky.mp().desync>0,null,{timeout:8000}).catch(()=>{})));
   const t1=await tick(H.p);await sleep(1500);const [h,u]=await Promise.all([st(H.p),st(U.p)]);
   const rl=rlog(Pr.match).filter(l=>/DESYNC/.test(l));
-  return {ok:h.desync>0&&u.desync>0&&!h.over&&!u.over&&h.tick>t1&&rl.length>=1&&/side 0: .+\| side 1: /.test(rl[0]),first:[h.first,u.first],goesOn:h.tick>t1,relayLog:rl[0]&&rl[0].slice(0,160)}}finally{await Pr.close()}});
+  const goesOn=h.desync>0&&u.desync>0&&!h.over&&!u.over&&h.tick>t1&&rl.length>=1&&/side 0: .+\| side 1: /.test(rl[0]);
+  // then knock down the guest's base on both pages: each still reaches an end, which must not read as a clean result
+  for(const x of [H,U])await x.p.evaluate(()=>{window.__sky.game().anchor[1]=0});
+  await Promise.all([H,U].map(x=>x.p.waitForFunction(()=>window.__sky.game().over,null,{timeout:20000}).catch(()=>{})));await sleep(800);
+  const [h2,u2]=await Promise.all([st(H.p),st(U.p)]);
+  const fl=rlog(Pr.match).filter(l=>/FINAL/.test(l)),fin=fl[0]?JSON.parse(fl[0].replace(/^.*FINAL /,'')):{};
+  const unsure=[h2,u2].every(x=>x.endShown&&x.endT==='Result unconfirmed');
+  const rec=fl.length===1&&fin.status==='desynced'&&fin.desync&&fin.desync.tick===h.first&&fin.desync.mine&&fin.desync.theirs&&fin.players.every(Boolean)&&fin.ua.every(u=>/Chrome|Mozilla/.test(u||''));
+  return {ok:goesOn&&unsure&&rec,first:[h.first,u.first],goesOn,relayLog:rl[0]&&rl[0].slice(0,160),endT:[h2.endT,u2.endT],final:fl[0]&&fl[0].replace(/"ua":\[[^\]]*\]/,'"ua":[…]')}}finally{await Pr.close()}});
+
+// only one page reaches the end (its battle had drifted): the other runs out of frames and must not wait forever or
+// show a result of its own
+await test('oneEnd',async()=>{const Pr=await pair();try{const {H,U}=Pr;
+  await H.p.evaluate(()=>{window.__sky.game().anchor[1]=0});
+  await Promise.all([H,U].map(x=>x.p.waitForFunction(()=>window.__sky.game().over,null,{timeout:20000}).catch(()=>{})));await sleep(800);
+  const [h,u]=await Promise.all([st(H.p),st(U.p)]);
+  const fin=rlog(Pr.match).find(l=>/FINAL/.test(l))||'';
+  return {ok:h.endT==='Result unconfirmed'&&u.ended==='unconfirmed'&&u.endT==='Result unconfirmed'&&/"status":"desynced"/.test(fin),endT:[h.endT,u.endT],ended:[h.ended,u.ended],first:[h.first,u.first],final:fin.replace(/"ua":\[[^\]]*\]/,'"ua":[…]')}}finally{await Pr.close()}});
 
 await test('desyncEnd',async()=>{const Pr=await pair({desync:'end'});try{const {H,U}=Pr;
   await U.p.evaluate(()=>{window.__sky.game().gold[1]+=1});
@@ -174,7 +195,12 @@ await test('stall',async()=>{const Pr=await pair();try{const {H,U}=Pr;
   const t0=Date.now();await U.p.waitForFunction(()=>window.__sky.game().over,null,{timeout:40000});const waited=Math.round((Date.now()-t0)/1000);
   await H.p.waitForFunction(()=>window.__sky.game().over,null,{timeout:5000}).catch(()=>{});
   const [h,u]=await Promise.all([st(H.p),st(U.p)]);
-  return {ok:u.ended==='stall'&&h.ended==='stall'&&waited>=19&&waited<=23,waited,endT:[h.endT,u.endT],relay:rlog(Pr.match).filter(l=>/ended/.test(l))}}finally{await Pr.close()}});
+  // the guest kept its socket open and kept rendering, yet the relay saw no progress from it either: it stopped sending
+  // at the barrier, at most MP_DELAY ticks past the host's last frame (plus the one it sends before it checks)
+  const rl=rlog(Pr.match),m=(rl.find(l=>/ended by the relay/.test(l))||'').match(/side 0 tick (\d+), side 1 tick (\d+)/)||[],last=[+m[1],+m[2]];
+  const fin=rl.find(l=>/FINAL/.test(l))||'';
+  const barrier=last[1]-last[0]>=0&&last[1]-last[0]<=8;
+  return {ok:u.ended==='stall'&&h.ended==='stall'&&waited>=19&&waited<=23&&barrier&&/"status":"stall"/.test(fin),waited,last,endT:[h.endT,u.endT],relay:rl.filter(l=>/ended/.test(l))}}finally{await Pr.close()}});
 
 for(const [name,ms] of [['drop5',5000],['drop25',25000]])await test(name,async()=>{const Pr=await pair();try{const {H,U}=Pr;
   const t0=await tick(H.p);await U.p.evaluate(ms=>window.__sky.mpDrop(ms),ms);
