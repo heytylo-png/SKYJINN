@@ -1478,7 +1478,8 @@ function hurt(side,k,dmg,e,src){
   if(!G.sim&&k!=='acid'&&k!=='burn'&&(dd<dd0||m<1&&shielded(e.side,e.x))&&!(e.bgT>G.time)){e.bgT=G.time+0.4;pvfx('impacts_block-guard',e.x,bodyY(e))}   // a shield soaked it
   const hp0=e.hp;e.hp-=dd;
   if(!G.sim&&dd>0){const ak=src?src.k:k;if(TYPES[ak]&&TYPES[ak].fac!=='none'){const D=G.dmgBy[side];D[ak]=(D[ak]||0)+Math.min(dd,Math.max(0,hp0))}
-    if(k!=='acid'&&k!=='burn')dmgNum(e.x,e.y-htOf(e)-4,dd,src&&(src.T.champ||src.tier>=3)?1:0,e)}
+    if(k==='zone'&&dd<3){e.zd=(e.zd||0)+dd;if(e.zd>=10){dmgNum(e.x,e.y-htOf(e)-4,e.zd,0,e);e.zd=0}}   // a wish zone's per-frame ticks: one number per 10 damage
+    else if(k!=='acid'&&k!=='burn')dmgNum(e.x,e.y-htOf(e)-4,dd,src&&(src.T.champ||src.tier>=3)?1:0,e)}
   if(src&&!src.dead&&dd>0&&G._ll&&G._ll[src.side].length){for(const pr of G._ll[src.side])if(!pr.dead&&Math.abs(pr.x-src.x)<=pr.T.range){src.hp=Math.min(src.max,src.hp+dd*pr.T.lifelink);if(!G.sim)pvSoul(src);break}}   // Blood Priestess
   if(T.fac==='frost'&&k!=='zone'&&k!=='burn'&&k!=='acid'&&!e.dead){e.supT=Math.max(e.supT||0,2);e.fs=(e.fs||0)+1;e.fsT=2;   // Frostbite
     if(e.fs>=3){e.fs=0;if(!e.T.champ){e.stunT=Math.max(e.stunT||0,1);e.frz=1;if(!G.sim)G.fx.push({t:'ring',x:e.x,y:bodyY(e),r:12,life:0.4,max:0.4,c:'#bff4ff'})}}}
@@ -2917,14 +2918,36 @@ const WFX_FPS=10,WFX_IN=4/WFX_FPS,WFX_OUT=4/WFX_FPS,WFX_LAG=0.3;
 const WFX_ADD={emp:1,divine_judgment:1},WFX_FRONT={sandstorm:1,airstrike:1,meteor_shower:1,divine_judgment:1},WFX_DIR={sandstorm:1,airstrike:1,hundred_foxes:1};
 const WFX_OF={maels:'maelstrom',foxes:'hundred_foxes',azero:'absolute_zero',storm:'sandstorm',grow:'overgrowth',rain:'acid_rain',emp:'emp',air:'airstrike',light:'divine_judgment',meteor:'meteor_shower',bones:'plague_of_bones'};   // zone type -> sheet
 const WFX_GRP=k=>Object.keys(WFX_FAC).find(f=>WFX_FAC[f]===k)||{black_hole:'void'}[k]||'*';   // the faction whose wish uses sheet k
-const WFXI={};for(const k in WFX_DATA)lazyArt(WFX_DATA[k].d,WFX_GRP(k),im=>{WFXI[k]=im});
-const wfxOn=n=>!!WFXI[n];
+const WFXI={};for(const k in WFX_DATA)if(k!=='hundred_foxes')lazyArt(WFX_DATA[k].d,WFX_GRP(k),im=>{WFXI[k]=im});
+// Hundred Foxes is a real stampede: the fox cut from its sheet (tools/fox_run.py: 2 gallop poses x [fox, spirit tint])
+// runs as many copies, each on its own lane, size, speed and gait, instead of the sheet tiled three times
+const FOX_RUN={"d":"assets/wfx_fox_run.356c70f7.webp","w":243,"h":141,"n":2};
+let FOXI=null;if(FOX_RUN.d)lazyArt(FOX_RUN.d,'kitsune',im=>{FOXI=im});
+const wfxOn=n=>n==='hundred_foxes'?!!FOXI:!!WFXI[n];
 // start an effect: area = world width the power covers; dur = how long its loop runs; o.single = one centred copy
 // (shield dome); o.flip = face left (directional sheets)
 function wfx(n,x,area,dur,o){if(G.sim||!wfxOn(n))return null;o=o||{};const D=WFX_DATA[n],cw=D.x1-D.x0,cps=[];
   if(o.single)cps.push({dx:0,s:area/cw,off:0,flip:!!o.flip});
   else for(let i=0;i<3;i++)cps.push({dx:(i-1)*area/4,s:area*0.5/cw*rnd(0.85,1),off:i===1?0:rnd(0,WFX_LAG),flip:WFX_DIR[n]?!!o.flip:Math.random()<0.5});
-  const e={n,x,area,dur,cps,t0:G.time,end:WFX_IN+dur+WFX_OUT+(o.single?0:WFX_LAG),pt:0,flip:!!o.flip,burst:0};G.wfx.push(e);return e}
+  const e={n,x,area,dur,cps,t0:G.time,end:WFX_IN+dur+WFX_OUT+(o.single?0:WFX_LAG),pt:0,flip:!!o.flip,burst:0};
+  if(n==='hundred_foxes'){e.foxes=foxPack(area);e.end=WFX_IN+dur+FOX_TAIL}G.wfx.push(e);return e}
+const FOX_N=14,FOX_TAIL=1.8;   // foxes per wish; s after the loop for the last ones to run out
+// q: depth across the lane (0 back .. 1 front); spirit foxes leap above the lane, pale and half see-through
+function foxPack(area){const L=[];for(let i=0;i<FOX_N;i++){const sp=i%5===4,q=sp?Math.random():(i+Math.random())/FOX_N;
+  L.push({q,sp,v:rnd(170,250)*(sp?1.15:1),dl:i*0.09+rnd(0,0.12),s:(sp?0.17:0.2)*(0.8+0.4*q)*rnd(0.9,1.1),ph:rnd(0,6.283),hy:sp?rnd(18,46):0})}
+  return L.sort((a,b)=>a.q-b.q)}
+// draw the foxes on one side of the lane's middle: back half behind the units, front half over them
+function drawFoxes(e,front){if(!FOXI)return;const age=G.time-e.t0,ea=wfxAlpha(e),dir=e.flip?-1:1,F=FOX_RUN,W=e.area/2+40,Lp=W*2,
+  hx=Math.max(BX[0]+WFX_TOWER+W*0.5,Math.min(BX[1]-WFX_TOWER-W*0.5,e.x)),stop=WFX_IN+e.dur;
+  ctx.save();ctx.imageSmoothingEnabled=true;
+  for(const f of e.foxes){if((f.sp||f.q>=0.5)!==front)continue;
+    const d=(age-f.dl)*f.v;if(d<0)continue;const k=Math.floor(d/Lp);if(k>Math.floor((stop-f.dl)*f.v/Lp))continue;   // the last pass started before the loop ended
+    const u=(d-k*Lp)/Lp,x=hx+dir*(u*Lp-W),y=GY[0]+f.q*(GY[1]-GY[0])-f.hy,a=ea*Math.min(1,u/0.12,(1-u)/0.12)*(f.sp?0.5:1);if(a<=0.01)continue;
+    const g=f.ph+d/26,fr=Math.floor(g/Math.PI)&1,bob=Math.abs(Math.sin(g))*3*f.s/0.2,st=1+Math.sin(g*2)*0.04,s=f.s,w=F.w*s,h=F.h*s,row=f.sp?1:0;
+    for(const [o,al] of [[2,0.14],[1,0.28],[0,1]]){   // two fading after-images trail each fox
+      ctx.save();ctx.globalAlpha=a*al;if(o||f.sp)ctx.globalCompositeOperation='lighter';ctx.translate(x-dir*o*w*0.12,y-bob+(f.sp?0:1));ctx.scale(dir*st,1/st);
+      ctx.drawImage(FOXI,fr*F.w,row*F.h,F.w,F.h,-w*0.55,-h,w,h);ctx.restore()}}
+  ctx.restore()}
 // sheet position at copy age a: [frame, next frame, blend 0..1] or null when the copy is not showing
 function wfxPos(a,dur){if(a<0)return null;
   if(a<WFX_IN){const q=a*WFX_FPS,c=Math.floor(q);return [c,c+1,q-c]}
@@ -2939,7 +2962,7 @@ const wfxAlpha=e=>{const age=G.time-e.t0;return Math.max(0,Math.min(1,age/0.25,(
 // WFX_GLASS: drawn behind units and again over them at this opacity, so units stand inside it (shield dome)
 const WFX_GLASS={shield_dome:0.4},WFX_DY={shield_dome:6};   // WFX_DY: world px the sheet's base sits below the front lane edge
 function drawWfxSet(front){if(!G.wfx.length)return;ctx.save();ctx.imageSmoothingEnabled=false;
-  for(const e of G.wfx){const gl=front&&WFX_GLASS[e.n];if(!!WFX_FRONT[e.n]!==front&&!gl)continue;const im=WFXI[e.n],D=WFX_DATA[e.n],age=G.time-e.t0,ea=wfxAlpha(e)*(gl||1);if(!im||ea<=0)continue;
+  for(const e of G.wfx){if(e.foxes){drawFoxes(e,front);continue}const gl=front&&WFX_GLASS[e.n];if(!!WFX_FRONT[e.n]!==front&&!gl)continue;const im=WFXI[e.n],D=WFX_DATA[e.n],age=G.time-e.t0,ea=wfxAlpha(e)*(gl||1);if(!im||ea<=0)continue;
     const add=WFX_ADD[e.n];ctx.globalCompositeOperation=add?'lighter':'source-over';
     const half=e.cps.length>1?e.area/2:0,x=half?Math.max(BX[0]+WFX_TOWER+half,Math.min(BX[1]-WFX_TOWER-half,e.x)):e.x;   // never over a tower
     for(const c of e.cps){const q=wfxPos(age-c.off,e.dur);if(!q)continue;const gy=GY[1]+(WFX_DY[e.n]||0);ctx.save();ctx.translate(x+c.dx,gy);
