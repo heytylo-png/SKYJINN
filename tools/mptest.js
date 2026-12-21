@@ -34,7 +34,14 @@ const web=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.
   if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);r.end();return}
   r.writeHead(200,{'content-type':TYPES[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(HP,'127.0.0.1');
 const RLOG=path.join(os.tmpdir(),`mp-relay-test-${process.pid}.log`);try{fs.unlinkSync(RLOG)}catch(e){}
-const relay=spawn(process.execPath,[path.join(__dirname,'mp-relay.js'),String(RP)],{env:{...process.env,MP_QUIET:'1',MP_SEED:String(SEED),MP_LOG:RLOG},stdio:'inherit'});
+// MPTEST_RELAY=cf runs the same tests against the hosted relay's code (relay/, Cloudflare) under `wrangler dev`
+// (cd relay && npm ci first); its log lines are taken from wrangler's output
+const CF=process.env.MPTEST_RELAY==='cf';
+const relay=CF?spawn(path.join(ROOT,'relay','node_modules','.bin','wrangler'),['dev','--port',String(RP),'--ip','127.0.0.1','--var',`MP_SEED:${SEED}`,'--log-level','log'],{cwd:path.join(ROOT,'relay'),env:{...process.env,CI:'1',WRANGLER_SEND_METRICS:'false'},stdio:['ignore','pipe','inherit'],detached:true})
+  :spawn(process.execPath,[path.join(__dirname,'mp-relay.js'),String(RP)],{env:{...process.env,MP_QUIET:'1',MP_SEED:String(SEED),MP_LOG:RLOG},stdio:'inherit'});
+if(CF){let rest='';relay.stdout.on('data',d=>{rest+=d;const ls=rest.split('\n');rest=ls.pop();
+  for(const l of ls){const m=l.replace(/\x1b\[[0-9;]*m/g,'').match(/\d\d:\d\d:\d\d\.\d{3} match .*/);if(m)fs.appendFileSync(RLOG,m[0]+'\n')}})}
+const relayUp=async()=>{for(let i=0;i<120;i++){try{await new Promise((ok,no)=>http.get(`http://127.0.0.1:${RP}/`,r=>{r.resume();r.statusCode===200?ok():no()}).on('error',no));return}catch(e){await sleep(500)}}throw new Error('relay did not start')};
 const rlog=match=>{try{return fs.readFileSync(RLOG,'utf8').split('\n').filter(l=>l.includes(`match ${match}:`)).map(l=>l.replace(/^\S+ match \S+ /,''))}catch(e){return []}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let B,N=0;
@@ -68,7 +75,7 @@ async function test(name,fn){if(ONLY&&ONLY!==name)return;const t0=Date.now();let
   try{r=await fn()}catch(e){r={ok:false,error:String(e&&e.message||e).split('\n')[0]}}
   r={test:name,ok:!!r.ok,s:Math.round((Date.now()-t0)/1000),...r};results.push(r);console.log(JSON.stringify(r))}
 
-(async()=>{B=await chromium.launch();await sleep(300);
+(async()=>{await relayUp();B=await chromium.launch();await sleep(300);
 try{
 await test('play',async()=>{const Pr=await pair();try{const {H,U}=Pr;
   // 1. host alone
@@ -246,5 +253,5 @@ await test('solo',async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sky-
   const run=f=>execFileSync(process.execPath,[f,'8','--script'],{maxBuffer:1<<24,stdio:['ignore','pipe','ignore']}).toString().trim().split('\n').map(l=>JSON.parse(l).hash);
   const now=run(path.join(__dirname,'detcheck.js')),then=run(path.join(dir,'tools','detcheck.js'));fs.rmSync(dir,{recursive:true,force:true});
   return {ok:now.length===8&&same(now,then),now:now.join(' '),baseline:then.join(' ')}});
-}finally{await B.close();relay.kill();web.close()}
+}finally{await B.close();try{CF?process.kill(-relay.pid):relay.kill()}catch(e){}web.close()}
 const bad=results.filter(r=>!r.ok).map(r=>r.test);console.log(JSON.stringify({passed:results.length-bad.length,failed:bad}));process.exit(bad.length?1:0)})();

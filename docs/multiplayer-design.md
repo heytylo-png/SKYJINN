@@ -149,8 +149,14 @@ The relay's console and `relay-log.txt` record each phone's user agent, every so
 
 If the stall doesn't work on iOS (for example, Safari kills the page instead of only the socket, or never fires `visibilitychange`), keep the log before changing anything, because that changes the relay design.
 
+### Hosted relay (Cloudflare)
+
+`relay/` is the relay hosted on Cloudflare: a Worker that sends each match to its own Durable Object, keyed by the match id in the WebSocket URL (`wss://…/?match=ID`, which the game now adds). The match rules moved into `relay/src/rooms.js`, which both relays run, so the hosted relay behaves exactly like the local one: the same messages, held seats, the 20 s grace timer (driven by a Durable Object alarm, not a browser), reload handling, desync reports and one `FINAL` record per match. Each match's log is kept in its Durable Object and served at `/log` (the hosted `relay-log.txt`). `MPTEST_RELAY=cf node tools/mptest.js` runs the whole two-browser suite against it under `wrangler dev`. Setup steps are in `relay/README.md`.
+
+With it, the phone test needs no computer: both phones open the site's https address with `?mp=<id>&relay=wss://<worker address>`, and the log comes from `<worker address>/log`.
+
 ### Next
 
 1. Real phones over local Wi-Fi (above): iPhone Safari against Android Chrome.
-2. The Cloudflare Worker + Durable Object relay, with the same messages as `tools/mp-relay.js`, in its own PR.
+2. Deploy the hosted relay (above) and set `MP_HOSTED` in `index.html` to its address.
 3. Lobby: create a match, join by code, waiting and connection-lost screens.

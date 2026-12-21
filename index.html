@@ -3497,8 +3497,10 @@ function act(c){if(G&&G.mp)return mpQueue(c);c.side=0;return applyInput(c)}
 // background can't be trusted to keep time. Quitting or closing the page sends 'leave', which ends it at once.
 // Desync: logged here and at the relay, with the tick, both hashes and both devices; the match carries on (?desync=end
 // ends it instead). Not yet: AI takeover, prediction. See docs/multiplayer-design.md.
+const MP_HOSTED='';   // the hosted relay's address (wss://skyjinn-relay.<account>.workers.dev), set once it is deployed
 const MPQ=(()=>{const q=new URLSearchParams(location.search),m=q.get('mp');if(!m)return null;const mi=q.get('mirror');
-  return {match:m.slice(0,32),relay:q.get('relay')||(location.protocol==='https:'?'wss://':'ws://')+(location.hostname||'localhost')+':8790',
+  // relay: ?relay=ws(s)://… wins; on an https page the hosted relay (MP_HOSTED, relay/ on Cloudflare); else a local one on :8790
+  return {match:m.slice(0,32),relay:q.get('relay')||(location.protocol==='https:'&&MP_HOSTED?MP_HOSTED:(location.protocol==='https:'?'wss://':'ws://')+(location.hostname||'localhost')+':8790'),
     mirror:mi==='0'?0:mi==='1'?1:null,   // test override; by default only side 1 is mirrored
     desync:q.get('desync')==='end'?'end':'log',
     rate:Math.max(1,Math.min(16,+q.get('mprate')||1)),dtest:Math.max(0,+q.get('mpdesync')||0)}})();   // dtest: test only, this device adds 1 gold to its own side at that tick (a deliberate desync on a phone)   // test only: run the lockstep clock faster (both pages must match)
@@ -3513,7 +3515,8 @@ function mpJoin(){if(MP&&MP.ws)try{MP.ws.close()}catch(e){}
     cmdSeq:0,pend:[],at:null,late:0,stall0:0,stallN:0,ended:null,peerOver:0,away:0,drops:0,noRetry:0,ws:null};
   toast('Connecting…');mpConnect()}
 // open (or reopen) the socket: a first connection joins, a later one rejoins the same seat
-function mpConnect(){const me=MP;if(!me||me.ended)return;let ws;try{ws=new WebSocket(MPQ.relay)}catch(e){toast('Could not reach the match server',1);return}
+// the match id also goes in the URL: the hosted relay routes each match to its own Durable Object by it
+function mpConnect(){const me=MP;if(!me||me.ended)return;let ws;try{ws=new WebSocket(MPQ.relay+(MPQ.relay.includes('?')?'&':'?')+'match='+encodeURIComponent(MPQ.match))}catch(e){toast('Could not reach the match server',1);return}
   me.ws=ws;clearTimeout(me.retryT);
   ws.onopen=()=>{if(MP!==me||me.ws!==ws)return;
     if(me.started)mpSend({type:'rejoin',v:MP_V,match:me.match,player:me.player,have:me.have});
