@@ -12,18 +12,18 @@ the local relay (`tools/mp-relay.js`): both use `src/rooms.js`. `src/worker.js` 
    - **Build command:** leave empty
    - **Deploy command:** `npx wrangler deploy`
    - **Branch control → Production branch:** the branch that holds this folder (`multiplayer-relay-cf` until it is merged, then `main`)
-3. The Worker's name in Cloudflare must be the `name` in `wrangler.toml` (`skyjinn-relay`). If yours has another name,
+3. The Worker's name in Cloudflare must be the `name` in `wrangler.toml` (`skyjinn`, the name of the Worker already connected to this repository). If yours has another name,
    change `name` in `wrangler.toml` to match it.
 4. **Deployments → Deploy** (or push to the production branch). When it's done, the Worker's page shows its address:
-   `skyjinn-relay.<your-account>.workers.dev`.
+   `skyjinn.<your-account>.workers.dev`.
 
 Every push to the production branch redeploys it.
 
 ## Using it
 
-- Game: `https://<site>/?mp=<match id>&relay=wss://skyjinn-relay.<your-account>.workers.dev`
+- Game: `https://<site>/?mp=<match id>&relay=wss://skyjinn.<your-account>.workers.dev`
   (once `MP_HOSTED` in `index.html` holds that address, `&relay=` isn't needed on https pages).
-- Relay log (the hosted `relay-log.txt`): `https://skyjinn-relay.<your-account>.workers.dev/log`, the last 30 matches,
+- Relay log (the hosted `relay-log.txt`): `https://skyjinn.<your-account>.workers.dev/log`, the last 30 matches,
   oldest first. `?n=100` for more, `?match=wifi3` for one match.
 - Optional: add a secret `LOG_KEY` (Settings → Variables and secrets) to require `&key=<it>` on `/log`.
 - Live logs are also in the dashboard: the Worker → **Logs**.
