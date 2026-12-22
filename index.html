@@ -3497,7 +3497,7 @@ function act(c){if(G&&G.mp)return mpQueue(c);c.side=0;return applyInput(c)}
 // background can't be trusted to keep time. Quitting or closing the page sends 'leave', which ends it at once.
 // Desync: logged here and at the relay, with the tick, both hashes and both devices; the match carries on (?desync=end
 // ends it instead). Not yet: AI takeover, prediction. See docs/multiplayer-design.md.
-const MP_HOSTED='';   // the hosted relay's address (wss://skyjinn.<account>.workers.dev), set once it is deployed
+const MP_HOSTED='';   // the hosted relay's address (wss://skyjinn-relay.<account>.workers.dev), set once it is deployed
 const MPQ=(()=>{const q=new URLSearchParams(location.search),m=q.get('mp');if(!m)return null;const mi=q.get('mirror');
   // relay: ?relay=ws(s)://… wins; on an https page the hosted relay (MP_HOSTED, relay/ on Cloudflare); else a local one on :8790
   return {match:m.slice(0,32),relay:q.get('relay')||(location.protocol==='https:'&&MP_HOSTED?MP_HOSTED:(location.protocol==='https:'?'wss://':'ws://')+(location.hostname||'localhost')+':8790'),
