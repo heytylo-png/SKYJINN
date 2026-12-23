@@ -406,6 +406,11 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
     </div>
     <div class="btns more"><button id="bCamp">🏆 Campaign <span id="campStars"></span></button><button id="bShop">Unlocks <span id="crownTag"></span></button><button id="bWatch">👁 AI vs AI</button><button id="bDaily">📅 Daily Challenge <span id="dailyTag"></span></button><button id="bForge">⚒ Forge <span id="gemTag"></span></button></div>
   </div>
+  <div id="mpWait" class="ov hide">
+    <h2 id="mpWaitT"></h2>
+    <div class="sub"><p id="mpWaitS"></p></div>
+    <div class="btns"><button id="mpShare" class="teal">Send link</button><button id="mpCancel">Cancel</button></div>
+  </div>
   <div id="end" class="ov hide">
     <h2 id="endT"></h2>
     <div class="sub"><p id="endS"></p>
@@ -3536,17 +3541,24 @@ function mpJoin(){if(MP&&MP.ws)try{MP.ws.close()}catch(e){}
   if(!pl){pl=Math.random().toString(36).slice(2,10);try{sessionStorage.setItem('skyjinn-mp-player',pl)}catch(e){}}
   MP={match:MPQ.match,player:pl,side:-1,mirror:0,started:false,seq:0,sent:-1,frames:[{},{}],out:[],have:-1,mine:{},theirs:{},log:{},checked:0,desync:0,first:-1,dlog:[],
     cmdSeq:0,pend:[],at:null,late:0,stall0:0,stallN:0,ended:null,peerOver:0,away:0,drops:0,noRetry:0,ws:null};
-  toast('Connecting…');mpConnect()}
+  mpLobby('Connecting…','Reaching the match server.');mpConnect()}
+// the waiting screen between PLAY and the start of the match; no title hides it
+function mpLobby(t,s){$('mpWait').classList.toggle('hide',!t);if(t){$('mpWaitT').textContent=t;$('mpWaitS').textContent=s}}
+$('mpCancel').onclick=()=>{const me=MP;MP=null;mpLobby();if(me&&me.ws)try{me.ws.close()}catch(e){}};
+$('mpShare').onclick=async()=>{const q=new URLSearchParams(location.search),o=new URLSearchParams({mp:MPQ.match});if(q.get('relay'))o.set('relay',q.get('relay'));
+  const url=location.origin+location.pathname+'?'+o;
+  if(navigator.share){try{await navigator.share({title:'SKYJINN match',url})}catch(e){}return}
+  try{await navigator.clipboard.writeText(url);toast('Link copied')}catch(e){toast('Copy the address of this page instead')}};
 // open (or reopen) the socket: a first connection joins, a later one rejoins the same seat
 // the match id also goes in the URL: the hosted relay routes each match to its own Durable Object by it
-function mpConnect(){const me=MP;if(!me||me.ended)return;let ws;try{ws=new WebSocket(MPQ.relay+(MPQ.relay.includes('?')?'&':'?')+'match='+encodeURIComponent(MPQ.match))}catch(e){toast('Could not reach the match server',1);return}
+function mpConnect(){const me=MP;if(!me||me.ended)return;let ws;try{ws=new WebSocket(MPQ.relay+(MPQ.relay.includes('?')?'&':'?')+'match='+encodeURIComponent(MPQ.match))}catch(e){mpLobby();toast('Could not reach the match server',1);return}
   me.ws=ws;clearTimeout(me.retryT);
   ws.onopen=()=>{if(MP!==me||me.ws!==ws)return;
     if(me.started)mpSend({type:'rejoin',v:MP_V,match:me.match,player:me.player,have:me.have});
     else mpSend({type:'join',v:MP_V,match:me.match,player:me.player,fac:pickFac,ua:navigator.userAgent})};
   ws.onmessage=e=>{if(MP!==me||me.ws!==ws)return;let m;try{m=JSON.parse(e.data)}catch(x){return}mpMsg(m)};
   ws.onclose=()=>{if(MP!==me||me.ws!==ws)return;me.ws=null;
-    if(!me.started){toast('Lost the match server',1);return}
+    if(!me.started){mpLobby();toast('Lost the match server — tap PLAY to try again',1);return}
     if(me.ended)return;me.drops++;mpRetry()}}
 function mpRetry(){const me=MP;if(!me||me.ended||me.ws)return;clearTimeout(me.retryT);
   const wait=Math.max(1000,me.noRetry-performance.now());me.retryT=setTimeout(()=>{if(MP===me&&!me.ws&&!me.ended)mpConnect()},wait);
@@ -3562,9 +3574,10 @@ addEventListener('pageshow',e=>{if(e.persisted)mpEvent('pageshow')});
 document.addEventListener('freeze',()=>mpEvent('freeze'));document.addEventListener('resume',()=>mpEvent('resume'));
 addEventListener('online',()=>mpEvent('online'));addEventListener('offline',()=>mpEvent('offline'));
 function mpMsg(m){
-  if(m.type==='joined'){MP.side=m.side;toast((m.side===0?`Match ${MP.match}: waiting for an opponent…`:`Match ${MP.match}: joining…`)+` (protocol v${MP_V})`)}
-  else if(m.type==='full'||m.type==='error'){toast(m.type==='full'?'That match already has two players':'Match server: '+m.msg,1)}
-  else if(m.type==='start')mpStart(m);
+  if(m.type==='joined'){MP.side=m.side;mpLobby(m.side===0?'Waiting for the other player':'Joining…',
+    m.side===0?`You're in match "${MP.match}" (protocol v${MP_V}). Open this same link on a second phone and tap PLAY there. The battle starts by itself.`:`Match "${MP.match}" (protocol v${MP_V}).`)}
+  else if(m.type==='full'||m.type==='error'){mpLobby();toast(m.type==='full'?'That match already has two players':'Match server: '+m.msg,1)}
+  else if(m.type==='start'){mpLobby();mpStart(m)}
   else if(m.type==='frame'&&G&&G.mp===MP){const s=1-MP.side,t=m.tick|0;   // the other player's frame (the relay never echoes our own)
     if(t>MP.have)MP.have=t;
     if(t>=(G.tick|0))MP.frames[s][t]=m.cmds||[];   // an older tick already ran (a resend after a rejoin)
