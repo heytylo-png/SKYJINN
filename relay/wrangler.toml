@@ -1,0 +1,21 @@
+# The hosted SKYJINN match relay: a Cloudflare Worker plus one Durable Object per match.
+# Cloudflare builds and deploys this folder from GitHub (Workers Builds, root directory "relay").
+name = "skyjinn-relay"
+main = "src/worker.js"
+compatibility_date = "2025-11-01"
+workers_dev = true
+
+[observability]
+enabled = true
+
+[[durable_objects.bindings]]
+name = "MATCH"
+class_name = "Match"
+
+[[durable_objects.bindings]]
+name = "INDEX"
+class_name = "MatchIndex"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Match", "MatchIndex"]
